@@ -9,7 +9,7 @@ const context = {
 };
 
 describe("validateExpenseForm", () => {
-  it("builds the API payload from valid input", () => {
+  it("should build the API payload from valid input", () => {
     const result = validateExpenseForm(
       {
         name: "  Lunch ",
@@ -31,7 +31,7 @@ describe("validateExpenseForm", () => {
     });
   });
 
-  it("reports every invalid field at once", () => {
+  it("should report every invalid field at once", () => {
     const result = validateExpenseForm(
       { name: " ", amount: "", categoryId: "", date: "" },
       context,
@@ -48,7 +48,7 @@ describe("validateExpenseForm", () => {
     });
   });
 
-  it("rejects dates outside the viewed month and impossible dates", () => {
+  it("should reject dates outside the viewed month and impossible dates", () => {
     const outside = validateExpenseForm(
       {
         name: "Lunch",
@@ -78,7 +78,7 @@ describe("validateExpenseForm", () => {
     });
   });
 
-  it("rejects a category that was deleted", () => {
+  it("should reject a category that was deleted", () => {
     const result = validateExpenseForm(
       { name: "Lunch", amount: "5", categoryId: "gone", date: "2026-11-03" },
       context,
@@ -94,11 +94,11 @@ describe("validateExpenseForm", () => {
 });
 
 describe("groupExpensesByDay", () => {
-  it("returns no groups for no expenses", () => {
+  it("should return no groups for no expenses", () => {
     expect(groupExpensesByDay([], "2026-11-03")).toEqual([]);
   });
 
-  it("groups by UTC calendar day with friendly labels, newest first", () => {
+  it("should group by UTC calendar day with friendly labels, newest first", () => {
     const groups = groupExpensesByDay(
       [
         makeExpense({ id: "a", amount: 10, date: "2026-11-01T00:00:00.000Z" }),

@@ -5,11 +5,11 @@ import { validateCategoryName } from "@/features/category/utils/validateCategory
 import { makeCategory, makeExpense } from "@/test/fixtures";
 
 describe("buildCategoryBreakdown", () => {
-  it("returns nothing for no expenses", () => {
+  it("should return nothing for no expenses", () => {
     expect(buildCategoryBreakdown([])).toEqual([]);
   });
 
-  it("totals by category and sorts by spend", () => {
+  it("should total by category and sort by spend", () => {
     const food = makeCategory({ id: "food", name: "Food" });
     const rent = makeCategory({ id: "rent", name: "Rent" });
 
@@ -27,7 +27,7 @@ describe("buildCategoryBreakdown", () => {
 });
 
 describe("getCategoryTone", () => {
-  it("is stable for the same id", () => {
+  it("should be stable for the same id", () => {
     expect(getCategoryTone("abc-123")).toBe(getCategoryTone("abc-123"));
     expect(getCategoryTone("abc-123")).toMatch(/^chart-[1-5]$/);
   });
@@ -36,14 +36,14 @@ describe("getCategoryTone", () => {
 describe("validateCategoryName", () => {
   const existing = [makeCategory({ id: "1", name: "Travel" })];
 
-  it("accepts and normalizes a new name", () => {
+  it("should accept and normalize a new name", () => {
     expect(validateCategoryName("  Pet   care ", existing)).toEqual({
       ok: true,
       name: "Pet care",
     });
   });
 
-  it("rejects empty and duplicate names", () => {
+  it("should reject empty and duplicate names", () => {
     expect(validateCategoryName("   ", existing)).toEqual({
       ok: false,
       error: "Enter a category name.",
@@ -54,7 +54,7 @@ describe("validateCategoryName", () => {
     });
   });
 
-  it("allows keeping the same name when renaming", () => {
+  it("should allow keeping the same name when renaming", () => {
     expect(validateCategoryName("Travel", existing, "1")).toEqual({
       ok: true,
       name: "Travel",

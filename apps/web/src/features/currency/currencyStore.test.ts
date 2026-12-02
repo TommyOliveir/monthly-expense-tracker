@@ -9,12 +9,12 @@ describe("currencyStore", () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  it("defaults to USD when nothing is stored", async () => {
+  it("should default to USD when nothing is stored", async () => {
     const store = await loadStore();
     expect(store.getCurrency()).toBe("USD");
   });
 
-  it("restores a stored currency and ignores unsupported values", async () => {
+  it("should restore a stored currency and ignore unsupported values", async () => {
     localStorage.setItem("currency", "PHP");
     expect((await loadStore()).getCurrency()).toBe("PHP");
 
@@ -25,7 +25,7 @@ describe("currencyStore", () => {
     expect((await loadStore()).getCurrency()).toBe("USD");
   });
 
-  it("persists changes and notifies subscribers", async () => {
+  it("should persist changes and notify subscribers", async () => {
     const store = await loadStore();
     const listener = vi.fn();
     const unsubscribe = store.subscribeToCurrency(listener);
@@ -41,7 +41,7 @@ describe("currencyStore", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("still switches currency when storage is blocked", async () => {
+  it("should still switch currency when storage is blocked", async () => {
     const store = await loadStore();
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("blocked", "SecurityError");
@@ -51,7 +51,7 @@ describe("currencyStore", () => {
     expect(store.getCurrency()).toBe("JPY");
   });
 
-  it("syncs a change made in another tab", async () => {
+  it("should sync a change made in another tab", async () => {
     const store = await loadStore();
     const listener = vi.fn();
     store.subscribeToCurrency(listener);

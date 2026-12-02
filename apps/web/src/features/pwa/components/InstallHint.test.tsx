@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { InstallHint } from "@/features/pwa/components/InstallHint";
 
 describe("InstallHint", () => {
-  it("offers a one-tap Install button when the browser supports it", () => {
+  it("should offer a one-tap Install button when the browser supports it", () => {
     const onInstall = vi.fn();
     render(
       <InstallHint
@@ -18,7 +18,7 @@ describe("InstallHint", () => {
     expect(onInstall).toHaveBeenCalledTimes(1);
   });
 
-  it("offers a guide on iPhone, where sites can't install themselves", () => {
+  it("should offer a guide on iPhone, where sites can't install themselves", () => {
     const onInstall = vi.fn();
     render(
       <InstallHint
@@ -36,7 +36,7 @@ describe("InstallHint", () => {
     expect(onInstall).toHaveBeenCalledTimes(1);
   });
 
-  it("disables the action while the prompt is open", () => {
+  it("should disable the action while the prompt is open", () => {
     render(
       <InstallHint
         installMethod="native-prompt"
@@ -49,7 +49,7 @@ describe("InstallHint", () => {
     expect(screen.getByRole("button", { name: "Install" })).toBeDisabled();
   });
 
-  it("calls onDismiss when closed", () => {
+  it("should call onDismiss when closed", () => {
     const onDismiss = vi.fn();
     render(
       <InstallHint

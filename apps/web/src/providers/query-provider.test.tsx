@@ -51,7 +51,7 @@ describe("QueryProvider persistence", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows the last saved data on the next app open before the API answers", async () => {
+  it("should show the last saved data on the next app open before the API answers", async () => {
     const firstOpen = render(
       <QueryProvider>
         <Summary queryFn={() => Promise.resolve("₱1,000 budget")} />
@@ -79,7 +79,7 @@ describe("QueryProvider persistence", () => {
     // Past the 30-day session lifetime the copy is dropped.
     { label: "31 days", days: 31, shown: "loading" },
   ])(
-    "after $label away, shows $shown while the API wakes up",
+    "should show $shown after $label away while the API wakes up",
     async ({ days, shown }) => {
       const firstOpen = render(
         <QueryProvider>
@@ -103,7 +103,7 @@ describe("QueryProvider persistence", () => {
     },
   );
 
-  it("keeps data in memory and on disk when you leave the tracker and come back", async () => {
+  it("should keep data in memory and on disk when you leave the tracker and come back", async () => {
     const fetchSummary = vi.fn(() => Promise.resolve("₱1,000 budget"));
     const view = render(
       <QueryProvider>
@@ -134,7 +134,32 @@ describe("QueryProvider persistence", () => {
     });
   });
 
-  it("wipes cached data, in memory and on disk, when the session ends", async () => {
+  it.each([
+    { label: "after 10 minutes", minutes: 10, calls: 2 },
+    // Still fresh (under staleTime): no extra request.
+    { label: "after 2 minutes", minutes: 2, calls: 1 },
+  ])(
+    "should send $calls request(s) in total when the app resumes $label",
+    async ({ minutes, calls }) => {
+      const fetchSummary = vi.fn(() => Promise.resolve("₱1,000 budget"));
+      render(
+        <QueryProvider>
+          <Summary queryFn={fetchSummary} />
+        </QueryProvider>,
+      );
+      expect(await screen.findByText("₱1,000 budget")).toBeInTheDocument();
+
+      // iOS resumes the same page: no remount, only `visibilitychange`. The
+      // browser's event bubbles to `window`, where React Query listens.
+      vi.spyOn(Date, "now").mockReturnValue(Date.now() + minutes * 60 * 1000);
+      document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      expect(fetchSummary).toHaveBeenCalledTimes(calls);
+    },
+  );
+
+  it("should wipe cached data, in memory and on disk, when the session ends", async () => {
     let queryClient: QueryClient | undefined;
     render(
       <QueryProvider>

@@ -1,17 +1,17 @@
 import { formatMonthLabel } from "@/lib/format";
 import { parseAmount } from "@/lib/money";
 import { isDateInYearMonth, type YearMonth } from "@/lib/yearMonth";
-import type { CreateExpensePayload } from "@/features/expense/types/expense";
+import type { ICreateExpensePayload } from "@/features/expense/types/expense";
 import type {
   ExpenseFormErrors,
-  ExpenseFormValues,
+  IExpenseFormValues,
 } from "@/features/expense/types/expenseForm";
 
 const MAX_NAME_LENGTH = 100;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export type ExpenseFormValidation =
-  | { ok: true; payload: CreateExpensePayload }
+  | { ok: true; payload: ICreateExpensePayload }
   | { ok: false; errors: ExpenseFormErrors };
 
 type ValidationContext = {
@@ -26,7 +26,7 @@ function isRealCalendarDate(value: string): boolean {
 }
 
 export function validateExpenseForm(
-  values: ExpenseFormValues,
+  values: IExpenseFormValues,
   { categoryIds, period }: ValidationContext,
 ): ExpenseFormValidation {
   const errors: ExpenseFormErrors = {};

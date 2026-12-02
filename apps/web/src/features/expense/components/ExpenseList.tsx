@@ -19,17 +19,17 @@ import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CurrencyCode } from "@/features/currency/currencies";
 import { ExpenseListItem } from "@/features/expense/components/ExpenseListItem";
-import type { ExpenseWithCategory } from "@/features/expense/types/expense";
-import type { ExpenseDayGroup } from "@/features/expense/types/expenseForm";
+import type { IExpenseWithCategory } from "@/features/expense/types/expense";
+import type { IExpenseDayGroup } from "@/features/expense/types/expenseForm";
 
 type ExpenseListProps = {
-  groups: ExpenseDayGroup[];
+  groups: IExpenseDayGroup[];
   expenseCount: number;
   currency: CurrencyCode;
   emptyDescription: string;
   emptyAction?: ReactNode;
   /** When set, rows open the expense for editing. */
-  onSelectExpense?: (expense: ExpenseWithCategory) => void;
+  onSelectExpense?: (expense: IExpenseWithCategory) => void;
   className?: string;
 };
 

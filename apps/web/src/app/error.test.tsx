@@ -8,7 +8,7 @@ describe("ErrorPage", () => {
     vi.restoreAllMocks();
   });
 
-  it("replaces a crashed page with a way to retry or go back", () => {
+  it("should replace a crashed page with a way to retry or go back", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const retry = vi.fn();
     render(<ErrorPage error={new Error("boom")} retry={retry} />);
@@ -26,7 +26,7 @@ describe("ErrorPage", () => {
 });
 
 describe("NotFound", () => {
-  it("points an unknown URL back into the app", () => {
+  it("should point an unknown URL back into the app", () => {
     render(<NotFound />);
 
     expect(screen.getByText("Page not found")).toBeInTheDocument();

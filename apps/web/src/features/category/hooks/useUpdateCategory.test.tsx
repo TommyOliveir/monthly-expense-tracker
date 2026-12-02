@@ -9,7 +9,7 @@ import { categoryQueries } from "@/features/category/queries/categoryQueries";
 import { makeCategory } from "@/test/fixtures";
 
 describe("useUpdateCategory", () => {
-  it("refreshes the categories and the budget summary that embeds them", async () => {
+  it("should refresh the categories and the budget summary that embeds them", async () => {
     vi.spyOn(categoryQueries, "update").mockResolvedValue(
       makeCategory({ name: "Groceries" }),
     );

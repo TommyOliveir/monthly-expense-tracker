@@ -44,7 +44,7 @@ describe('ExpenseService', () => {
   });
 
   describe('update', () => {
-    it('updates only the fields that were sent', async () => {
+    it('should update only the fields that were sent', async () => {
       prisma.expense.findFirst.mockResolvedValue(existingExpense);
 
       await service.update(USER_ID, 'expense-1', { amount: 450 });
@@ -61,7 +61,7 @@ describe('ExpenseService', () => {
       expect(prisma.category.findUnique).not.toHaveBeenCalled();
     });
 
-    it('re-derives year and month when the date changes', async () => {
+    it('should re-derive year and month when the date changes', async () => {
       prisma.expense.findFirst.mockResolvedValue(existingExpense);
 
       await service.update(USER_ID, 'expense-1', {
@@ -79,7 +79,7 @@ describe('ExpenseService', () => {
       );
     });
 
-    it("reports another user's expense as not found", async () => {
+    it("should report another user's expense as not found", async () => {
       prisma.expense.findFirst.mockResolvedValue(null);
 
       await expect(
@@ -88,7 +88,7 @@ describe('ExpenseService', () => {
       expect(prisma.expense.update).not.toHaveBeenCalled();
     });
 
-    it("rejects moving the expense to another user's category", async () => {
+    it("should reject moving the expense to another user's category", async () => {
       prisma.expense.findFirst.mockResolvedValue(existingExpense);
       prisma.category.findUnique.mockResolvedValue({
         id: 'category-2',
@@ -102,7 +102,7 @@ describe('ExpenseService', () => {
       expect(prisma.expense.update).not.toHaveBeenCalled();
     });
 
-    it('allows moving the expense to a default category', async () => {
+    it('should allow moving the expense to a default category', async () => {
       prisma.expense.findFirst.mockResolvedValue(existingExpense);
       prisma.category.findUnique.mockResolvedValue({
         id: 'category-3',
@@ -119,7 +119,7 @@ describe('ExpenseService', () => {
   });
 
   describe('remove', () => {
-    it("deletes the user's own expense", async () => {
+    it("should delete the user's own expense", async () => {
       prisma.expense.deleteMany.mockResolvedValue({ count: 1 });
 
       await expect(service.remove(USER_ID, 'expense-1')).resolves.toEqual({
@@ -130,7 +130,7 @@ describe('ExpenseService', () => {
       });
     });
 
-    it('reports a missing or foreign expense as not found', async () => {
+    it('should report a missing or foreign expense as not found', async () => {
       prisma.expense.deleteMany.mockResolvedValue({ count: 0 });
 
       await expect(

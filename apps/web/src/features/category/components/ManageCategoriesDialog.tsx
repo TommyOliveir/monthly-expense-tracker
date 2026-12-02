@@ -37,19 +37,19 @@ import { CategoryAvatar } from "@/features/category/components/CategoryAvatar";
 import { useCreateCategory } from "@/features/category/hooks/useCategory";
 import { useDeleteCategory } from "@/features/category/hooks/useDeleteCategory";
 import { useUpdateCategory } from "@/features/category/hooks/useUpdateCategory";
-import type { Category } from "@/features/category/types/category";
+import type { ICategory } from "@/features/category/types/category";
 import { getCategoryTone } from "@/features/category/utils/getCategoryTone";
 import { validateCategoryName } from "@/features/category/utils/validateCategoryName";
 
 type ManageCategoriesDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  categories: Category[];
-  onCategoryCreated?: (category: Category) => void;
+  categories: ICategory[];
+  onCategoryCreated?: (category: ICategory) => void;
 };
 
 type CategoryRowProps = {
-  category: Category;
+  category: ICategory;
   isEditing: boolean;
   isBusy: boolean;
   onStartEdit: () => void;
@@ -71,7 +71,7 @@ export function ManageCategoriesDialog({
   const [newName, setNewName] = useState("");
   const [newNameError, setNewNameError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ICategory | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const isBusy = isCreatingCategory || isUpdatingCategory || isDeletingCategory;
@@ -110,7 +110,7 @@ export function ManageCategoriesDialog({
   };
 
   const handleRename = async (
-    category: Category,
+    category: ICategory,
     name: string,
   ): Promise<string | null> => {
     setActionError(null);

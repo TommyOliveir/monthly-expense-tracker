@@ -13,7 +13,7 @@ describe("tokenStore", () => {
     localStorage.clear();
   });
 
-  it("persists tokens and notifies subscribers", () => {
+  it("should persist tokens and notify subscribers", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeToTokens(listener);
 
@@ -31,7 +31,7 @@ describe("tokenStore", () => {
     unsubscribe();
   });
 
-  it("keeps the session in memory when storage is blocked (Safari)", () => {
+  it("should keep the session in memory when storage is blocked (Safari)", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("The operation is insecure.", "SecurityError");
     });

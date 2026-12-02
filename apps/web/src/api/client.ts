@@ -7,7 +7,7 @@ import {
   setTokens,
   syncTokensFromStorage,
 } from "@/features/auth/tokenStore";
-import { AuthTokens } from "@/features/auth/types/auth";
+import { IAuthTokens } from "@/features/auth/types/auth";
 import { isAccessTokenExpired } from "@/features/auth/utils/isAccessTokenExpired";
 
 type RequestOptions = RequestInit & {
@@ -40,7 +40,7 @@ export class ApiError extends Error {
 // Shared by every tab of the app, so only one of them refreshes at a time.
 const REFRESH_LOCK_NAME = "ipon-auth-refresh";
 
-let refreshPromise: Promise<AuthTokens> | null = null;
+let refreshPromise: Promise<IAuthTokens> | null = null;
 // The access token this tab got from its latest refresh. It's never refreshed
 // early again, so a phone whose clock runs ahead can't refresh on every request.
 let lastRefreshedAccessToken: string | null = null;
@@ -89,7 +89,7 @@ async function requestOnce<T>(
   return JSON.parse(text) as T;
 }
 
-async function performTokenRefresh(): Promise<AuthTokens> {
+async function performTokenRefresh(): Promise<IAuthTokens> {
   const tokens = getTokens();
 
   if (!tokens?.refreshToken) {
@@ -115,7 +115,7 @@ async function performTokenRefresh(): Promise<AuthTokens> {
     );
   }
 
-  const newTokens: AuthTokens = await response.json();
+  const newTokens: IAuthTokens = await response.json();
 
   if (!newTokens?.accessToken || !newTokens.refreshToken) {
     throw new ApiError(
@@ -134,8 +134,8 @@ async function performTokenRefresh(): Promise<AuthTokens> {
 // would sign each other out. The Web Locks API queues them across tabs; where
 // it's missing, the in-tab dedup in refreshAccessToken still applies.
 async function withRefreshLock(
-  task: () => Promise<AuthTokens>,
-): Promise<AuthTokens> {
+  task: () => Promise<IAuthTokens>,
+): Promise<IAuthTokens> {
   if (typeof navigator === "undefined" || !navigator.locks) {
     return task();
   }
@@ -156,7 +156,7 @@ function isSessionRejected(error: unknown): boolean {
 
 async function refreshAccessToken(
   usedAccessToken: string | null,
-): Promise<AuthTokens> {
+): Promise<IAuthTokens> {
   if (refreshPromise) {
     return refreshPromise;
   }

@@ -20,7 +20,7 @@ import {
   type YearMonth,
 } from "@/lib/yearMonth";
 import { ManageCategoriesDialog } from "@/features/category/components/ManageCategoriesDialog";
-import type { Category } from "@/features/category/types/category";
+import type { ICategory } from "@/features/category/types/category";
 import type { CurrencyCode } from "@/features/currency/currencies";
 import { ExpenseForm } from "@/features/expense/components/ExpenseForm";
 import { useCreateExpense } from "@/features/expense/hooks/useCreateExpense";
@@ -32,7 +32,7 @@ type AddExpenseDialogProps = {
   period: YearMonth;
   currency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
-  categories: Category[];
+  categories: ICategory[];
   isCategoriesLoading: boolean;
   categoriesError: string | null;
   onRetryCategories: () => void;

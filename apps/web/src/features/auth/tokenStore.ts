@@ -1,6 +1,6 @@
-import type { AuthTokens } from "./types/auth";
+import type { IAuthTokens } from "./types/auth";
 
-type TokenListener = (tokens: AuthTokens | null) => void;
+type TokenListener = (tokens: IAuthTokens | null) => void;
 
 const STORAGE_KEY = "session";
 
@@ -30,22 +30,22 @@ function removeStorage(): void {
   }
 }
 
-function parseTokens(rawValue: string | null): AuthTokens | null {
+function parseTokens(rawValue: string | null): IAuthTokens | null {
   if (!rawValue) {
     return null;
   }
 
   try {
-    const parsed = JSON.parse(rawValue) as Partial<AuthTokens>;
+    const parsed = JSON.parse(rawValue) as Partial<IAuthTokens>;
     // A session without an access token can't authenticate anything.
-    return parsed.accessToken ? (parsed as AuthTokens) : null;
+    return parsed.accessToken ? (parsed as IAuthTokens) : null;
   } catch {
     removeStorage();
     return null;
   }
 }
 
-function getInitialTokens(): AuthTokens | null {
+function getInitialTokens(): IAuthTokens | null {
   if (typeof window === "undefined") {
     return null;
   }
@@ -53,11 +53,11 @@ function getInitialTokens(): AuthTokens | null {
   return parseTokens(readStorage());
 }
 
-let tokens: AuthTokens | null = getInitialTokens();
+let tokens: IAuthTokens | null = getInitialTokens();
 
 const listeners = new Set<TokenListener>();
 
-function applyTokens(newTokens: AuthTokens | null): void {
+function applyTokens(newTokens: IAuthTokens | null): void {
   if (areTokensEqual(tokens, newTokens)) {
     return;
   }
@@ -70,8 +70,8 @@ function applyTokens(newTokens: AuthTokens | null): void {
 }
 
 function areTokensEqual(
-  first: AuthTokens | null,
-  second: AuthTokens | null,
+  first: IAuthTokens | null,
+  second: IAuthTokens | null,
 ): boolean {
   if (first === null || second === null) {
     return first === second;
@@ -95,7 +95,7 @@ if (typeof window !== "undefined") {
 
 // Picks up tokens another tab just saved. The `storage` event is async, so a
 // tab that waited for another tab's refresh calls this to see the result now.
-export function syncTokensFromStorage(): AuthTokens | null {
+export function syncTokensFromStorage(): IAuthTokens | null {
   if (typeof window !== "undefined") {
     applyTokens(parseTokens(readStorage()));
   }
@@ -103,11 +103,11 @@ export function syncTokensFromStorage(): AuthTokens | null {
   return tokens;
 }
 
-export function getTokens(): AuthTokens | null {
+export function getTokens(): IAuthTokens | null {
   return tokens;
 }
 
-export function setTokens(newTokens: AuthTokens): void {
+export function setTokens(newTokens: IAuthTokens): void {
   if (areTokensEqual(tokens, newTokens)) {
     return;
   }

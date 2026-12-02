@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { BudgetSummaryParams } from "@/features/budget/types/budget";
+import { IBudgetSummaryParams } from "@/features/budget/types/budget";
 import { budgetKeys } from "@/features/budget/queries/budgetKeys";
 import { budgetQueries } from "@/features/budget/queries/budgetQueries";
 
-export function useBudgetSummary(params: BudgetSummaryParams) {
+export function useBudgetSummary(params: IBudgetSummaryParams) {
   const {
     data: budgetSummary,
     isPending: isBudgetSummaryLoading,

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/client";
 import { EditExpenseDialog } from "@/features/expense/components/EditExpenseDialog";
-import type { UpdateExpensePayload } from "@/features/expense/types/expense";
+import type { IUpdateExpensePayload } from "@/features/expense/types/expense";
 import { makeCategory, makeExpense } from "@/test/fixtures";
 
 type MutationCallbacks = {
@@ -13,7 +13,7 @@ type MutationCallbacks = {
 const updateExpense =
   vi.fn<
     (
-      variables: { id: string; payload: UpdateExpensePayload },
+      variables: { id: string; payload: IUpdateExpensePayload },
       callbacks: MutationCallbacks,
     ) => void
   >();
@@ -69,7 +69,7 @@ describe("EditExpenseDialog", () => {
     toastSuccess.mockReset();
   });
 
-  it("opens with the expense's saved values", () => {
+  it("should open with the expense's saved values", () => {
     renderDialog();
 
     expect(
@@ -80,7 +80,7 @@ describe("EditExpenseDialog", () => {
     expect(screen.getByLabelText("Date")).toHaveValue("2026-11-02");
   });
 
-  it("sends only the fields that changed", async () => {
+  it("should send only the fields that changed", async () => {
     updateExpense.mockImplementation((_variables, { onSuccess }) =>
       onSuccess?.(),
     );
@@ -102,7 +102,7 @@ describe("EditExpenseDialog", () => {
     );
   });
 
-  it("closes without a request when nothing changed", () => {
+  it("should close without a request when nothing changed", () => {
     const { onClose } = renderDialog();
 
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -111,7 +111,7 @@ describe("EditExpenseDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("keeps the dialog open and shows the error when saving fails", async () => {
+  it("should keep the dialog open and show the error when saving fails", async () => {
     updateExpense.mockImplementation((_variables, { onError }) =>
       onError?.(new ApiError(404, "Expense not found.")),
     );
@@ -126,7 +126,7 @@ describe("EditExpenseDialog", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("asks for confirmation and does nothing when cancelled", async () => {
+  it("should ask for confirmation and do nothing when cancelled", async () => {
     renderDialog();
 
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
@@ -140,7 +140,7 @@ describe("EditExpenseDialog", () => {
     expect(deleteExpense).not.toHaveBeenCalled();
   });
 
-  it("deletes the expense after confirmation", async () => {
+  it("should delete the expense after confirmation", async () => {
     deleteExpense.mockImplementation((_id, { onSuccess }) => onSuccess?.());
     const { onClose } = renderDialog();
 

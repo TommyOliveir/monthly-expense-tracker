@@ -21,7 +21,7 @@ import type { CurrencyCode } from "@/features/currency/currencies";
 import { AddExpenseDialog } from "@/features/expense/components/AddExpenseDialog";
 import { EditExpenseDialog } from "@/features/expense/components/EditExpenseDialog";
 import { ExpenseList } from "@/features/expense/components/ExpenseList";
-import type { ExpenseWithCategory } from "@/features/expense/types/expense";
+import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 import { groupExpensesByDay } from "@/features/expense/utils/groupExpensesByDay";
 import { AddExpenseBar } from "@/features/tracker/components/AddExpenseBar";
 import { RetryAlert } from "@/features/tracker/components/RetryAlert";
@@ -59,7 +59,7 @@ export function TrackerDashboard({
   const [isExpenseDialogOpen, setIsExpenseDialogOpen] = useState(false);
   const [isBudgetDialogOpen, setIsBudgetDialogOpen] = useState(false);
   const [editingExpense, setEditingExpense] =
-    useState<ExpenseWithCategory | null>(null);
+    useState<IExpenseWithCategory | null>(null);
 
   const monthComparison = compareYearMonth(selectedMonth, currentMonth);
   const isReadOnly = monthComparison < 0;

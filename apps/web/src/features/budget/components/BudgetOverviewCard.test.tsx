@@ -10,7 +10,7 @@ const baseProps = {
 };
 
 describe("BudgetOverviewCard", () => {
-  it("prompts to set a budget instead of claiming 'over budget' when none exists", () => {
+  it("should prompt to set a budget instead of claiming 'over budget' when none exists", () => {
     const onEditBudget = vi.fn();
     render(
       <BudgetOverviewCard
@@ -29,7 +29,7 @@ describe("BudgetOverviewCard", () => {
     expect(onEditBudget).toHaveBeenCalled();
   });
 
-  it("shows what's left when on track", () => {
+  it("should show what's left when on track", () => {
     render(
       <BudgetOverviewCard
         {...baseProps}
@@ -49,7 +49,7 @@ describe("BudgetOverviewCard", () => {
     );
   });
 
-  it("shows the overspend amount, not a negative remaining", () => {
+  it("should show the overspend amount, not a negative remaining", () => {
     render(
       <BudgetOverviewCard
         {...baseProps}
@@ -66,7 +66,7 @@ describe("BudgetOverviewCard", () => {
     expect(screen.getByText(/120%/)).toBeInTheDocument();
   });
 
-  it("hides editing for past months", () => {
+  it("should hide editing for past months", () => {
     render(
       <BudgetOverviewCard
         {...baseProps}

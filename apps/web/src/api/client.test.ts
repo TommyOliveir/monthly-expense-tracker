@@ -55,7 +55,7 @@ describe("api client token refresh", () => {
     vi.unstubAllGlobals();
   });
 
-  it("refreshes an expired access token and retries the request", async () => {
+  it("should refresh an expired access token and retry the request", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (isRefreshCall(String(input))) return jsonResponse(200, NEW_TOKENS);
       return getAuthHeader(init) === NEW_AUTH_HEADER
@@ -71,7 +71,7 @@ describe("api client token refresh", () => {
     );
   });
 
-  it("refreshes before sending when the stored token has already expired", async () => {
+  it("should refresh before sending when the stored token has already expired", async () => {
     setTokens({
       accessToken: fakeAccessToken("expired", -60),
       refreshToken: "old-refresh",
@@ -90,7 +90,7 @@ describe("api client token refresh", () => {
     expect(isRefreshCall(String(fetchMock.mock.calls[0][0]))).toBe(true);
   });
 
-  it("shares one refresh between concurrent requests", async () => {
+  it("should share one refresh between concurrent requests", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (isRefreshCall(String(input))) return jsonResponse(200, NEW_TOKENS);
       return getAuthHeader(init) === NEW_AUTH_HEADER
@@ -109,7 +109,7 @@ describe("api client token refresh", () => {
     expect(refreshCalls).toHaveLength(1);
   });
 
-  it("uses tokens another tab already refreshed instead of refreshing again", async () => {
+  it("should use tokens another tab already refreshed instead of refreshing again", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       if (isRefreshCall(String(input))) {
         return jsonResponse(401, {
@@ -132,7 +132,7 @@ describe("api client token refresh", () => {
     expect(getTokens()).toEqual(NEW_TOKENS);
   });
 
-  it("keeps the session when the refresh fails because the device is offline", async () => {
+  it("should keep the session when the refresh fails because the device is offline", async () => {
     fetchMock.mockImplementation(async (input) => {
       if (isRefreshCall(String(input))) throw new TypeError("Failed to fetch");
       return jsonResponse(401, { message: "Unauthorized" });
@@ -145,7 +145,7 @@ describe("api client token refresh", () => {
     expect(getTokens()).toEqual(OLD_TOKENS);
   });
 
-  it("signs out when the server rejects the refresh token", async () => {
+  it("should sign out when the server rejects the refresh token", async () => {
     fetchMock.mockImplementation(async (input) =>
       isRefreshCall(String(input))
         ? jsonResponse(401, { message: "Invalid or expired refresh token" })

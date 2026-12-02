@@ -14,7 +14,7 @@ describe("OfflineBanner", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows only while the device is offline", () => {
+  it("should show only while the device is offline", () => {
     render(<OfflineBanner />);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
 

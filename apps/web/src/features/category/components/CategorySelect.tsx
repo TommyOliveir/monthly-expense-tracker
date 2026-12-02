@@ -2,11 +2,11 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import type { Category } from "@/features/category/types/category";
+import type { ICategory } from "@/features/category/types/category";
 
 type CategorySelectProps = {
   id: string;
-  categories: Category[];
+  categories: ICategory[];
   value: string;
   onValueChange: (categoryId: string) => void;
   disabled?: boolean;

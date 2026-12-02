@@ -14,7 +14,7 @@ describe("installPromptStore", () => {
     resetInstallPromptForTests();
   });
 
-  it("captures the browser's install prompt and suppresses its infobar", () => {
+  it("should capture the browser's install prompt and suppress its infobar", () => {
     const listener = vi.fn();
     const unsubscribe = subscribeToInstallPrompt(listener);
     const { event } = createInstallPromptEvent();
@@ -40,11 +40,11 @@ describe("installPromptStore", () => {
     },
   );
 
-  it("reports unavailable when the browser offered no prompt (iOS)", async () => {
+  it("should report unavailable when the browser offered no prompt (iOS)", async () => {
     await expect(promptInstall()).resolves.toBe("unavailable");
   });
 
-  it("forgets the prompt once the app is installed", () => {
+  it("should forget the prompt once the app is installed", () => {
     window.dispatchEvent(createInstallPromptEvent().event);
 
     window.dispatchEvent(new Event("appinstalled"));
@@ -52,7 +52,7 @@ describe("installPromptStore", () => {
     expect(getCanPromptInstall()).toBe(false);
   });
 
-  it("keeps a dismissal in memory only, so a reload shows the hint again", () => {
+  it("should keep a dismissal in memory only, so a reload shows the hint again", () => {
     const setItem = vi.spyOn(Storage.prototype, "setItem");
 
     dismissInstallHint();

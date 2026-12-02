@@ -1,7 +1,7 @@
-import type { Category } from "@/features/category/types/category";
-import type { ExpenseWithCategory } from "@/features/expense/types/expense";
+import type { ICategory } from "@/features/category/types/category";
+import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 
-export function makeCategory(overrides: Partial<Category> = {}): Category {
+export function makeCategory(overrides: Partial<ICategory> = {}): ICategory {
   return {
     id: "cat-food",
     name: "Food",
@@ -16,8 +16,8 @@ export function makeCategory(overrides: Partial<Category> = {}): Category {
 }
 
 export function makeExpense(
-  overrides: Partial<ExpenseWithCategory> = {},
-): ExpenseWithCategory {
+  overrides: Partial<IExpenseWithCategory> = {},
+): IExpenseWithCategory {
   const category = overrides.category ?? makeCategory();
   return {
     id: "exp-1",

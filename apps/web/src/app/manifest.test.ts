@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import manifest from "@/app/manifest";
 
 describe("web app manifest", () => {
-  it("is installable as a standalone app that opens the tracker", () => {
+  it("should be installable as a standalone app that opens the tracker", () => {
     const appManifest = manifest();
 
     expect(appManifest).toMatchObject({
@@ -16,7 +16,7 @@ describe("web app manifest", () => {
     });
   });
 
-  it("lists 192px and 512px icons, including a maskable one", () => {
+  it("should list 192px and 512px icons, including a maskable one", () => {
     const icons = manifest().icons ?? [];
 
     expect(icons).toEqual(

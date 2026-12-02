@@ -20,17 +20,17 @@ const unchanged = {
 };
 
 describe("getExpenseDateInputValue", () => {
-  it("uses the stored UTC calendar date", () => {
+  it("should use the stored UTC calendar date", () => {
     expect(getExpenseDateInputValue(original)).toBe("2026-11-02");
   });
 });
 
 describe("getExpenseChanges", () => {
-  it("returns nothing when the form matches the saved expense", () => {
+  it("should return nothing when the form matches the saved expense", () => {
     expect(getExpenseChanges(original, unchanged)).toEqual({});
   });
 
-  it("returns only the fields that differ", () => {
+  it("should return only the fields that differ", () => {
     expect(
       getExpenseChanges(original, {
         ...unchanged,

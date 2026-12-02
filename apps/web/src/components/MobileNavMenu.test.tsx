@@ -34,7 +34,7 @@ async function openMenu() {
 }
 
 describe("MobileNavMenu", () => {
-  it("opens a drawer with the user and navigation links", async () => {
+  it("should open a drawer with the user and navigation links", async () => {
     renderMenu();
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("MobileNavMenu", () => {
     expect(screen.getByRole("link", { name: "About" })).toBeInTheDocument();
   });
 
-  it("marks the current route as active", async () => {
+  it("should mark the current route as active", async () => {
     renderMenu();
     await openMenu();
 
@@ -59,7 +59,7 @@ describe("MobileNavMenu", () => {
     );
   });
 
-  it("closes the drawer when a link is chosen", async () => {
+  it("should close the drawer when a link is chosen", async () => {
     renderMenu();
     await openMenu();
 
@@ -70,7 +70,7 @@ describe("MobileNavMenu", () => {
     );
   });
 
-  it("calls onLogout from the drawer", async () => {
+  it("should call onLogout from the drawer", async () => {
     const onLogout = vi.fn();
     renderMenu({ onLogout });
     await openMenu();
@@ -80,7 +80,7 @@ describe("MobileNavMenu", () => {
     expect(onLogout).toHaveBeenCalledOnce();
   });
 
-  it("disables log out while logging out", async () => {
+  it("should disable log out while logging out", async () => {
     renderMenu({ isLoggingOut: true });
     await openMenu();
 

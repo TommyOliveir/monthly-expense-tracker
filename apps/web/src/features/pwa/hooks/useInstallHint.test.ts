@@ -24,7 +24,7 @@ describe("useInstallHint", () => {
     resetInstallPromptForTests();
   });
 
-  it("offers the manual guide in iPhone Safari", () => {
+  it("should offer the manual guide in iPhone Safari", () => {
     mockIphone();
 
     const { result } = renderHook(() => useInstallHint());
@@ -35,7 +35,7 @@ describe("useInstallHint", () => {
     });
   });
 
-  it("offers the native prompt once the browser makes one available", () => {
+  it("should offer the native prompt once the browser makes one available", () => {
     const { result } = renderHook(() => useInstallHint());
     expect(result.current.isInstallHintVisible).toBe(false);
 
@@ -49,7 +49,7 @@ describe("useInstallHint", () => {
     });
   });
 
-  it("hides the hint once the app runs from the home screen", () => {
+  it("should hide the hint once the app runs from the home screen", () => {
     mockIphone({ standalone: true });
 
     const { result } = renderHook(() => useInstallHint());
@@ -58,13 +58,13 @@ describe("useInstallHint", () => {
     expect(result.current.isInstallHintVisible).toBe(false);
   });
 
-  it("hides the hint on browsers that can't install", () => {
+  it("should hide the hint on browsers that can't install", () => {
     const { result } = renderHook(() => useInstallHint());
 
     expect(result.current.isInstallHintVisible).toBe(false);
   });
 
-  it("hides the hint after closing it", () => {
+  it("should hide the hint after closing it", () => {
     mockIphone();
     const { result } = renderHook(() => useInstallHint());
 
@@ -73,7 +73,7 @@ describe("useInstallHint", () => {
     expect(result.current.isInstallHintVisible).toBe(false);
   });
 
-  it("shows the hint again on the next page load", () => {
+  it("should show the hint again on the next page load", () => {
     mockIphone();
     const { result } = renderHook(() => useInstallHint());
     act(() => result.current.dismissInstallHint());

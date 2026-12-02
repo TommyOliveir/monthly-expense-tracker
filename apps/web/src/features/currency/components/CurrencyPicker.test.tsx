@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CurrencyPicker } from "@/features/currency/components/CurrencyPicker";
 
 describe("CurrencyPicker", () => {
-  it("shows the current currency on a labelled trigger", () => {
+  it("should show the current currency on a labelled trigger", () => {
     render(<CurrencyPicker value="PHP" onValueChange={vi.fn()} />);
 
     const trigger = screen.getByRole("button", {
@@ -12,7 +12,7 @@ describe("CurrencyPicker", () => {
     expect(trigger).toHaveTextContent("₱PHP");
   });
 
-  it("lets the user pick another currency and explains there's no conversion", async () => {
+  it("should let the user pick another currency and explain there's no conversion", async () => {
     const onValueChange = vi.fn();
     render(<CurrencyPicker value="PHP" onValueChange={onValueChange} />);
 

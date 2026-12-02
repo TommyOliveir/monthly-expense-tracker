@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ILoginResponse, LoginPayload } from "@/features/auth/types/auth";
+import { ILoginResponse, ILoginPayload } from "@/features/auth/types/auth";
 import { useAuth } from "@/features/auth/AuthProvider";
 
 export function useLogin() {
@@ -11,7 +11,7 @@ export function useLogin() {
     isPending: isLoggingIn,
     error: loginError,
     data: loginData,
-  } = useMutation<ILoginResponse, Error, LoginPayload>({
+  } = useMutation<ILoginResponse, Error, ILoginPayload>({
     mutationFn: (payload) => loginFromContext(payload),
   });
 

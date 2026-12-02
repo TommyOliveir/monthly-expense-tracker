@@ -1,5 +1,5 @@
 import type {
-  BeforeInstallPromptEvent,
+  IBeforeInstallPromptEvent,
   InstallOutcome,
 } from "@/features/pwa/types/installPrompt";
 
@@ -7,7 +7,7 @@ type InstallListener = () => void;
 
 const listeners = new Set<InstallListener>();
 
-let deferredPrompt: BeforeInstallPromptEvent | null = null;
+let deferredPrompt: IBeforeInstallPromptEvent | null = null;
 // In memory on purpose: closing the hint hides it until the next page load.
 let isDismissed = false;
 
@@ -18,7 +18,7 @@ function notify(): void {
 export function handleBeforeInstallPrompt(event: Event): void {
   // Keep the browser's mini-infobar away; our Install button triggers the prompt instead.
   event.preventDefault();
-  deferredPrompt = event as BeforeInstallPromptEvent;
+  deferredPrompt = event as IBeforeInstallPromptEvent;
   notify();
 }
 

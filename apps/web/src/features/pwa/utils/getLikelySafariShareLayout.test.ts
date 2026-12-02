@@ -15,7 +15,7 @@ describe("getLikelySafariShareLayout", () => {
       "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) CriOS/130.0",
       "bottom-toolbar",
     ],
-  ])("guesses %s", (_label, userAgent, expected) => {
+  ])("should guess %s", (_label, userAgent, expected) => {
     expect(getLikelySafariShareLayout(userAgent)).toBe(expected);
   });
 });

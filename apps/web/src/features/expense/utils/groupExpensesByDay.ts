@@ -1,8 +1,8 @@
 import { formatCalendarDate } from "@/lib/format";
-import type { ExpenseWithCategory } from "@/features/expense/types/expense";
-import type { ExpenseDayGroup } from "@/features/expense/types/expenseForm";
+import type { IExpenseWithCategory } from "@/features/expense/types/expense";
+import type { IExpenseDayGroup } from "@/features/expense/types/expenseForm";
 
-function getExpenseDateKey(expense: ExpenseWithCategory): string {
+function getExpenseDateKey(expense: IExpenseWithCategory): string {
   // Dates are stored as UTC midnight, so the UTC calendar date is the real one.
   return (expense.date ?? expense.createdAt ?? "").slice(0, 10);
 }
@@ -21,10 +21,10 @@ function getDayLabel(dateKey: string, todayKey: string): string {
 
 /** Groups expenses by calendar day, newest day first. `todayKey` is the local "YYYY-MM-DD". */
 export function groupExpensesByDay(
-  expenses: ExpenseWithCategory[],
+  expenses: IExpenseWithCategory[],
   todayKey: string,
-): ExpenseDayGroup[] {
-  const groups = new Map<string, ExpenseDayGroup>();
+): IExpenseDayGroup[] {
+  const groups = new Map<string, IExpenseDayGroup>();
 
   for (const expense of expenses) {
     const dateKey = getExpenseDateKey(expense);

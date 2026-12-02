@@ -1,13 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { CategoryBreakdownItem } from "@/features/category/types/category";
+import type { ICategoryBreakdownItem } from "@/features/category/types/category";
 import { CATEGORY_TONE_CLASSES } from "@/features/category/utils/categoryToneClasses";
 import { getCategoryTone } from "@/features/category/utils/getCategoryTone";
 import type { CurrencyCode } from "@/features/currency/currencies";
 
 type CategoryBreakdownProps = {
-  items: CategoryBreakdownItem[];
+  items: ICategoryBreakdownItem[];
   currency: CurrencyCode;
   className?: string;
 };

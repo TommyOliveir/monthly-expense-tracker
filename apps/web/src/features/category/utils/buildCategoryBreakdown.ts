@@ -1,9 +1,9 @@
-import type { CategoryBreakdownItem } from "@/features/category/types/category";
-import type { ExpenseWithCategory } from "@/features/expense/types/expense";
+import type { ICategoryBreakdownItem } from "@/features/category/types/category";
+import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 
 export function buildCategoryBreakdown(
-  expenses: ExpenseWithCategory[],
-): CategoryBreakdownItem[] {
+  expenses: IExpenseWithCategory[],
+): ICategoryBreakdownItem[] {
   const totalsByCategory = new Map<string, { name: string; total: number }>();
   let grandTotal = 0;
 

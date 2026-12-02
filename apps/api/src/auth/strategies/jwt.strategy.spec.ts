@@ -35,7 +35,7 @@ describe('JwtStrategy', () => {
     );
   });
 
-  it('returns the caller while their session is active', async () => {
+  it('should return the caller while their session is active', async () => {
     sessionService.findById.mockResolvedValue(buildSession());
 
     await expect(strategy.validate(accessPayload)).resolves.toEqual({
@@ -49,7 +49,7 @@ describe('JwtStrategy', () => {
     ['logged out (session deleted)', null],
     ['expired', buildSession({ expiresAt: new Date(Date.now() - 1000) })],
     ['owned by another user', buildSession({ userId: 'user-2' })],
-  ])('rejects a token whose session is %s', async (_label, session) => {
+  ])('should reject a token whose session is %s', async (_label, session) => {
     sessionService.findById.mockResolvedValue(session);
 
     await expect(strategy.validate(accessPayload)).rejects.toBeInstanceOf(
@@ -61,10 +61,13 @@ describe('JwtStrategy', () => {
     ['a refresh token', { ...accessPayload, type: 'refresh' as const }],
     ['a token without a type', { ...accessPayload, type: undefined }],
     ['a token without a session id', { ...accessPayload, sid: undefined }],
-  ])('rejects %s without touching the database', async (_label, payload) => {
-    await expect(strategy.validate(payload)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
-    expect(sessionService.findById).not.toHaveBeenCalled();
-  });
+  ])(
+    'should reject %s without touching the database',
+    async (_label, payload) => {
+      await expect(strategy.validate(payload)).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+      expect(sessionService.findById).not.toHaveBeenCalled();
+    },
+  );
 });

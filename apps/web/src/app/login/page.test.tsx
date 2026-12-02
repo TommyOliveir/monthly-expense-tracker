@@ -57,7 +57,7 @@ describe("AuthPageContent", () => {
     searchParams = new URLSearchParams();
   });
 
-  it("redirects to the tracker only after login succeeds", async () => {
+  it("should redirect to the tracker only after login succeeds", async () => {
     let resolveLogin: () => void = () => {};
     login.mockReturnValue(
       new Promise<void>((resolve) => {
@@ -78,7 +78,7 @@ describe("AuthPageContent", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/tracker"));
   });
 
-  it("shows the API error and stays on the page when login fails", async () => {
+  it("should show the API error and stay on the page when login fails", async () => {
     login.mockRejectedValue(new ApiError(401, "Invalid email or password"));
     render(<AuthPageContent />);
 
@@ -90,7 +90,7 @@ describe("AuthPageContent", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("explains an unreachable server (CORS or offline)", async () => {
+  it("should explain an unreachable server (CORS or offline)", async () => {
     login.mockRejectedValue(new TypeError("Load failed"));
     render(<AuthPageContent />);
 
@@ -101,7 +101,7 @@ describe("AuthPageContent", () => {
     );
   });
 
-  it("clears the error once the user edits the form", async () => {
+  it("should clear the error once the user edits the form", async () => {
     login.mockRejectedValue(new ApiError(401, "Invalid email or password"));
     render(<AuthPageContent />);
 
@@ -115,7 +115,7 @@ describe("AuthPageContent", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("does not call the API when the form is invalid", () => {
+  it("should not call the API when the form is invalid", () => {
     render(<AuthPageContent />);
 
     fillLoginForm("not-an-email", "");
@@ -125,7 +125,7 @@ describe("AuthPageContent", () => {
     expect(screen.getByText("Password is required")).toBeInTheDocument();
   });
 
-  it("requires 8 characters on register, matching the API", () => {
+  it("should require 8 characters on register, matching the API", () => {
     searchParams = new URLSearchParams("mode=register");
     render(<AuthPageContent />);
 
@@ -142,7 +142,7 @@ describe("AuthPageContent", () => {
     expect(signup).not.toHaveBeenCalled();
   });
 
-  it("sets iOS-friendly attributes on the credential inputs", () => {
+  it("should set iOS-friendly attributes on the credential inputs", () => {
     render(<AuthPageContent />);
 
     const email = screen.getByLabelText(/email address/i);
@@ -154,7 +154,7 @@ describe("AuthPageContent", () => {
     expect(password).toHaveAttribute("autocorrect", "off");
   });
 
-  it("signs in with Google and redirects to the tracker", async () => {
+  it("should sign in with Google and redirect to the tracker", async () => {
     loginWithGoogle.mockResolvedValue({
       user: { id: "user-1", email: "tommy@gmail.com", name: "Tommy" },
       accessToken: "access",
@@ -172,7 +172,7 @@ describe("AuthPageContent", () => {
     });
   });
 
-  it("shows the API error when Google sign-in is rejected", async () => {
+  it("should show the API error when Google sign-in is rejected", async () => {
     loginWithGoogle.mockRejectedValue(
       new ApiError(401, "Google account email is not verified"),
     );

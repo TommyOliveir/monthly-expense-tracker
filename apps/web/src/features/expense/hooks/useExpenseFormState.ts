@@ -1,18 +1,18 @@
 import { useState } from "react";
 import type { YearMonth } from "@/lib/yearMonth";
-import type { Category } from "@/features/category/types/category";
+import type { ICategory } from "@/features/category/types/category";
 import { getExpenseFieldId } from "@/features/expense/components/ExpenseForm";
-import type { CreateExpensePayload } from "@/features/expense/types/expense";
+import type { ICreateExpensePayload } from "@/features/expense/types/expense";
 import type {
   ExpenseFormErrors,
   ExpenseFormField,
-  ExpenseFormValues,
+  IExpenseFormValues,
 } from "@/features/expense/types/expenseForm";
 import { validateExpenseForm } from "@/features/expense/utils/validateExpenseForm";
 
 type UseExpenseFormStateOptions = {
-  initialValues: () => ExpenseFormValues;
-  categories: Category[];
+  initialValues: () => IExpenseFormValues;
+  categories: ICategory[];
   period: YearMonth;
   /**
    * Pre-select the first category when none (or an unknown one) is chosen.
@@ -35,7 +35,7 @@ export function useExpenseFormState({
   period,
   fallbackToFirstCategory,
 }: UseExpenseFormStateOptions) {
-  const [values, setValues] = useState<ExpenseFormValues>(initialValues);
+  const [values, setValues] = useState<IExpenseFormValues>(initialValues);
   const [errors, setErrors] = useState<ExpenseFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -48,7 +48,7 @@ export function useExpenseFormState({
     hasKnownCategory || !fallbackToFirstCategory
       ? values.categoryId
       : (categories[0]?.id ?? "");
-  const formValues: ExpenseFormValues = { ...values, categoryId };
+  const formValues: IExpenseFormValues = { ...values, categoryId };
 
   const handleChange = (field: ExpenseFormField, value: string) => {
     setValues((previous) => ({ ...previous, [field]: value }));
@@ -57,7 +57,7 @@ export function useExpenseFormState({
   };
 
   /** Shows errors and focuses the first invalid field; returns the payload when valid. */
-  const validate = (): CreateExpensePayload | null => {
+  const validate = (): ICreateExpensePayload | null => {
     const validation = validateExpenseForm(formValues, {
       categoryIds: categories.map((category) => category.id),
       period,

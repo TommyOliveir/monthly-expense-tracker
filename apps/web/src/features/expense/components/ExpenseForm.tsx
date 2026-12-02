@@ -13,19 +13,19 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
 import { CategorySelect } from "@/features/category/components/CategorySelect";
 import { OfflineSaveNotice } from "@/features/pwa/components/OfflineSaveNotice";
-import type { Category } from "@/features/category/types/category";
+import type { ICategory } from "@/features/category/types/category";
 import { CurrencyInputAddon } from "@/features/currency/components/CurrencyInputAddon";
 import type { CurrencyCode } from "@/features/currency/currencies";
 import type {
   ExpenseFormErrors,
   ExpenseFormField,
-  ExpenseFormValues,
+  IExpenseFormValues,
 } from "@/features/expense/types/expenseForm";
 
 type ExpenseFormProps = {
-  values: ExpenseFormValues;
+  values: IExpenseFormValues;
   errors: ExpenseFormErrors;
-  categories: Category[];
+  categories: ICategory[];
   isCategoriesLoading: boolean;
   categoriesError: string | null;
   currency: CurrencyCode;

@@ -93,7 +93,7 @@ describe('AuthService', () => {
   });
 
   describe('loginWithGoogle', () => {
-    it('signs in a user already linked to the Google account', async () => {
+    it('should sign in a user already linked to the Google account', async () => {
       googleTokenVerifier.verify.mockResolvedValue(googleProfile);
       userService.findByGoogleId.mockResolvedValue(
         buildUser({ googleId: 'google-123' }),
@@ -112,7 +112,7 @@ describe('AuthService', () => {
       expect(userService.createFromGoogle).not.toHaveBeenCalled();
     });
 
-    it('links the Google account to an existing user with the same email', async () => {
+    it('should link the Google account to an existing user with the same email', async () => {
       googleTokenVerifier.verify.mockResolvedValue(googleProfile);
       userService.findByGoogleId.mockResolvedValue(null);
       userService.findByEmail.mockResolvedValue(buildUser({ name: 'Tom' }));
@@ -126,7 +126,7 @@ describe('AuthService', () => {
       expect(userService.createFromGoogle).not.toHaveBeenCalled();
     });
 
-    it('creates a new user when no account matches', async () => {
+    it('should create a new user when no account matches', async () => {
       googleTokenVerifier.verify.mockResolvedValue(googleProfile);
       userService.findByGoogleId.mockResolvedValue(null);
       userService.findByEmail.mockResolvedValue(null);
@@ -144,7 +144,7 @@ describe('AuthService', () => {
       );
     });
 
-    it('rejects a Google account whose email is not verified', async () => {
+    it('should reject a Google account whose email is not verified', async () => {
       googleTokenVerifier.verify.mockResolvedValue({
         ...googleProfile,
         emailVerified: false,
@@ -159,7 +159,7 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
-    it('rejects password login for an account created through Google', async () => {
+    it('should reject password login for an account created through Google', async () => {
       userService.findByEmail.mockResolvedValue(
         buildUser({ password: null, googleId: 'google-123' }),
       );
@@ -171,7 +171,7 @@ describe('AuthService', () => {
   });
 
   describe('sessions', () => {
-    it('starts a new session per login, with the session id in both tokens', async () => {
+    it('should start a new session per login, with the session id in both tokens', async () => {
       googleTokenVerifier.verify.mockResolvedValue(googleProfile);
       userService.findByGoogleId.mockResolvedValue(buildUser());
 
@@ -209,7 +209,7 @@ describe('AuthService', () => {
       jwtService.verifyAsync.mockResolvedValue(refreshPayload);
     });
 
-    it('rotates the session and returns new tokens', async () => {
+    it('should rotate the session and return new tokens', async () => {
       const storedHash = hashRefreshToken('old-refresh-token');
       sessionService.findById.mockResolvedValue(
         buildSession({ refreshTokenHash: storedHash }),
@@ -227,7 +227,7 @@ describe('AuthService', () => {
       );
     });
 
-    it('accepts a session hashed with argon2 once and moves it to SHA-256', async () => {
+    it('should accept a session hashed with argon2 once and move it to SHA-256', async () => {
       const legacyHash = await hash('old-refresh-token');
       sessionService.findById.mockResolvedValue(
         buildSession({ refreshTokenHash: legacyHash }),
@@ -244,7 +244,7 @@ describe('AuthService', () => {
       );
     });
 
-    it('rejects a token that is not the current one for its session', async () => {
+    it('should reject a token that is not the current one for its session', async () => {
       sessionService.findById.mockResolvedValue(
         buildSession({
           refreshTokenHash: hashRefreshToken('newer-refresh-token'),
@@ -257,7 +257,7 @@ describe('AuthService', () => {
       expect(sessionService.rotate).not.toHaveBeenCalled();
     });
 
-    it('rejects a token whose session was logged out', async () => {
+    it('should reject a token whose session was logged out', async () => {
       sessionService.findById.mockResolvedValue(null);
 
       await expect(
@@ -265,7 +265,7 @@ describe('AuthService', () => {
       ).rejects.toBeInstanceOf(UnauthorizedException);
     });
 
-    it('rejects an expired session', async () => {
+    it('should reject an expired session', async () => {
       sessionService.findById.mockResolvedValue(
         buildSession({
           refreshTokenHash: hashRefreshToken('old-refresh-token'),
@@ -278,7 +278,7 @@ describe('AuthService', () => {
       ).rejects.toBeInstanceOf(UnauthorizedException);
     });
 
-    it('rejects an access token sent as a refresh token', async () => {
+    it('should reject an access token sent as a refresh token', async () => {
       jwtService.verifyAsync.mockResolvedValue({
         ...refreshPayload,
         type: 'access',
@@ -290,7 +290,7 @@ describe('AuthService', () => {
       expect(sessionService.findById).not.toHaveBeenCalled();
     });
 
-    it('verifies refresh tokens with the refresh secret', async () => {
+    it('should verify refresh tokens with the refresh secret', async () => {
       sessionService.findById.mockResolvedValue(
         buildSession({
           refreshTokenHash: hashRefreshToken('old-refresh-token'),
@@ -306,7 +306,7 @@ describe('AuthService', () => {
       );
     });
 
-    it('rejects a token issued before sessions existed', async () => {
+    it('should reject a token issued before sessions existed', async () => {
       jwtService.verifyAsync.mockResolvedValue({
         sub: 'user-1',
         email: 'tommy@gmail.com',
@@ -318,7 +318,7 @@ describe('AuthService', () => {
       expect(sessionService.findById).not.toHaveBeenCalled();
     });
 
-    it('rejects the loser of two concurrent refreshes', async () => {
+    it('should reject the loser of two concurrent refreshes', async () => {
       sessionService.findById.mockResolvedValue(
         buildSession({
           refreshTokenHash: hashRefreshToken('old-refresh-token'),
@@ -333,7 +333,7 @@ describe('AuthService', () => {
   });
 
   describe('logout', () => {
-    it('ends only the session the refresh token belongs to', async () => {
+    it('should end only the session the refresh token belongs to', async () => {
       jwtService.verifyAsync.mockResolvedValue(refreshPayload);
 
       await service.logout('refresh-token');
@@ -348,7 +348,7 @@ describe('AuthService', () => {
       );
     });
 
-    it('succeeds without touching sessions for an invalid token', async () => {
+    it('should succeed without touching sessions for an invalid token', async () => {
       jwtService.verifyAsync.mockRejectedValue(new Error('invalid signature'));
 
       await expect(service.logout('garbage')).resolves.toEqual({

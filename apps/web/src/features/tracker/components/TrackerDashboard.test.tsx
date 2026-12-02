@@ -73,7 +73,7 @@ describe("TrackerDashboard", () => {
     };
   });
 
-  it("shows a loading state while the month loads", () => {
+  it("should show a loading state while the month loads", () => {
     budgetState.isBudgetSummaryLoading = true;
     render(
       <TrackerDashboard currency="USD" onCurrencyChange={onCurrencyChange} />,
@@ -82,7 +82,7 @@ describe("TrackerDashboard", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Loading your month…");
   });
 
-  it("explains a slow first load as the server waking up", () => {
+  it("should explain a slow first load as the server waking up", () => {
     vi.useFakeTimers();
     try {
       budgetState.isBudgetSummaryLoading = true;
@@ -102,7 +102,7 @@ describe("TrackerDashboard", () => {
     }
   });
 
-  it("marks cached data as updating while a newer copy loads", () => {
+  it("should mark cached data as updating while a newer copy loads", () => {
     budgetState.budgetSummary = makeSummary({ budget: 1000 });
     budgetState.isBudgetSummaryFetching = true;
     render(
@@ -112,7 +112,7 @@ describe("TrackerDashboard", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Updating…");
   });
 
-  it("hides the updating label once the data is fresh", () => {
+  it("should hide the updating label once the data is fresh", () => {
     budgetState.budgetSummary = makeSummary({ budget: 1000 });
     render(
       <TrackerDashboard currency="USD" onCurrencyChange={onCurrencyChange} />,
@@ -121,7 +121,7 @@ describe("TrackerDashboard", () => {
     expect(screen.queryByText("Updating…")).not.toBeInTheDocument();
   });
 
-  it("keeps saved data on screen when a refresh fails", () => {
+  it("should keep saved data on screen when a refresh fails", () => {
     budgetState.budgetSummary = makeSummary({
       budget: 1000,
       totalSpent: 300,
@@ -144,7 +144,7 @@ describe("TrackerDashboard", () => {
     expect(budgetState.refetchBudgetSummary).toHaveBeenCalled();
   });
 
-  it("shows an error with a retry when the month fails to load", () => {
+  it("should show an error with a retry when the month fails to load", () => {
     budgetState.budgetSummaryError = new ApiError(500, "boom");
     render(
       <TrackerDashboard currency="USD" onCurrencyChange={onCurrencyChange} />,
@@ -155,7 +155,7 @@ describe("TrackerDashboard", () => {
     expect(budgetState.refetchBudgetSummary).toHaveBeenCalled();
   });
 
-  it("shows real empty states for a new month (no sample data)", () => {
+  it("should show real empty states for a new month (no sample data)", () => {
     budgetState.budgetSummary = makeSummary();
     render(
       <TrackerDashboard
@@ -171,7 +171,7 @@ describe("TrackerDashboard", () => {
     expect(screen.queryByText(/Sample Item/)).not.toBeInTheDocument();
   });
 
-  it("renders the month's data in the selected currency", () => {
+  it("should render the month's data in the selected currency", () => {
     budgetState.budgetSummary = makeSummary({
       budget: 1000,
       totalSpent: 312.5,
@@ -198,7 +198,7 @@ describe("TrackerDashboard", () => {
     expect(screen.getAllByText("Food").length).toBeGreaterThan(0);
   });
 
-  it("opens the add-expense dialog from the header", () => {
+  it("should open the add-expense dialog from the header", () => {
     budgetState.budgetSummary = makeSummary();
     render(
       <TrackerDashboard currency="USD" onCurrencyChange={onCurrencyChange} />,
@@ -208,7 +208,7 @@ describe("TrackerDashboard", () => {
     expect(screen.getByText("add-expense-dialog")).toBeInTheDocument();
   });
 
-  it("navigates between months", () => {
+  it("should navigate between months", () => {
     budgetState.budgetSummary = makeSummary();
     render(
       <TrackerDashboard currency="USD" onCurrencyChange={onCurrencyChange} />,
@@ -218,7 +218,7 @@ describe("TrackerDashboard", () => {
     expect(setSelectedMonth).toHaveBeenCalledWith({ year: 2026, month: 10 });
   });
 
-  it("makes past months read-only", () => {
+  it("should make past months read-only", () => {
     selectedMonth = { year: 2026, month: 9 };
     budgetState.budgetSummary = makeSummary({ month: 9 });
     render(

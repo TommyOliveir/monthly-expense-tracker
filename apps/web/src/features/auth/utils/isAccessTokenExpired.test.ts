@@ -15,25 +15,25 @@ function buildToken(payload: Record<string, unknown>): string {
 }
 
 describe("isAccessTokenExpired", () => {
-  it("is false for a token that is valid for several more minutes", () => {
+  it("should be false for a token that is valid for several more minutes", () => {
     const token = buildToken({ sub: "user-1", exp: NOW_SECONDS + 600 });
 
     expect(isAccessTokenExpired(token, NOW_MS)).toBe(false);
   });
 
-  it("is true for a token that has expired", () => {
+  it("should be true for a token that has expired", () => {
     const token = buildToken({ sub: "user-1", exp: NOW_SECONDS - 1 });
 
     expect(isAccessTokenExpired(token, NOW_MS)).toBe(true);
   });
 
-  it("is true for a token that expires within the safety margin", () => {
+  it("should be true for a token that expires within the safety margin", () => {
     const token = buildToken({ sub: "user-1", exp: NOW_SECONDS + 10 });
 
     expect(isAccessTokenExpired(token, NOW_MS)).toBe(true);
   });
 
-  it("reads payloads that use base64url characters", () => {
+  it("should read payloads that use base64url characters", () => {
     // "~~~" encodes to "fn5-" in base64url, which plain atob rejects.
     const token = buildToken({ name: "~~~", exp: NOW_SECONDS + 600 });
 
@@ -41,7 +41,7 @@ describe("isAccessTokenExpired", () => {
     expect(isAccessTokenExpired(token, NOW_MS)).toBe(false);
   });
 
-  it("treats unreadable tokens as expired", () => {
+  it("should treat unreadable tokens as expired", () => {
     expect(isAccessTokenExpired("not-a-jwt", NOW_MS)).toBe(true);
     expect(isAccessTokenExpired("a.%%%.c", NOW_MS)).toBe(true);
     expect(isAccessTokenExpired(buildToken({ sub: "user-1" }), NOW_MS)).toBe(

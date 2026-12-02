@@ -13,7 +13,7 @@ import { formatCurrency } from "@/lib/format";
 import type { CurrencyCode } from "@/features/currency/currencies";
 import { getCurrentYearMonth, toLocalDateInputValue } from "@/lib/yearMonth";
 import { AddExpenseDialog } from "@/features/expense/components/AddExpenseDialog";
-import type { CreateExpensePayload } from "@/features/expense/types/expense";
+import type { ICreateExpensePayload } from "@/features/expense/types/expense";
 import { makeCategory } from "@/test/fixtures";
 
 type MutationCallbacks = {
@@ -23,7 +23,7 @@ type MutationCallbacks = {
 
 const createExpense =
   vi.fn<
-    (payload: CreateExpensePayload, callbacks: MutationCallbacks) => void
+    (payload: ICreateExpensePayload, callbacks: MutationCallbacks) => void
   >();
 let isCreatingExpense = false;
 const playCoin = vi.fn();
@@ -114,7 +114,7 @@ describe("AddExpenseDialog", () => {
   });
 
   describe("offline", () => {
-    it("blocks saving while offline and keeps what the user typed", () => {
+    it("should block saving while offline and keep what the user typed", () => {
       setConnection(false);
       const { dialog } = renderDialog();
 
@@ -140,7 +140,7 @@ describe("AddExpenseDialog", () => {
       expect(createExpense).toHaveBeenCalledTimes(1);
     });
 
-    it("says it's waiting when a save is paused by a dropped connection", () => {
+    it("should say it's waiting when a save is paused by a dropped connection", () => {
       isCreatingExpense = true;
       setConnection(false);
       renderDialog();
@@ -158,7 +158,7 @@ describe("AddExpenseDialog", () => {
     toastSuccess.mockReset();
   });
 
-  it("saves a valid expense, then celebrates and closes (happy path)", () => {
+  it("should save a valid expense, then celebrate and close (happy path)", () => {
     const { onOpenChange, dialog } = renderDialog();
 
     expect(within(dialog).getByText("₱")).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe("AddExpenseDialog", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("changes the app-wide currency from the amount input", async () => {
+  it("should change the app-wide currency from the amount input", async () => {
     const onCurrencyChange = vi.fn();
     render(
       <DialogWithCurrencyState
@@ -244,12 +244,12 @@ describe("AddExpenseDialog", () => {
     });
   });
 
-  it("defaults to the first category", () => {
+  it("should default to the first category", () => {
     renderDialog();
     expect(screen.getByLabelText("Category")).toHaveValue("cat-food");
   });
 
-  it("shows field errors and does not call the API for invalid input", () => {
+  it("should show field errors and not call the API for invalid input", () => {
     renderDialog();
 
     fireEvent.click(screen.getByRole("button", { name: "Save expense" }));
@@ -264,7 +264,7 @@ describe("AddExpenseDialog", () => {
     expect(screen.getByLabelText("Amount")).toHaveFocus();
   });
 
-  it("clears a field error as soon as the user edits that field", () => {
+  it("should clear a field error as soon as the user edits that field", () => {
     renderDialog();
     fireEvent.click(screen.getByRole("button", { name: "Save expense" }));
 
@@ -276,7 +276,7 @@ describe("AddExpenseDialog", () => {
     expect(screen.getByText("Describe what you spent on.")).toBeInTheDocument();
   });
 
-  it("keeps the dialog open with the server's reason when saving fails", () => {
+  it("should keep the dialog open with the server's reason when saving fails", () => {
     const { onOpenChange } = renderDialog();
 
     fireEvent.change(screen.getByLabelText("Amount"), {
@@ -303,7 +303,7 @@ describe("AddExpenseDialog", () => {
     expect(screen.getByLabelText("Description")).toHaveValue("Taxi");
   });
 
-  it("explains a network failure", () => {
+  it("should explain a network failure", () => {
     renderDialog();
 
     fireEvent.change(screen.getByLabelText("Amount"), {
@@ -322,7 +322,7 @@ describe("AddExpenseDialog", () => {
     expect(screen.getByText(/Can't reach the server/)).toBeInTheDocument();
   });
 
-  it("offers a retry when categories fail to load", () => {
+  it("should offer a retry when categories fail to load", () => {
     const { onRetryCategories } = renderDialog({
       categories: [],
       categoriesError: "Can't reach the server.",
@@ -337,7 +337,7 @@ describe("AddExpenseDialog", () => {
     { label: "fail to load", isCategoriesLoading: false, error: "Offline." },
     { label: "are loading", isCategoriesLoading: true, error: null },
   ])(
-    "can't open Manage categories while categories $label",
+    "should not open Manage categories while categories $label",
     ({ isCategoriesLoading, error }) => {
       renderDialog({
         categories: [],
@@ -349,7 +349,7 @@ describe("AddExpenseDialog", () => {
     },
   );
 
-  it("opens Manage categories once categories are loaded", () => {
+  it("should open Manage categories once categories are loaded", () => {
     renderDialog();
 
     expect(screen.getByRole("button", { name: "Manage" })).toBeEnabled();

@@ -1,20 +1,20 @@
-import { ExpenseWithCategory } from "@/features/expense/types/expense";
+import { IExpenseWithCategory } from "@/features/expense/types/expense";
 
-export interface BudgetSummaryParams {
+export interface IBudgetSummaryParams {
   month: number;
   year: number;
 }
 
-// Extend BudgetSummaryParams to avoid repeating month and year
-export interface SetBudgetPayload extends BudgetSummaryParams {
+// Extend IBudgetSummaryParams to avoid repeating month and year
+export interface ISetBudgetPayload extends IBudgetSummaryParams {
   amount: number;
 }
 
-export interface IBudgetSummary extends BudgetSummaryParams {
+export interface IBudgetSummary extends IBudgetSummaryParams {
   budget: number;
   totalSpent: number;
   remaining: number;
-  expenses: ExpenseWithCategory[];
+  expenses: IExpenseWithCategory[];
 }
 
 export type BudgetStatus = "unset" | "on-track" | "near-limit" | "over";

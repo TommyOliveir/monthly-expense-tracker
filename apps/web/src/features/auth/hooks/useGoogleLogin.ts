@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/AuthProvider";
 import type {
-  GoogleLoginPayload,
+  IGoogleLoginPayload,
   ILoginResponse,
 } from "@/features/auth/types/auth";
 
@@ -13,7 +13,7 @@ export function useGoogleLogin() {
     mutateAsync: loginWithGoogle,
     isPending: isLoggingInWithGoogle,
     error: googleLoginError,
-  } = useMutation<ILoginResponse, Error, GoogleLoginPayload>({
+  } = useMutation<ILoginResponse, Error, IGoogleLoginPayload>({
     mutationFn: (payload) => loginWithGoogleFromContext(payload),
   });
 

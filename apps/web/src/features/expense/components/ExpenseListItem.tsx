@@ -2,17 +2,17 @@ import { formatCurrency } from "@/lib/format";
 import { CategoryAvatar } from "@/features/category/components/CategoryAvatar";
 import { getCategoryTone } from "@/features/category/utils/getCategoryTone";
 import type { CurrencyCode } from "@/features/currency/currencies";
-import type { ExpenseWithCategory } from "@/features/expense/types/expense";
+import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 
 type ExpenseListItemProps = {
-  expense: ExpenseWithCategory;
+  expense: IExpenseWithCategory;
   currency: CurrencyCode;
   /** Makes the row a button that opens the expense for editing. */
-  onSelect?: (expense: ExpenseWithCategory) => void;
+  onSelect?: (expense: IExpenseWithCategory) => void;
 };
 
 type ExpenseRowContentProps = {
-  expense: ExpenseWithCategory;
+  expense: IExpenseWithCategory;
   categoryName: string;
   formattedAmount: string;
 };

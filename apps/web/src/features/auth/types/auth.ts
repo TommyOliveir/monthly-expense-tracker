@@ -1,4 +1,4 @@
-export interface AuthTokens {
+export interface IAuthTokens {
   accessToken: string;
   refreshToken: string;
 }
@@ -9,21 +9,21 @@ export interface IUser {
   name: string;
 }
 
-export interface LoginPayload {
+export interface ILoginPayload {
   email: string;
   password: string;
 }
 
-export interface LogoutPayload {
+export interface ILogoutPayload {
   refresh_token: string;
 }
 
-export interface GoogleLoginPayload {
+export interface IGoogleLoginPayload {
   // The ID token Google Identity Services returns to the browser.
   credential: string;
 }
 
-export interface ILoginResponse extends AuthTokens {
+export interface ILoginResponse extends IAuthTokens {
   user: IUser;
 }
 

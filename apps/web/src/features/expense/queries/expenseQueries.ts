@@ -1,14 +1,14 @@
 import { del, get, patch, post } from "@/api/client";
 import { ENDPOINTS } from "@/api/endpoints";
 import {
-  Expense,
-  CreateExpensePayload,
-  ExpenseFilters,
-  UpdateExpensePayload,
+  IExpense,
+  ICreateExpensePayload,
+  IExpenseFilters,
+  IUpdateExpensePayload,
 } from "@/features/expense/types/expense";
 
 export const expenseQueries = {
-  all: async (filters?: ExpenseFilters): Promise<Expense[]> => {
+  all: async (filters?: IExpenseFilters): Promise<IExpense[]> => {
     // Pass year/month query params if provided
     const params = new URLSearchParams();
     if (filters?.year) params.append("year", filters.year.toString());
@@ -19,11 +19,11 @@ export const expenseQueries = {
       ? `${ENDPOINTS.expenses.list}?${queryString}`
       : ENDPOINTS.expenses.list;
 
-    return await get<Expense[]>(endpoint);
+    return await get<IExpense[]>(endpoint);
   },
 
-  create: async (payload: CreateExpensePayload): Promise<Expense> => {
-    return await post<Expense, CreateExpensePayload>(
+  create: async (payload: ICreateExpensePayload): Promise<IExpense> => {
+    return await post<IExpense, ICreateExpensePayload>(
       ENDPOINTS.expenses.create ?? ENDPOINTS.expenses.list,
       payload,
     );
@@ -31,9 +31,9 @@ export const expenseQueries = {
 
   update: async (
     id: string,
-    payload: UpdateExpensePayload,
-  ): Promise<Expense> => {
-    return await patch<Expense, UpdateExpensePayload>(
+    payload: IUpdateExpensePayload,
+  ): Promise<IExpense> => {
+    return await patch<IExpense, IUpdateExpensePayload>(
       ENDPOINTS.expenses.update(id),
       payload,
     );

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api/client";
 import { SetBudgetDialog } from "@/features/budget/components/SetBudgetDialog";
-import type { SetBudgetPayload } from "@/features/budget/types/budget";
+import type { ISetBudgetPayload } from "@/features/budget/types/budget";
 
 type MutationCallbacks = {
   onSuccess?: () => void;
@@ -10,7 +10,7 @@ type MutationCallbacks = {
 };
 
 const setBudget =
-  vi.fn<(payload: SetBudgetPayload, callbacks: MutationCallbacks) => void>();
+  vi.fn<(payload: ISetBudgetPayload, callbacks: MutationCallbacks) => void>();
 let isSettingBudget = false;
 const toastSuccess = vi.fn();
 
@@ -49,7 +49,7 @@ describe("SetBudgetDialog", () => {
   });
 
   describe("offline", () => {
-    it("blocks saving while offline and keeps the typed amount", () => {
+    it("should block saving while offline and keep the typed amount", () => {
       setConnection(false);
       renderDialog();
 
@@ -73,7 +73,7 @@ describe("SetBudgetDialog", () => {
       );
     });
 
-    it("says it's waiting when a save is paused by a dropped connection", () => {
+    it("should say it's waiting when a save is paused by a dropped connection", () => {
       isSettingBudget = true;
       setConnection(false);
       renderDialog();
@@ -90,7 +90,7 @@ describe("SetBudgetDialog", () => {
     toastSuccess.mockReset();
   });
 
-  it("saves the budget for the viewed month (happy path)", () => {
+  it("should save the budget for the viewed month (happy path)", () => {
     const { onOpenChange } = renderDialog();
 
     expect(
@@ -115,7 +115,7 @@ describe("SetBudgetDialog", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("pre-fills the existing budget when editing", () => {
+  it("should pre-fill the existing budget when editing", () => {
     renderDialog(1800);
     expect(
       screen.getByRole("heading", { name: "Edit budget" }),
@@ -127,7 +127,7 @@ describe("SetBudgetDialog", () => {
     ["", "Enter an amount."],
     ["0", "Amount must be greater than zero."],
     ["ten", "Enter a valid number, like 12.50."],
-  ])("rejects %j without calling the API", (input, message) => {
+  ])("should reject %j without calling the API", (input, message) => {
     renderDialog();
 
     fireEvent.change(screen.getByLabelText("Monthly budget"), {
@@ -139,7 +139,7 @@ describe("SetBudgetDialog", () => {
     expect(screen.getByText(message)).toBeInTheDocument();
   });
 
-  it("keeps the dialog open and explains a failed save", () => {
+  it("should keep the dialog open and explain a failed save", () => {
     const { onOpenChange } = renderDialog();
 
     fireEvent.change(screen.getByLabelText("Monthly budget"), {

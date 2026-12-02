@@ -25,7 +25,7 @@ describe("googleIdentity", () => {
     delete window.google;
   });
 
-  it("initializes once and renders the button on every call", async () => {
+  it("should initialize once and render the button on every call", async () => {
     const { renderGoogleSignInButton } = await loadModule();
     const container = document.createElement("div");
 
@@ -40,7 +40,7 @@ describe("googleIdentity", () => {
     );
   });
 
-  it("forwards the credential to the current listener only", async () => {
+  it("should forward the credential to the current listener only", async () => {
     const { renderGoogleSignInButton, setGoogleCredentialListener } =
       await loadModule();
     const listener = vi.fn();
@@ -61,7 +61,7 @@ describe("googleIdentity", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("throws when the Google script has not loaded", async () => {
+  it("should throw when the Google script has not loaded", async () => {
     const { renderGoogleSignInButton } = await loadModule();
     delete window.google;
 

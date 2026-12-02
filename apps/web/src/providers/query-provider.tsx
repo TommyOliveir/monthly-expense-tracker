@@ -41,7 +41,11 @@ export default function QueryProvider({
             // leaving the tracker deleted its data and returning refetched.
             // The 30-day limit is enforced on restore by `maxAge` below.
             gcTime: Infinity,
-            refetchOnWindowFocus: false,
+            // An installed iPhone app is usually resumed, not reloaded, so
+            // nothing remounts and no query runs. "Focus" here is the
+            // `visibilitychange` event, which fires on resume: stale queries
+            // (older than staleTime) refetch as soon as the app is reopened.
+            refetchOnWindowFocus: true,
           },
         },
       }),

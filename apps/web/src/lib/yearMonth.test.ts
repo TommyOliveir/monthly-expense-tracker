@@ -11,7 +11,7 @@ import {
 } from "@/lib/yearMonth";
 
 describe("yearMonth helpers", () => {
-  it("parses and serializes YYYY-MM", () => {
+  it("should parse and serialize YYYY-MM", () => {
     expect(parseYearMonth("2026-03")).toEqual({ year: 2026, month: 3 });
     expect(toYearMonthParam({ year: 2026, month: 3 })).toBe("2026-03");
   });
@@ -23,7 +23,7 @@ describe("yearMonth helpers", () => {
     },
   );
 
-  it("shifts across year boundaries", () => {
+  it("should shift across year boundaries", () => {
     expect(shiftYearMonth({ year: 2026, month: 1 }, -1)).toEqual({
       year: 2025,
       month: 12,
@@ -34,7 +34,7 @@ describe("yearMonth helpers", () => {
     });
   });
 
-  it("compares months", () => {
+  it("should compare months", () => {
     expect(
       compareYearMonth({ year: 2026, month: 2 }, { year: 2026, month: 3 }),
     ).toBeLessThan(0);
@@ -43,14 +43,14 @@ describe("yearMonth helpers", () => {
     ).toBe(0);
   });
 
-  it("uses the local calendar date, not UTC", () => {
+  it("should use the local calendar date, not UTC", () => {
     // 00:30 local time on Nov 1 must stay Nov 1 regardless of the UTC offset.
     expect(toLocalDateInputValue(new Date(2026, 10, 1, 0, 30))).toBe(
       "2026-11-01",
     );
   });
 
-  it("defaults the expense date to today in the current month, else the 1st", () => {
+  it("should default the expense date to today in the current month, else the 1st", () => {
     const now = new Date(2026, 10, 3, 9, 0);
     expect(getDefaultExpenseDate({ year: 2026, month: 11 }, now)).toBe(
       "2026-11-03",
@@ -60,12 +60,12 @@ describe("yearMonth helpers", () => {
     );
   });
 
-  it("knows month lengths, including leap years", () => {
+  it("should know month lengths, including leap years", () => {
     expect(getLastDateOfMonth({ year: 2028, month: 2 })).toBe("2028-02-29");
     expect(getLastDateOfMonth({ year: 2026, month: 2 })).toBe("2026-02-28");
   });
 
-  it("checks whether a date belongs to a month", () => {
+  it("should check whether a date belongs to a month", () => {
     expect(isDateInYearMonth("2026-11-30", { year: 2026, month: 11 })).toBe(
       true,
     );

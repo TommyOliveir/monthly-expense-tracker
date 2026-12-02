@@ -1,6 +1,6 @@
-import { Category } from "@/features/category/types/category";
+import { ICategory } from "@/features/category/types/category";
 
-export interface Expense {
+export interface IExpense {
   id: string;
   name: string;
   amount: number;
@@ -11,11 +11,11 @@ export interface Expense {
 }
 
 // Shape returned when the API includes the category relation (e.g. budget summary)
-export interface ExpenseWithCategory extends Expense {
-  category: Category;
+export interface IExpenseWithCategory extends IExpense {
+  category: ICategory;
 }
 
-export interface CreateExpensePayload {
+export interface ICreateExpensePayload {
   name: string;
   amount: number;
   categoryId: string;
@@ -24,9 +24,9 @@ export interface CreateExpensePayload {
 }
 
 // Only the fields that changed are sent.
-export type UpdateExpensePayload = Partial<CreateExpensePayload>;
+export type IUpdateExpensePayload = Partial<ICreateExpensePayload>;
 
-export interface ExpenseFilters {
+export interface IExpenseFilters {
   year?: number;
   month?: number;
 }

@@ -1,5 +1,5 @@
 /** Chromium-only event (Android Chrome, desktop Chrome/Edge); not in lib.dom yet. */
-export interface BeforeInstallPromptEvent extends Event {
+export interface IBeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{
     outcome: "accepted" | "dismissed";

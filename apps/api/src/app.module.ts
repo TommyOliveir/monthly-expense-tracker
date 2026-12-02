@@ -1,11 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UsersModule } from './users/users.module';
-import { ExpenseService } from './expense/expense.service';
-import { ExpenseController } from './expense/expense.controller';
 import { ExpenseModule } from './expense/expense.module';
-import { PrismaService } from './prisma/prisma.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
@@ -13,9 +9,12 @@ import { BudgetModule } from './budget/budget.module';
 import { CategoryModule } from './category/category.module';
 import { ConfigModule } from '@nestjs/config';
 
+// Feature controllers and services belong to their own modules, and
+// PrismaService comes from the global PrismaModule. Listing them here again
+// would create a second Prisma client (an extra database connection on every
+// cold start) and register the expense routes twice.
 @Module({
   imports: [
-    UsersModule,
     ExpenseModule,
     PrismaModule,
     AuthModule,
@@ -26,7 +25,7 @@ import { ConfigModule } from '@nestjs/config';
       isGlobal: true, // Makes ConfigModule available across all modules without re-importing
     }),
   ],
-  controllers: [AppController, ExpenseController],
-  providers: [AppService, ExpenseService, PrismaService],
+  controllers: [AppController],
+  providers: [AppService],
 })
 export class AppModule {}

@@ -1,4 +1,4 @@
-export interface Category {
+export interface ICategory {
   id: string;
   name: string;
   color: string;
@@ -9,19 +9,19 @@ export interface Category {
   updatedAt: string;
 }
 
-export interface CreateCategoryPayload {
+export interface ICreateCategoryPayload {
   name: string;
   color?: string;
   initial?: string;
   isDefault?: boolean;
 }
 
-export type UpdateCategoryPayload = Partial<CreateCategoryPayload>;
+export type IUpdateCategoryPayload = Partial<ICreateCategoryPayload>;
 
 export type CategoryTone =
   "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
 
-export interface CategoryBreakdownItem {
+export interface ICategoryBreakdownItem {
   categoryId: string;
   name: string;
   total: number;

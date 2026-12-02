@@ -14,7 +14,12 @@ describe("isIosDevice", () => {
     ["iPadOS posing as a Mac", MAC_UA, "MacIntel", 5, true],
     ["a real Mac", MAC_UA, "MacIntel", 0, false],
     ["Android", ANDROID_UA, "Linux armv8l", 5, false],
-  ])("detects %s", (_label, userAgent, platform, maxTouchPoints, expected) => {
-    expect(isIosDevice({ userAgent, platform, maxTouchPoints })).toBe(expected);
-  });
+  ])(
+    "should detect %s",
+    (_label, userAgent, platform, maxTouchPoints, expected) => {
+      expect(isIosDevice({ userAgent, platform, maxTouchPoints })).toBe(
+        expected,
+      );
+    },
+  );
 });

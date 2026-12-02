@@ -7,7 +7,7 @@ describe("parseAmount", () => {
     ["12.5", 12.5],
     ["  1,250.75 ", 1250.75],
     ["0.01", 0.01],
-  ])("accepts %j", (input, expected) => {
+  ])("should accept %j", (input, expected) => {
     expect(parseAmount(input)).toEqual({ ok: true, value: expected });
   });
 
@@ -21,7 +21,7 @@ describe("parseAmount", () => {
     ["0", "Amount must be greater than zero."],
     ["0.00", "Amount must be greater than zero."],
     ["10000000000", "That amount is too large."],
-  ])("rejects %j", (input, error) => {
+  ])("should reject %j", (input, error) => {
     expect(parseAmount(input)).toEqual({ ok: false, error });
   });
 });

@@ -2,11 +2,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { expenseKeys } from "@/features/expense/queries/expenseKeys";
 import { budgetKeys } from "@/features/budget/queries/budgetKeys";
 import { expenseQueries } from "@/features/expense/queries/expenseQueries";
-import type { UpdateExpensePayload } from "@/features/expense/types/expense";
+import type { IUpdateExpensePayload } from "@/features/expense/types/expense";
 
 type UpdateExpenseVariables = {
   id: string;
-  payload: UpdateExpensePayload;
+  payload: IUpdateExpensePayload;
 };
 
 export function useUpdateExpense() {

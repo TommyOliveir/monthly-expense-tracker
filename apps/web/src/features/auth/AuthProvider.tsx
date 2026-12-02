@@ -12,11 +12,11 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 
 import type {
-  GoogleLoginPayload,
+  IGoogleLoginPayload,
   ILoginResponse,
   IUser,
-  LoginPayload,
-  LogoutPayload,
+  ILoginPayload,
+  ILogoutPayload,
   ISignUpPayload,
 } from "./types/auth";
 import { post } from "@/api/client";
@@ -34,9 +34,9 @@ export type AuthState = {
   accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (payload: LoginPayload) => Promise<ILoginResponse>;
+  login: (payload: ILoginPayload) => Promise<ILoginResponse>;
   signup: (payload: ISignUpPayload) => Promise<ILoginResponse>;
-  loginWithGoogle: (payload: GoogleLoginPayload) => Promise<ILoginResponse>;
+  loginWithGoogle: (payload: IGoogleLoginPayload) => Promise<ILoginResponse>;
   logout: () => Promise<void>;
 };
 
@@ -112,8 +112,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Login handler
   const login = useCallback(
-    async (payload: LoginPayload): Promise<ILoginResponse> => {
-      const res = await post<ILoginResponse, LoginPayload>(
+    async (payload: ILoginPayload): Promise<ILoginResponse> => {
+      const res = await post<ILoginResponse, ILoginPayload>(
         ENDPOINTS.auth.login,
         payload,
         { requiresAuth: false },
@@ -135,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       // 1. End this device's session on the server; other devices stay signed in.
       if (refreshToken) {
-        await post<unknown, LogoutPayload>(
+        await post<unknown, ILogoutPayload>(
           ENDPOINTS.auth.logout,
           { refresh_token: refreshToken },
           { requiresAuth: false },
@@ -174,8 +174,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const loginWithGoogle = useCallback(
-    async (payload: GoogleLoginPayload): Promise<ILoginResponse> => {
-      const res = await post<ILoginResponse, GoogleLoginPayload>(
+    async (payload: IGoogleLoginPayload): Promise<ILoginResponse> => {
+      const res = await post<ILoginResponse, IGoogleLoginPayload>(
         ENDPOINTS.auth.google,
         payload,
         { requiresAuth: false },

@@ -28,13 +28,13 @@ import {
 } from "@/lib/yearMonth";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
 import { ManageCategoriesDialog } from "@/features/category/components/ManageCategoriesDialog";
-import type { Category } from "@/features/category/types/category";
+import type { ICategory } from "@/features/category/types/category";
 import type { CurrencyCode } from "@/features/currency/currencies";
 import { ExpenseForm } from "@/features/expense/components/ExpenseForm";
 import { useDeleteExpense } from "@/features/expense/hooks/useDeleteExpense";
 import { useExpenseFormState } from "@/features/expense/hooks/useExpenseFormState";
 import { useUpdateExpense } from "@/features/expense/hooks/useUpdateExpense";
-import type { ExpenseWithCategory } from "@/features/expense/types/expense";
+import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 import {
   getExpenseChanges,
   getExpenseDateInputValue,
@@ -42,19 +42,19 @@ import {
 
 type EditExpenseDialogProps = {
   /** The expense being edited; the dialog is open while this is set. */
-  expense: ExpenseWithCategory | null;
+  expense: IExpenseWithCategory | null;
   onClose: () => void;
   period: YearMonth;
   currency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
-  categories: Category[];
+  categories: ICategory[];
   isCategoriesLoading: boolean;
   categoriesError: string | null;
   onRetryCategories: () => void;
 };
 
 type EditExpenseFormContainerProps = Omit<EditExpenseDialogProps, "expense"> & {
-  expense: ExpenseWithCategory;
+  expense: IExpenseWithCategory;
 };
 
 export function EditExpenseDialog({

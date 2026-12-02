@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { expenseKeys } from "@/features/expense/queries/expenseKeys";
 import { budgetKeys } from "@/features/budget/queries/budgetKeys";
 import { expenseQueries } from "@/features/expense/queries/expenseQueries";
-import { CreateExpensePayload } from "@/features/expense/types/expense";
+import { ICreateExpensePayload } from "@/features/expense/types/expense";
 
 export function useCreateExpense() {
   const queryClient = useQueryClient();
@@ -13,7 +13,7 @@ export function useCreateExpense() {
     error: createExpenseError,
     isSuccess,
   } = useMutation({
-    mutationFn: (payload: CreateExpensePayload) =>
+    mutationFn: (payload: ICreateExpensePayload) =>
       expenseQueries.create(payload),
     onSuccess: () => {
       // Refresh expenses list & budget summary after adding an expense

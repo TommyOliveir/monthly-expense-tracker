@@ -36,7 +36,7 @@ describe("InstallHintBanner", () => {
     isInstallHintVisible = true;
   });
 
-  it("opens the step-by-step guide on iPhone", async () => {
+  it("should open the step-by-step guide on iPhone", async () => {
     render(<InstallHintBanner />);
 
     fireEvent.click(screen.getByRole("button", { name: "Show me how" }));
@@ -46,7 +46,7 @@ describe("InstallHintBanner", () => {
     expect(promptInstall).not.toHaveBeenCalled();
   });
 
-  it("leads with the ⋯ menu on Safari 26 (e.g. an iPhone 11 Pro on iOS 26)", async () => {
+  it("should lead with the ⋯ menu on Safari 26 (e.g. an iPhone 11 Pro on iOS 26)", async () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
       "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
     );
@@ -62,7 +62,7 @@ describe("InstallHintBanner", () => {
     );
   });
 
-  it("opens the browser's install prompt where supported", async () => {
+  it("should open the browser's install prompt where supported", async () => {
     installMethod = "native-prompt";
     promptInstall.mockResolvedValue("accepted");
     render(<InstallHintBanner />);
@@ -75,7 +75,7 @@ describe("InstallHintBanner", () => {
     );
   });
 
-  it("stays quiet when the user cancels the browser prompt", async () => {
+  it("should stay quiet when the user cancels the browser prompt", async () => {
     installMethod = "native-prompt";
     promptInstall.mockResolvedValue("dismissed");
     render(<InstallHintBanner />);
@@ -90,7 +90,7 @@ describe("InstallHintBanner", () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
-  it("shows an error if the prompt fails", async () => {
+  it("should show an error if the prompt fails", async () => {
     installMethod = "native-prompt";
     promptInstall.mockRejectedValue(new Error("boom"));
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -101,7 +101,7 @@ describe("InstallHintBanner", () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
   });
 
-  it("closes via the dismiss button", () => {
+  it("should close via the dismiss button", () => {
     render(<InstallHintBanner />);
 
     fireEvent.click(
@@ -111,7 +111,7 @@ describe("InstallHintBanner", () => {
     expect(dismissInstallHint).toHaveBeenCalledTimes(1);
   });
 
-  it("renders nothing when the hint is hidden", () => {
+  it("should render nothing when the hint is hidden", () => {
     isInstallHintVisible = false;
     render(<InstallHintBanner />);
 

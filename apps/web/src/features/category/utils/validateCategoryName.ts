@@ -1,4 +1,4 @@
-import type { Category } from "@/features/category/types/category";
+import type { ICategory } from "@/features/category/types/category";
 
 const MAX_NAME_LENGTH = 50;
 
@@ -7,7 +7,7 @@ export type CategoryNameValidation =
 
 export function validateCategoryName(
   input: string,
-  existingCategories: Category[],
+  existingCategories: ICategory[],
   ignoreCategoryId?: string,
 ): CategoryNameValidation {
   const name = input.trim().replace(/\s+/g, " ");

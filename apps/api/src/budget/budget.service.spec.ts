@@ -23,7 +23,7 @@ describe('BudgetService', () => {
   });
 
   describe('getMonthlySummary', () => {
-    it('combines the budget and the month expenses into totals', async () => {
+    it('should combine the budget and the month expenses into totals', async () => {
       prisma.budget.findFirst.mockResolvedValue({
         amount: new Prisma.Decimal('1000.00'),
       });
@@ -54,7 +54,7 @@ describe('BudgetService', () => {
       );
     });
 
-    it('reports a zero budget when none is set for the month', async () => {
+    it('should report a zero budget when none is set for the month', async () => {
       prisma.budget.findFirst.mockResolvedValue(null);
       prisma.expense.findMany.mockResolvedValue([]);
 

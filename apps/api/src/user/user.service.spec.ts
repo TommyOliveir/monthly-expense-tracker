@@ -20,7 +20,7 @@ describe('UserService', () => {
   });
 
   describe('findByEmail', () => {
-    it('looks the email up case-insensitively, oldest account first', async () => {
+    it('should look the email up case-insensitively, oldest account first', async () => {
       const user = { id: 'user-1', email: 'Tommy@Mail.com' };
       findFirst.mockResolvedValue(user);
 
@@ -31,7 +31,7 @@ describe('UserService', () => {
       });
     });
 
-    it('returns null when no account matches', async () => {
+    it('should return null when no account matches', async () => {
       findFirst.mockResolvedValue(null);
 
       await expect(service.findByEmail('nobody@mail.com')).resolves.toBeNull();
