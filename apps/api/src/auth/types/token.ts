@@ -4,7 +4,7 @@ export type AuthTokens = {
 };
 
 // Stamped into every token so one kind can never be accepted as the other.
-export type TokenType = 'access' | 'refresh';
+type TokenType = 'access' | 'refresh';
 
 export type AccessTokenPayload = {
   sub: string;

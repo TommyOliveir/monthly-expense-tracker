@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { APP_COLORS } from "@/features/pwa/appMetadata";
+import { APP_COLORS } from "@/shared/theme/colors";
 
 /**
  * Brand mark: a terracotta "ipon" (savings) coin on the cream background.

@@ -1,4 +1,4 @@
-import type { CategoryTone } from "@/features/category/types/category";
+import type { CategoryTone } from "../types/category";
 
 const CATEGORY_TONES: CategoryTone[] = [
   "chart-1",

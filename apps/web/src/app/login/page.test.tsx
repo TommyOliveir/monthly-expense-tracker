@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/api/client";
-import { AuthPageContent } from "@/app/login/page";
+import { ApiError } from "@/shared/api/client";
+import { AuthPageContent } from "./page";
 
 const push = vi.fn();
 const login = vi.fn();
@@ -22,7 +22,7 @@ vi.mock("@/features/auth/hooks/useSignup", () => ({
 vi.mock("@/features/auth/hooks/useGoogleLogin", () => ({
   useGoogleLogin: () => ({ loginWithGoogle }),
 }));
-vi.mock("@/config", () => ({ GOOGLE_CLIENT_ID: "test-client-id" }));
+vi.mock("@/shared/api/config", () => ({ GOOGLE_CLIENT_ID: "test-client-id" }));
 // Stands in for Google's iframe button: clicking it "returns" a credential.
 vi.mock("@/features/auth/components/GoogleSignInButton", () => ({
   GoogleSignInButton: ({

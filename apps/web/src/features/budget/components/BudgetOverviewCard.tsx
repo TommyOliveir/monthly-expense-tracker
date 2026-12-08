@@ -1,14 +1,14 @@
 import { PencilIcon, PiggyBankIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { formatCurrency, formatPercent } from "@/lib/format";
-import { cn } from "@/lib/utils";
-import { BudgetStatusBadge } from "@/features/budget/components/BudgetStatusBadge";
-import type { BudgetStatus } from "@/features/budget/types/budget";
+import { Button } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
+import { Progress } from "@/shared/components/ui/progress";
+import { formatCurrency, formatPercent } from "@/shared/lib/format";
+import { cn } from "@/shared/lib/utils";
+import { BudgetStatusBadge } from "./BudgetStatusBadge";
+import type { BudgetStatus } from "../types/budget";
 import type { CurrencyCode } from "@/features/currency/currencies";
 
-type BudgetOverviewCardProps = {
+interface IBudgetOverviewCardProps {
   budget: number;
   totalSpent: number;
   remaining: number;
@@ -18,7 +18,7 @@ type BudgetOverviewCardProps = {
   isReadOnly: boolean;
   onEditBudget: () => void;
   className?: string;
-};
+}
 
 const INDICATOR_CLASS: Record<Exclude<BudgetStatus, "unset">, string> = {
   "on-track": "[&_[data-slot=progress-indicator]]:bg-success",
@@ -26,7 +26,7 @@ const INDICATOR_CLASS: Record<Exclude<BudgetStatus, "unset">, string> = {
   over: "[&_[data-slot=progress-indicator]]:bg-destructive",
 };
 
-export function BudgetOverviewCard({
+export const BudgetOverviewCard = ({
   budget,
   totalSpent,
   remaining,
@@ -36,7 +36,7 @@ export function BudgetOverviewCard({
   isReadOnly,
   onEditBudget,
   className,
-}: BudgetOverviewCardProps) {
+}: IBudgetOverviewCardProps) => {
   if (status === "unset") {
     return (
       <Card className={cn("justify-center gap-4 px-5 py-6 sm:px-7", className)}>
@@ -130,4 +130,4 @@ export function BudgetOverviewCard({
       </div>
     </Card>
   );
-}
+};

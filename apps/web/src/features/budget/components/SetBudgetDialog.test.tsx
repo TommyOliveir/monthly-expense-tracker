@@ -1,20 +1,20 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/api/client";
-import { SetBudgetDialog } from "@/features/budget/components/SetBudgetDialog";
-import type { ISetBudgetPayload } from "@/features/budget/types/budget";
+import { ApiError } from "@/shared/api/client";
+import { SetBudgetDialog } from "./SetBudgetDialog";
+import type { ISetBudgetPayload } from "../types/budget";
 
-type MutationCallbacks = {
+interface IMutationCallbacks {
   onSuccess?: () => void;
   onError?: (error: unknown) => void;
-};
+}
 
 const setBudget =
-  vi.fn<(payload: ISetBudgetPayload, callbacks: MutationCallbacks) => void>();
+  vi.fn<(payload: ISetBudgetPayload, callbacks: IMutationCallbacks) => void>();
 let isSettingBudget = false;
 const toastSuccess = vi.fn();
 
-vi.mock("@/features/budget/hooks/useSetBudget", () => ({
+vi.mock("../hooks/useSetBudget", () => ({
   useSetBudget: () => ({ setBudget, isSettingBudget }),
 }));
 vi.mock("sonner", () => ({
@@ -29,18 +29,18 @@ function setConnection(isOnline: boolean) {
 }
 
 function renderDialog(currentBudget = 0) {
-  const onOpenChange = vi.fn();
+  const onClose = vi.fn();
   render(
     <SetBudgetDialog
       open
-      onOpenChange={onOpenChange}
+      onClose={onClose}
       period={{ year: 2026, month: 12 }}
       currentBudget={currentBudget}
       totalSpent={150}
       currency="USD"
     />,
   );
-  return { onOpenChange };
+  return { onClose };
 }
 
 describe("SetBudgetDialog", () => {
@@ -91,7 +91,7 @@ describe("SetBudgetDialog", () => {
   });
 
   it("should save the budget for the viewed month (happy path)", () => {
-    const { onOpenChange } = renderDialog();
+    const { onClose } = renderDialog();
 
     expect(
       screen.getByRole("heading", { name: "Set budget" }),
@@ -112,7 +112,7 @@ describe("SetBudgetDialog", () => {
       "Budget for December 2026 saved",
       { description: "$2,500.00" },
     );
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("should pre-fill the existing budget when editing", () => {
@@ -140,7 +140,7 @@ describe("SetBudgetDialog", () => {
   });
 
   it("should keep the dialog open and explain a failed save", () => {
-    const { onOpenChange } = renderDialog();
+    const { onClose } = renderDialog();
 
     fireEvent.change(screen.getByLabelText("Monthly budget"), {
       target: { value: "2500" },
@@ -155,6 +155,6 @@ describe("SetBudgetDialog", () => {
     expect(screen.getByText(/Couldn't save the budget/)).toHaveTextContent(
       "The server had a problem. Please try again in a moment.",
     );
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

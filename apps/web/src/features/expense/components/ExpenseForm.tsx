@@ -1,16 +1,23 @@
 import { type FormEvent, useRef } from "react";
 import { CircleAlertIcon, Settings2Icon, Trash2Icon } from "lucide-react";
-import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+} from "@/shared/components/ui/alert";
+import { Button } from "@/shared/components/ui/button";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
-import { Spinner } from "@/components/ui/spinner";
+} from "@/shared/components/ui/field";
+import { Input } from "@/shared/components/ui/input";
+import {
+  InputGroup,
+  InputGroupInput,
+} from "@/shared/components/ui/input-group";
+import { Spinner } from "@/shared/components/ui/spinner";
 import { CategorySelect } from "@/features/category/components/CategorySelect";
 import { OfflineSaveNotice } from "@/features/pwa/components/OfflineSaveNotice";
 import type { ICategory } from "@/features/category/types/category";
@@ -20,9 +27,9 @@ import type {
   ExpenseFormErrors,
   ExpenseFormField,
   IExpenseFormValues,
-} from "@/features/expense/types/expenseForm";
+} from "../types/expenseForm";
 
-type ExpenseFormProps = {
+interface IExpenseFormProps {
   values: IExpenseFormValues;
   errors: ExpenseFormErrors;
   categories: ICategory[];
@@ -45,7 +52,7 @@ type ExpenseFormProps = {
   onCancel: () => void;
   onManageCategories: () => void;
   onRetryCategories: () => void;
-};
+}
 
 export function getExpenseFieldId(field: ExpenseFormField): string {
   return `expense-${field}`;
@@ -65,7 +72,7 @@ function getErrorId(field: ExpenseFormField): string {
   return `${getExpenseFieldId(field)}-error`;
 }
 
-export function ExpenseForm({
+export const ExpenseForm = ({
   values,
   errors,
   categories,
@@ -86,7 +93,7 @@ export function ExpenseForm({
   onCancel,
   onManageCategories,
   onRetryCategories,
-}: ExpenseFormProps) {
+}: IExpenseFormProps) => {
   const amountInputRef = useRef<HTMLInputElement>(null);
   const isBusy = isSubmitting || isDeleting;
   const areCategoriesUnavailable =
@@ -285,4 +292,4 @@ export function ExpenseForm({
       </div>
     </form>
   );
-}
+};

@@ -1,15 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { PlusIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { formatCurrency, formatMonthLabel, formatPercent } from "@/lib/format";
-import { getErrorMessage } from "@/lib/getErrorMessage";
+import { Button } from "@/shared/components/ui/button";
+import {
+  formatCurrency,
+  formatMonthLabel,
+  formatPercent,
+} from "@/shared/lib/format";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import {
   compareYearMonth,
   shiftYearMonth,
   toLocalDateInputValue,
-} from "@/lib/yearMonth";
+} from "@/shared/lib/yearMonth";
 import { BudgetOverviewCard } from "@/features/budget/components/BudgetOverviewCard";
 import { SetBudgetDialog } from "@/features/budget/components/SetBudgetDialog";
 import { useBudgetSummary } from "@/features/budget/hooks/useBudgetSummary";
@@ -23,24 +27,24 @@ import { EditExpenseDialog } from "@/features/expense/components/EditExpenseDial
 import { ExpenseList } from "@/features/expense/components/ExpenseList";
 import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 import { groupExpensesByDay } from "@/features/expense/utils/groupExpensesByDay";
-import { AddExpenseBar } from "@/features/tracker/components/AddExpenseBar";
-import { RetryAlert } from "@/features/tracker/components/RetryAlert";
-import { StatCard } from "@/features/tracker/components/StatCard";
-import { TrackerHeader } from "@/features/tracker/components/TrackerHeader";
-import { TrackerContentLoading } from "@/features/tracker/components/TrackerContentLoading";
-import { useSelectedMonth } from "@/features/tracker/hooks/useSelectedMonth";
+import { AddExpenseBar } from "./AddExpenseBar";
+import { RetryAlert } from "./RetryAlert";
+import { StatCard } from "./StatCard";
+import { TrackerHeader } from "./TrackerHeader";
+import { TrackerContentLoading } from "./TrackerContentLoading";
+import { useSelectedMonth } from "../hooks/useSelectedMonth";
 
-type TrackerDashboardProps = {
+interface ITrackerDashboardProps {
   firstName?: string;
   currency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
-};
+}
 
-export function TrackerDashboard({
+export const TrackerDashboard = ({
   firstName,
   currency,
   onCurrencyChange,
-}: TrackerDashboardProps) {
+}: ITrackerDashboardProps) => {
   const { selectedMonth, currentMonth, setSelectedMonth } = useSelectedMonth();
   const {
     budgetSummary,
@@ -65,14 +69,11 @@ export function TrackerDashboard({
   const isReadOnly = monthComparison < 0;
   const monthLabel = formatMonthLabel(selectedMonth);
 
-  const expenses = useMemo(
-    () => budgetSummary?.expenses ?? [],
-    [budgetSummary],
-  );
-  const breakdown = useMemo(() => buildCategoryBreakdown(expenses), [expenses]);
-  const dayGroups = useMemo(
-    () => groupExpensesByDay(expenses, toLocalDateInputValue(new Date())),
-    [expenses],
+  const expenses = budgetSummary?.expenses ?? [];
+  const breakdown = buildCategoryBreakdown(expenses);
+  const dayGroups = groupExpensesByDay(
+    expenses,
+    toLocalDateInputValue(new Date()),
   );
 
   const budget = budgetSummary?.budget ?? 0;
@@ -199,7 +200,7 @@ export function TrackerDashboard({
           <AddExpenseBar onAddExpense={openExpenseDialog} />
           <AddExpenseDialog
             open={isExpenseDialogOpen}
-            onOpenChange={setIsExpenseDialogOpen}
+            onClose={() => setIsExpenseDialogOpen(false)}
             period={selectedMonth}
             currency={currency}
             onCurrencyChange={onCurrencyChange}
@@ -225,7 +226,7 @@ export function TrackerDashboard({
           />
           <SetBudgetDialog
             open={isBudgetDialogOpen}
-            onOpenChange={setIsBudgetDialogOpen}
+            onClose={() => setIsBudgetDialogOpen(false)}
             period={selectedMonth}
             currentBudget={budget}
             totalSpent={totalSpent}
@@ -235,4 +236,4 @@ export function TrackerDashboard({
       )}
     </main>
   );
-}
+};

@@ -6,22 +6,22 @@ import {
   GOOGLE_IDENTITY_SCRIPT_URL,
   renderGoogleSignInButton,
   setGoogleCredentialListener,
-} from "@/features/auth/googleIdentity";
-import type { GoogleButtonText } from "@/features/auth/types/google";
+} from "../googleIdentity";
+import type { GoogleButtonText } from "../types/google";
 
-type GoogleSignInButtonProps = {
+interface IGoogleSignInButtonProps {
   clientId: string;
   text: GoogleButtonText;
   onCredential: (credential: string) => void;
   onError: (message: string) => void;
-};
+}
 
-export function GoogleSignInButton({
+export const GoogleSignInButton = ({
   clientId,
   text,
   onCredential,
   onError,
-}: GoogleSignInButtonProps) {
+}: IGoogleSignInButtonProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isScriptReady, setIsScriptReady] = useState(false);
 
@@ -67,4 +67,4 @@ export function GoogleSignInButton({
       <div ref={containerRef} className="flex h-11 w-full justify-center" />
     </>
   );
-}
+};

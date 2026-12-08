@@ -46,7 +46,7 @@ const habits = [
   "Keep one fun category so the budget survives",
 ];
 
-export default function LandingPage() {
+const LandingPage = () => {
   return (
     <main
       className={`${fraunces.variable} ${inter.variable} relative min-h-screen w-full overflow-hidden bg-[#faf5ec] font-sans text-[#2c2115]`}
@@ -177,4 +177,6 @@ export default function LandingPage() {
       </div>
     </main>
   );
-}
+};
+
+export default LandingPage;

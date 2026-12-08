@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { LogInIcon } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -10,13 +10,13 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@/components/ui/empty";
+} from "@/shared/components/ui/empty";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useCurrency } from "@/features/currency/hooks/useCurrency";
-import { TrackerDashboard } from "@/features/tracker/components/TrackerDashboard";
-import { TrackerSkeleton } from "@/features/tracker/components/TrackerSkeleton";
+import { TrackerDashboard } from "./TrackerDashboard";
+import { TrackerSkeleton } from "./TrackerSkeleton";
 
-export function TrackerScreen() {
+export const TrackerScreen = () => {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { currency, setCurrency } = useCurrency();
 
@@ -57,4 +57,4 @@ export function TrackerScreen() {
       onCurrencyChange={setCurrency}
     />
   );
-}
+};

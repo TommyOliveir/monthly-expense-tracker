@@ -3,14 +3,16 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { budgetKeys } from "@/features/budget/queries/budgetKeys";
-import { useUpdateCategory } from "@/features/category/hooks/useUpdateCategory";
-import { categoryKeys } from "@/features/category/queries/categoryKeys";
-import { categoryQueries } from "@/features/category/queries/categoryQueries";
-import { makeCategory } from "@/test/fixtures";
+import { useUpdateCategory } from "./useUpdateCategory";
+import { categoryKeys } from "../queries/categoryKeys";
+import { updateCategory } from "../api/category";
+import { makeCategory } from "../test-fixtures/categoryFixtures";
+
+vi.mock("../api/category", () => ({ updateCategory: vi.fn() }));
 
 describe("useUpdateCategory", () => {
   it("should refresh the categories and the budget summary that embeds them", async () => {
-    vi.spyOn(categoryQueries, "update").mockResolvedValue(
+    vi.mocked(updateCategory).mockResolvedValue(
       makeCategory({ name: "Groceries" }),
     );
     const queryClient = new QueryClient();

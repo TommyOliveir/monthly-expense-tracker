@@ -1,6 +1,6 @@
-import { formatCalendarDate } from "@/lib/format";
-import type { IExpenseWithCategory } from "@/features/expense/types/expense";
-import type { IExpenseDayGroup } from "@/features/expense/types/expenseForm";
+import { formatCalendarDate } from "@/shared/lib/format";
+import type { IExpenseWithCategory } from "../types/expense";
+import type { IExpenseDayGroup } from "../types/expenseForm";
 
 function getExpenseDateKey(expense: IExpenseWithCategory): string {
   // Dates are stored as UTC midnight, so the UTC calendar date is the real one.

@@ -1,12 +1,12 @@
-import { Card } from "@/components/ui/card";
+import { Card } from "@/shared/components/ui/card";
 
-type StatCardProps = {
+interface IStatCardProps {
   label: string;
   value: string;
   hint?: string;
-};
+}
 
-export function StatCard({ label, value, hint }: StatCardProps) {
+export const StatCard = ({ label, value, hint }: IStatCardProps) => {
   return (
     <Card className="gap-1 px-4 py-4 sm:px-5 sm:py-5">
       <p className="text-sm text-muted-foreground">{label}</p>
@@ -16,4 +16,4 @@ export function StatCard({ label, value, hint }: StatCardProps) {
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
     </Card>
   );
-}
+};

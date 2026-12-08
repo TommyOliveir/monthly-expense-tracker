@@ -1,24 +1,24 @@
 "use client";
 
 import { ChevronDownIcon, CoinsIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { getCurrencySymbol } from "@/lib/format";
-import {
-  type CurrencyCode,
-  getCurrencyName,
-} from "@/features/currency/currencies";
-import { CurrencyMenuContent } from "@/features/currency/components/CurrencyMenuContent";
+} from "@/shared/components/ui/dropdown-menu";
+import { getCurrencySymbol } from "@/shared/lib/format";
+import { type CurrencyCode, getCurrencyName } from "../currencies";
+import { CurrencyMenuContent } from "./CurrencyMenuContent";
 
-type CurrencyPickerProps = {
+interface ICurrencyPickerProps {
   value: CurrencyCode;
   onValueChange: (currency: CurrencyCode) => void;
-};
+}
 
-export function CurrencyPicker({ value, onValueChange }: CurrencyPickerProps) {
+export const CurrencyPicker = ({
+  value,
+  onValueChange,
+}: ICurrencyPickerProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -40,4 +40,4 @@ export function CurrencyPicker({ value, onValueChange }: CurrencyPickerProps) {
       <CurrencyMenuContent value={value} onValueChange={onValueChange} />
     </DropdownMenu>
   );
-}
+};

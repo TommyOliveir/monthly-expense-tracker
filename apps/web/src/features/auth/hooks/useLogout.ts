@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useAuth } from "@/features/auth/AuthProvider";
+import { useAuth } from "../AuthProvider";
 
 export function useLogout() {
   const { logout: logoutFromContext } = useAuth();

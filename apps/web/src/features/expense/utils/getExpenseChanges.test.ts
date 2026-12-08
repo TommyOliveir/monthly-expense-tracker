@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   getExpenseChanges,
   getExpenseDateInputValue,
-} from "@/features/expense/utils/getExpenseChanges";
-import { makeExpense } from "@/test/fixtures";
+} from "./getExpenseChanges";
+import { makeExpense } from "../test-fixtures/expenseFixtures";
 
 const original = makeExpense({
   name: "Lunch",

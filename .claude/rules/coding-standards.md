@@ -21,7 +21,7 @@ Follow these rules for every feature, component, service, API, and refactoring t
 - Always prefer explicit and meaningful types.
 - Use `unknown` when the type is genuinely unknown, and narrow it safely before using it.
 - Avoid unnecessary type assertions and unsafe casts.
-- Prefer `type` or `interface` according to the project's existing conventions.
+- Object shapes are `interface`s whose names start with `I` (`interface IYearMonth { … }`, `interface IAuthState { … }`). `type` stays for unions, utility types and other aliases (`type CurrencyCode = …`, `type IFormProps = Omit<IDialogProps, "open">`). Interfaces that augment a library's types keep the library's name (`interface Window`).
 - Define all types, interfaces, and enums outside React components and functions.
 - Never declare types or interfaces inside a component body.
 - Do not duplicate type definitions.
@@ -95,6 +95,7 @@ Avoid modifying files outside the scope of the requested feature unless necessar
 - Keep component props explicitly typed.
 - Avoid deeply nested components and unnecessary prop drilling.
 - Follow the existing state management solution.
+- Our dialog components take `open: boolean` and `onClose: () => void`; the parent keeps the state (`open={isOpen} onClose={() => setIsOpen(false)}`). Inside, the base-ui primitive keeps its own API: `<Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>`.
 - Do not introduce new libraries or architectural patterns without a good reason.
 
 ## 6. Backend Rules
@@ -110,28 +111,28 @@ Avoid modifying files outside the scope of the requested feature unless necessar
 
 ## 7. Function Style
 
-Follow the Next.js / React convention:
-
-- Use `function` declarations for top-level React components (including Next.js pages and layouts), custom hooks, and module-level utility, service, and API functions.
-- Use arrow functions for callbacks, event handlers, inline functions, and functions passed as arguments or props (e.g. `onClick`, `.map()`, `mutationFn`, `useCallback`, `useEffect`).
-- Next.js route files (`page.tsx`, `layout.tsx`, etc.) use `export default function Name()`.
-- Type component props with a named `type`/`interface` declared outside the component. Do not use `React.FC`.
-- Do not change the style of third-party or generated code (e.g. shadcn components in `src/components/ui/`).
+- React components are arrow functions: `export const UserCard = ({ name }: IUserCardProps) => { … };`. This includes components that only a test uses.
+- Next.js route files (`page.tsx`, `layout.tsx`, `error.tsx`, …) must default-export, so they declare an arrow component and export it at the bottom: `const TrackerPage = () => { … };` then `export default TrackerPage;`. Everything else uses named exports.
+- Every other top-level function (custom hooks, API functions, utilities, test helpers and fixtures) is a `function` declaration.
+- Use arrow functions for callbacks, event handlers, inline functions, and functions passed as arguments or props (e.g. `onClick`, `.map()`, `mutationFn`, `useEffect`).
+- Type component props with a named `interface I<Component>Props` declared outside the component, never a `type` (`interface IUserCardProps { … }`). Props built from another type extend it: `interface IFormProps extends Omit<IDialogProps, "open"> { … }`. Do not use `React.FC`.
+- The React Compiler memoizes components and hooks (`reactCompiler` in `next.config.ts`, `reactCompilerPreset` in `vitest.config.mts`, both with `panicThreshold: "all_errors"`). Never write `useMemo`, `useCallback` or `memo`. It can't compile a component or hook that contains `try … finally`, or `?.`, `??`, `&&`, `||` or a ternary inside a `try` block: use `runAsyncAction` (`src/shared/lib/runAsyncAction.ts`) when a `finally` is needed, otherwise move the logic into a local function that the `try` only awaits.
+- Do not change the style of third-party or generated code (e.g. shadcn components in `src/shared/components/ui/`).
 - NestJS controllers, services, guards, and strategies remain classes.
 
 Example:
 
 ```tsx
-type UserCardProps = {
+interface IUserCardProps {
   name: string;
   onSelect: (name: string) => void;
-};
+}
 
-export function UserCard({ name, onSelect }: UserCardProps) {
+export const UserCard = ({ name, onSelect }: IUserCardProps) => {
   const handleClick = () => onSelect(name);
 
   return <button onClick={handleClick}>{name}</button>;
-}
+};
 ```
 
 ## 8. Naming Conventions

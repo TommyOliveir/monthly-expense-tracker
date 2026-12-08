@@ -10,7 +10,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,35 +20,36 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from "@/shared/components/ui/alert-dialog";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { getErrorMessage } from "@/lib/getErrorMessage";
-import { CategoryAvatar } from "@/features/category/components/CategoryAvatar";
-import { useCreateCategory } from "@/features/category/hooks/useCategory";
-import { useDeleteCategory } from "@/features/category/hooks/useDeleteCategory";
-import { useUpdateCategory } from "@/features/category/hooks/useUpdateCategory";
-import type { ICategory } from "@/features/category/types/category";
-import { getCategoryTone } from "@/features/category/utils/getCategoryTone";
-import { validateCategoryName } from "@/features/category/utils/validateCategoryName";
+} from "@/shared/components/ui/dialog";
+import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
+import { Input } from "@/shared/components/ui/input";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { runAsyncAction } from "@/shared/lib/runAsyncAction";
+import { CategoryAvatar } from "./CategoryAvatar";
+import { useCreateCategory } from "../hooks/useCategory";
+import { useDeleteCategory } from "../hooks/useDeleteCategory";
+import { useUpdateCategory } from "../hooks/useUpdateCategory";
+import type { ICategory } from "../types/category";
+import { getCategoryTone } from "../utils/getCategoryTone";
+import { validateCategoryName } from "../utils/validateCategoryName";
 
-type ManageCategoriesDialogProps = {
+interface IManageCategoriesDialogProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   categories: ICategory[];
   onCategoryCreated?: (category: ICategory) => void;
-};
+}
 
-type CategoryRowProps = {
+interface ICategoryRowProps {
   category: ICategory;
   isEditing: boolean;
   isBusy: boolean;
@@ -56,14 +57,14 @@ type CategoryRowProps = {
   onCancelEdit: () => void;
   onRename: (name: string) => Promise<string | null>;
   onRequestDelete: () => void;
-};
+}
 
-export function ManageCategoriesDialog({
+export const ManageCategoriesDialog = ({
   open,
-  onOpenChange,
+  onClose,
   categories,
   onCategoryCreated,
-}: ManageCategoriesDialogProps) {
+}: IManageCategoriesDialogProps) => {
   const { createCategoryAsync, isCreatingCategory } = useCreateCategory();
   const { updateCategoryAsync, isUpdatingCategory } = useUpdateCategory();
   const { deleteCategoryAsync, isDeletingCategory } = useDeleteCategory();
@@ -79,14 +80,12 @@ export function ManageCategoriesDialog({
     (category) => !category.isDefault,
   ).length;
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setNewName("");
-      setNewNameError(null);
-      setEditingId(null);
-      setActionError(null);
-    }
-    onOpenChange(nextOpen);
+  const handleClose = () => {
+    setNewName("");
+    setNewNameError(null);
+    setEditingId(null);
+    setActionError(null);
+    onClose();
   };
 
   const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
@@ -99,11 +98,17 @@ export function ManageCategoriesDialog({
       return;
     }
 
-    try {
+    // A function of its own: the React Compiler can't compile `?.` inside a
+    // try block, so the try only awaits it.
+    const createCategory = async () => {
       const created = await createCategoryAsync({ name: validation.name });
       setNewName("");
       toast.success(`Category “${created.name}” added`);
       onCategoryCreated?.(created);
+    };
+
+    try {
+      await createCategory();
     } catch (error) {
       setNewNameError(getErrorMessage(error));
     }
@@ -140,21 +145,27 @@ export function ManageCategoriesDialog({
     const category = pendingDelete;
     setActionError(null);
 
-    try {
-      await deleteCategoryAsync(category.id);
-      toast.success(`Category “${category.name}” deleted`);
-    } catch (error) {
-      setActionError(
-        `Couldn't delete “${category.name}”. ${getErrorMessage(error)}`,
-      );
-    } finally {
-      setPendingDelete(null);
-    }
+    await runAsyncAction(
+      async () => {
+        await deleteCategoryAsync(category.id);
+        toast.success(`Category “${category.name}” deleted`);
+      },
+      {
+        onError: (error) =>
+          setActionError(
+            `Couldn't delete “${category.name}”. ${getErrorMessage(error)}`,
+          ),
+        onSettled: () => setPendingDelete(null),
+      },
+    );
   };
 
   return (
     <>
-      <Dialog open={open} onOpenChange={handleOpenChange}>
+      <Dialog
+        open={open}
+        onOpenChange={(nextOpen) => !nextOpen && handleClose()}
+      >
         <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto p-6 sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display text-xl">
@@ -260,9 +271,9 @@ export function ManageCategoriesDialog({
       </AlertDialog>
     </>
   );
-}
+};
 
-function CategoryRow({
+const CategoryRow = ({
   category,
   isEditing,
   isBusy,
@@ -270,7 +281,7 @@ function CategoryRow({
   onCancelEdit,
   onRename,
   onRequestDelete,
-}: CategoryRowProps) {
+}: ICategoryRowProps) => {
   const [draftName, setDraftName] = useState(category.name);
   const [renameError, setRenameError] = useState<string | null>(null);
   const inputId = `rename-category-${category.id}`;
@@ -383,4 +394,4 @@ function CategoryRow({
       )}
     </li>
   );
-}
+};

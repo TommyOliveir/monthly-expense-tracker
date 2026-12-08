@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { BudgetOverviewCard } from "@/features/budget/components/BudgetOverviewCard";
+import { BudgetOverviewCard } from "./BudgetOverviewCard";
 
 const baseProps = {
   currency: "PHP" as const,

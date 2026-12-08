@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { CurrencyPicker } from "@/features/currency/components/CurrencyPicker";
+import { CurrencyPicker } from "./CurrencyPicker";
 
 describe("CurrencyPicker", () => {
   it("should show the current currency on a labelled trigger", () => {

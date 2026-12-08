@@ -1,26 +1,26 @@
 import { useState } from "react";
-import type { YearMonth } from "@/lib/yearMonth";
+import type { IYearMonth } from "@/shared/lib/yearMonth";
 import type { ICategory } from "@/features/category/types/category";
-import { getExpenseFieldId } from "@/features/expense/components/ExpenseForm";
-import type { ICreateExpensePayload } from "@/features/expense/types/expense";
+import { getExpenseFieldId } from "../components/ExpenseForm";
+import type { ICreateExpensePayload } from "../types/expense";
 import type {
   ExpenseFormErrors,
   ExpenseFormField,
   IExpenseFormValues,
-} from "@/features/expense/types/expenseForm";
-import { validateExpenseForm } from "@/features/expense/utils/validateExpenseForm";
+} from "../types/expenseForm";
+import { validateExpenseForm } from "../utils/validateExpenseForm";
 
-type UseExpenseFormStateOptions = {
+interface IUseExpenseFormStateOptions {
   initialValues: () => IExpenseFormValues;
   categories: ICategory[];
-  period: YearMonth;
+  period: IYearMonth;
   /**
    * Pre-select the first category when none (or an unknown one) is chosen.
    * Right for a new expense; wrong when editing, where it would silently
    * change the saved category.
    */
   fallbackToFirstCategory: boolean;
-};
+}
 
 const FIELD_ORDER: ExpenseFormField[] = [
   "amount",
@@ -34,7 +34,7 @@ export function useExpenseFormState({
   categories,
   period,
   fallbackToFirstCategory,
-}: UseExpenseFormStateOptions) {
+}: IUseExpenseFormStateOptions) {
   const [values, setValues] = useState<IExpenseFormValues>(initialValues);
   const [errors, setErrors] = useState<ExpenseFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);

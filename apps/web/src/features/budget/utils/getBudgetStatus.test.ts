@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getBudgetStatus } from "@/features/budget/utils/getBudgetStatus";
+import { getBudgetStatus } from "./getBudgetStatus";
 
 describe("getBudgetStatus", () => {
   it.each([

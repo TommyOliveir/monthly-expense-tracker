@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildCategoryBreakdown } from "@/features/category/utils/buildCategoryBreakdown";
-import { getCategoryTone } from "@/features/category/utils/getCategoryTone";
-import { validateCategoryName } from "@/features/category/utils/validateCategoryName";
-import { makeCategory, makeExpense } from "@/test/fixtures";
+import { buildCategoryBreakdown } from "./buildCategoryBreakdown";
+import { getCategoryTone } from "./getCategoryTone";
+import { validateCategoryName } from "./validateCategoryName";
+import { makeCategory } from "../test-fixtures/categoryFixtures";
+import { makeExpense } from "@/features/expense/test-fixtures/expenseFixtures";
 
 describe("buildCategoryBreakdown", () => {
   it("should return nothing for no expenses", () => {

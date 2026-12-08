@@ -1,4 +1,4 @@
-import type { IExpenseWithCategory } from "@/features/expense/types/expense";
+import type { IExpenseWithCategory } from "./expense";
 
 export interface IExpenseFormValues {
   name: string;

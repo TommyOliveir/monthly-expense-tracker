@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import QueryProvider from "@/providers/query-provider";
+import { Navbar } from "@/features/navigation/components/Navbar";
+import { QueryProvider } from "@/shared/providers/QueryProvider";
 import { AuthProvider } from "@/features/auth/AuthProvider";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/shared/components/ui/sonner";
 import {
-  APP_COLORS,
   APP_DESCRIPTION,
   APP_NAME,
   APP_SHORT_NAME,
-} from "@/features/pwa/appMetadata";
+} from "@/shared/constants/appMetadata";
+import { APP_COLORS } from "@/shared/theme/colors";
 import { InstallHintBanner } from "@/features/pwa/components/InstallHintBanner";
 import { OfflineBanner } from "@/features/pwa/components/OfflineBanner";
 import { ServiceWorkerRegistrar } from "@/features/pwa/components/ServiceWorkerRegistrar";
@@ -48,7 +48,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+const RootLayout = ({ children }: LayoutProps<"/">) => {
   return (
     <html
       lang="en"
@@ -68,4 +68,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

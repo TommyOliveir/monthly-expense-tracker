@@ -3,13 +3,13 @@ import {
   CircleCheckIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-import type { BudgetStatus } from "@/features/budget/types/budget";
+import { Badge } from "@/shared/components/ui/badge";
+import { cn } from "@/shared/lib/utils";
+import type { BudgetStatus } from "../types/budget";
 
-type BudgetStatusBadgeProps = {
+interface IBudgetStatusBadgeProps {
   status: Exclude<BudgetStatus, "unset">;
-};
+}
 
 const STATUS_PRESENTATION = {
   "on-track": {
@@ -29,7 +29,7 @@ const STATUS_PRESENTATION = {
   },
 } as const;
 
-export function BudgetStatusBadge({ status }: BudgetStatusBadgeProps) {
+export const BudgetStatusBadge = ({ status }: IBudgetStatusBadgeProps) => {
   const { label, Icon, className } = STATUS_PRESENTATION[status];
 
   return (
@@ -38,4 +38,4 @@ export function BudgetStatusBadge({ status }: BudgetStatusBadgeProps) {
       {label}
     </Badge>
   );
-}
+};

@@ -1,12 +1,16 @@
 import { WifiOffIcon } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/shared/components/ui/alert";
 
-type OfflineSaveNoticeProps = {
+interface IOfflineSaveNoticeProps {
   /** What can't happen yet, e.g. "save this expense". */
   actionLabel: string;
-};
+}
 
-export function OfflineSaveNotice({ actionLabel }: OfflineSaveNoticeProps) {
+export const OfflineSaveNotice = ({ actionLabel }: IOfflineSaveNoticeProps) => {
   return (
     <Alert className="border-warning/30 bg-warning/10">
       <WifiOffIcon aria-hidden className="text-warning" />
@@ -16,4 +20,4 @@ export function OfflineSaveNotice({ actionLabel }: OfflineSaveNoticeProps) {
       </AlertDescription>
     </Alert>
   );
-}
+};

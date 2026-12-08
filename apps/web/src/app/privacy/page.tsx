@@ -7,11 +7,11 @@ const CONTACT_EMAIL = "laridatommy@gmail.com";
 
 const LAST_UPDATED = "November 5, 2026";
 
-type PolicySection = {
+interface IPolicySection {
   id: string;
   title: string;
   body: ReactNode;
-};
+}
 
 export const metadata: Metadata = {
   title: "Privacy Policy — IPON Ledger",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-function ContactEmail() {
+const ContactEmail = () => {
   if (!CONTACT_EMAIL) {
     return (
       <span className="rounded bg-red-100 px-1 font-semibold text-red-700">
@@ -37,9 +37,9 @@ function ContactEmail() {
       {CONTACT_EMAIL}
     </a>
   );
-}
+};
 
-const sections: PolicySection[] = [
+const sections: IPolicySection[] = [
   {
     id: "what-we-collect",
     title: "What we collect",
@@ -183,7 +183,7 @@ const sections: PolicySection[] = [
   },
 ];
 
-export default function PrivacyPage() {
+const PrivacyPage = () => {
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-[#faf5ec] font-sans text-[#2c2115]">
       {/* Sunlit wash, matching the landing page */}
@@ -237,4 +237,6 @@ export default function PrivacyPage() {
       </div>
     </main>
   );
-}
+};
+
+export default PrivacyPage;

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GoogleCredentialResponse } from "./types/google";
+import type { IGoogleCredentialResponse } from "./types/google";
 
-type InitializeConfig = {
-  callback: (response: GoogleCredentialResponse) => void;
-};
+interface IInitializeConfig {
+  callback: (response: IGoogleCredentialResponse) => void;
+}
 
 async function loadModule() {
   // Fresh module per test: it keeps "already initialized" state at module level.
@@ -12,7 +12,7 @@ async function loadModule() {
 }
 
 describe("googleIdentity", () => {
-  const initialize = vi.fn<(config: InitializeConfig) => void>();
+  const initialize = vi.fn<(config: IInitializeConfig) => void>();
   const renderButton = vi.fn();
 
   beforeEach(() => {

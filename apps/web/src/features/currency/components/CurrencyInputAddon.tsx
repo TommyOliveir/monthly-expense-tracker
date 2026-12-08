@@ -5,31 +5,31 @@ import { ChevronDownIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { InputGroupAddon, InputGroupButton } from "@/components/ui/input-group";
-import { getCurrencySymbol } from "@/lib/format";
+} from "@/shared/components/ui/dropdown-menu";
 import {
-  type CurrencyCode,
-  getCurrencyName,
-} from "@/features/currency/currencies";
-import { CurrencyMenuContent } from "@/features/currency/components/CurrencyMenuContent";
+  InputGroupAddon,
+  InputGroupButton,
+} from "@/shared/components/ui/input-group";
+import { getCurrencySymbol } from "@/shared/lib/format";
+import { type CurrencyCode, getCurrencyName } from "../currencies";
+import { CurrencyMenuContent } from "./CurrencyMenuContent";
 
-type CurrencyInputAddonProps = {
+interface ICurrencyInputAddonProps {
   value: CurrencyCode;
   onValueChange: (currency: CurrencyCode) => void;
   /** Where focus lands when the menu closes, so the user can keep typing. */
   inputRef?: RefObject<HTMLInputElement | null>;
-};
+}
 
 /**
  * Currency selector rendered as the leading segment of an `InputGroup`.
  * Changes the app-wide display currency; it does not tag the value with one.
  */
-export function CurrencyInputAddon({
+export const CurrencyInputAddon = ({
   value,
   onValueChange,
   inputRef,
-}: CurrencyInputAddonProps) {
+}: ICurrencyInputAddonProps) => {
   return (
     <InputGroupAddon className="items-stretch self-stretch py-0 pr-1.5 pl-0 has-[>button]:ml-0">
       <DropdownMenu>
@@ -63,4 +63,4 @@ export function CurrencyInputAddon({
       </DropdownMenu>
     </InputGroupAddon>
   );
-}
+};

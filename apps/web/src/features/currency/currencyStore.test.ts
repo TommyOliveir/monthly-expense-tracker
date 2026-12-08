@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 async function loadStore() {
   vi.resetModules();
-  return import("@/features/currency/currencyStore");
+  return import("./currencyStore");
 }
 
 describe("currencyStore", () => {

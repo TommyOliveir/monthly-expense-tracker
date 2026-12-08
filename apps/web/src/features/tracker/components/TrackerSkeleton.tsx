@@ -1,12 +1,14 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/shared/components/ui/skeleton";
+import { Spinner } from "@/shared/components/ui/spinner";
 
-type TrackerContentSkeletonProps = {
+interface ITrackerContentSkeletonProps {
   /** Visible note above the placeholders, e.g. when loading is slow. */
   hint?: string;
-};
+}
 
-export function TrackerContentSkeleton({ hint }: TrackerContentSkeletonProps) {
+export const TrackerContentSkeleton = ({
+  hint,
+}: ITrackerContentSkeletonProps) => {
   return (
     <div role="status" className="grid gap-4 sm:gap-6 lg:grid-cols-12">
       <span className="sr-only">Loading your month…</span>
@@ -25,9 +27,9 @@ export function TrackerContentSkeleton({ hint }: TrackerContentSkeletonProps) {
       <Skeleton className="h-64 rounded-xl lg:col-span-4" />
     </div>
   );
-}
+};
 
-export function TrackerSkeleton() {
+export const TrackerSkeleton = () => {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 sm:pb-12 lg:px-8">
       <div className="flex flex-col gap-2">
@@ -37,4 +39,4 @@ export function TrackerSkeleton() {
       <TrackerContentSkeleton />
     </main>
   );
-}
+};

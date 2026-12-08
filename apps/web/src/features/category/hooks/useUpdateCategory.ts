@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { budgetKeys } from "@/features/budget/queries/budgetKeys";
-import { categoryKeys } from "@/features/category/queries/categoryKeys";
-import { categoryQueries } from "@/features/category/queries/categoryQueries";
-import { IUpdateCategoryPayload } from "@/features/category/types/category";
+import { categoryKeys } from "../queries/categoryKeys";
+import * as categoryApi from "../api/category";
+import { IUpdateCategoryPayload } from "../types/category";
 
 interface IUpdateCategoryParams {
   id: string;
@@ -20,7 +20,7 @@ export function useUpdateCategory() {
     reset: resetUpdateCategory,
   } = useMutation({
     mutationFn: ({ id, payload }: IUpdateCategoryParams) =>
-      categoryQueries.update(id, payload),
+      categoryApi.updateCategory(id, payload),
     onSuccess: () => {
       // Invalidate the category list cache so the UI automatically updates
       queryClient.invalidateQueries({

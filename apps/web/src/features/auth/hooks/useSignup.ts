@@ -1,9 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { useAuth } from "@/features/auth/AuthProvider";
-import type {
-  ISignUpPayload,
-  ILoginResponse,
-} from "@/features/auth/types/auth";
+import { useAuth } from "../AuthProvider";
+import type { ISignUpPayload, ILoginResponse } from "../types/auth";
 
 export function useSignup() {
   const { signup: signupFromContext } = useAuth();

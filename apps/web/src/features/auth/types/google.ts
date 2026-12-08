@@ -1,21 +1,21 @@
 // Minimal typings for the parts of Google Identity Services we use.
 // Reference: https://developers.google.com/identity/gsi/web/reference/js-reference
 
-export type GoogleCredentialResponse = {
+export interface IGoogleCredentialResponse {
   credential: string;
-};
+}
 
-type GoogleIdConfiguration = {
+interface IGoogleIdConfiguration {
   client_id: string;
-  callback: (response: GoogleCredentialResponse) => void;
+  callback: (response: IGoogleCredentialResponse) => void;
   ux_mode?: "popup" | "redirect";
   context?: "signin" | "signup" | "use";
   auto_select?: boolean;
-};
+}
 
 export type GoogleButtonText = "signin_with" | "signup_with" | "continue_with";
 
-type GoogleButtonConfiguration = {
+interface IGoogleButtonConfiguration {
   type?: "standard" | "icon";
   theme?: "outline" | "filled_blue" | "filled_black";
   size?: "large" | "medium" | "small";
@@ -23,21 +23,21 @@ type GoogleButtonConfiguration = {
   text?: GoogleButtonText;
   logo_alignment?: "left" | "center";
   width?: number;
-};
+}
 
-type GoogleAccountsId = {
-  initialize: (config: GoogleIdConfiguration) => void;
+interface IGoogleAccountsId {
+  initialize: (config: IGoogleIdConfiguration) => void;
   renderButton: (
     parent: HTMLElement,
-    options: GoogleButtonConfiguration,
+    options: IGoogleButtonConfiguration,
   ) => void;
-};
+}
 
 declare global {
   interface Window {
     google?: {
       accounts: {
-        id: GoogleAccountsId;
+        id: IGoogleAccountsId;
       };
     };
   }

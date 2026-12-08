@@ -6,7 +6,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/shared/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -14,15 +14,15 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@/components/ui/empty";
-import { formatCurrency } from "@/lib/format";
-import { cn } from "@/lib/utils";
+} from "@/shared/components/ui/empty";
+import { formatCurrency } from "@/shared/lib/format";
+import { cn } from "@/shared/lib/utils";
 import type { CurrencyCode } from "@/features/currency/currencies";
-import { ExpenseListItem } from "@/features/expense/components/ExpenseListItem";
-import type { IExpenseWithCategory } from "@/features/expense/types/expense";
-import type { IExpenseDayGroup } from "@/features/expense/types/expenseForm";
+import { ExpenseListItem } from "./ExpenseListItem";
+import type { IExpenseWithCategory } from "../types/expense";
+import type { IExpenseDayGroup } from "../types/expenseForm";
 
-type ExpenseListProps = {
+interface IExpenseListProps {
   groups: IExpenseDayGroup[];
   expenseCount: number;
   currency: CurrencyCode;
@@ -31,9 +31,9 @@ type ExpenseListProps = {
   /** When set, rows open the expense for editing. */
   onSelectExpense?: (expense: IExpenseWithCategory) => void;
   className?: string;
-};
+}
 
-export function ExpenseList({
+export const ExpenseList = ({
   groups,
   expenseCount,
   currency,
@@ -41,7 +41,7 @@ export function ExpenseList({
   emptyAction,
   onSelectExpense,
   className,
-}: ExpenseListProps) {
+}: IExpenseListProps) => {
   return (
     <Card className={cn("gap-2 py-6", className)}>
       <CardHeader className="px-5 sm:px-6">
@@ -101,4 +101,4 @@ export function ExpenseList({
       </CardContent>
     </Card>
   );
-}
+};

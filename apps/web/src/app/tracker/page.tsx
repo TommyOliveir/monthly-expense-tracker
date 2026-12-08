@@ -7,11 +7,13 @@ export const metadata: Metadata = {
   title: "Tracker · IPON Ledger",
 };
 
-export default function TrackerPage() {
+const TrackerPage = () => {
   // TrackerScreen reads `?month=` via useSearchParams, which needs a Suspense boundary.
   return (
     <Suspense fallback={<TrackerSkeleton />}>
       <TrackerScreen />
     </Suspense>
   );
-}
+};
+
+export default TrackerPage;

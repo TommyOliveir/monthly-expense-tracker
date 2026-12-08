@@ -1,23 +1,23 @@
-import { formatMonthLabel } from "@/lib/format";
-import { parseAmount } from "@/lib/money";
-import { isDateInYearMonth, type YearMonth } from "@/lib/yearMonth";
-import type { ICreateExpensePayload } from "@/features/expense/types/expense";
+import { formatMonthLabel } from "@/shared/lib/format";
+import { parseAmount } from "@/shared/lib/money";
+import { isDateInYearMonth, type IYearMonth } from "@/shared/lib/yearMonth";
+import type { ICreateExpensePayload } from "../types/expense";
 import type {
   ExpenseFormErrors,
   IExpenseFormValues,
-} from "@/features/expense/types/expenseForm";
+} from "../types/expenseForm";
 
 const MAX_NAME_LENGTH = 100;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-export type ExpenseFormValidation =
+type ExpenseFormValidation =
   | { ok: true; payload: ICreateExpensePayload }
   | { ok: false; errors: ExpenseFormErrors };
 
-type ValidationContext = {
+interface IValidationContext {
   categoryIds: string[];
-  period: YearMonth;
-};
+  period: IYearMonth;
+}
 
 function isRealCalendarDate(value: string): boolean {
   if (!DATE_PATTERN.test(value)) return false;
@@ -27,7 +27,7 @@ function isRealCalendarDate(value: string): boolean {
 
 export function validateExpenseForm(
   values: IExpenseFormValues,
-  { categoryIds, period }: ValidationContext,
+  { categoryIds, period }: IValidationContext,
 ): ExpenseFormValidation {
   const errors: ExpenseFormErrors = {};
   const name = values.name.trim();

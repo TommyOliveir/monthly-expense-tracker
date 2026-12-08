@@ -1,19 +1,19 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 
-type MonthSwitcherProps = {
+interface IMonthSwitcherProps {
   showJumpToCurrent: boolean;
   onPrevious: () => void;
   onNext: () => void;
   onJumpToCurrent: () => void;
-};
+}
 
-export function MonthSwitcher({
+export const MonthSwitcher = ({
   showJumpToCurrent,
   onPrevious,
   onNext,
   onJumpToCurrent,
-}: MonthSwitcherProps) {
+}: IMonthSwitcherProps) => {
   return (
     <div className="flex items-center gap-1">
       <Button
@@ -41,4 +41,4 @@ export function MonthSwitcher({
       )}
     </div>
   );
-}
+};

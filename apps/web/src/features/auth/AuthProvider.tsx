@@ -1,35 +1,26 @@
 "use client";
 
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
+import * as authApi from "./api/auth";
 import type {
   IGoogleLoginPayload,
   ILoginResponse,
   IUser,
   ILoginPayload,
-  ILogoutPayload,
   ISignUpPayload,
 } from "./types/auth";
-import { post } from "@/api/client";
-import { ENDPOINTS } from "@/api/endpoints";
-import { removePersistedQueryCache } from "@/providers/queryCacheStorage";
+import { removePersistedQueryCache } from "@/shared/providers/queryCacheStorage";
 import {
   clearTokens,
   getTokens,
   setTokens,
   subscribeToTokens,
-} from "./tokenStore";
+} from "@/shared/api/tokenStore";
 
-export type AuthState = {
+interface IAuthState {
   user: IUser | null;
   accessToken: string | null;
   isAuthenticated: boolean;
@@ -38,9 +29,9 @@ export type AuthState = {
   signup: (payload: ISignUpPayload) => Promise<ILoginResponse>;
   loginWithGoogle: (payload: IGoogleLoginPayload) => Promise<ILoginResponse>;
   logout: () => Promise<void>;
-};
+}
 
-const AuthContext = createContext<AuthState | null>(null);
+const AuthContext = createContext<IAuthState | null>(null);
 
 // Saves a successful login/signup response: tokens go to the token store,
 // the user to localStorage for hydration on the next visit.
@@ -59,7 +50,49 @@ function persistSession(response: ILoginResponse) {
   }
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+// The user saved by the last login, or null. An unreadable entry is dropped.
+// Kept outside the component: the React Compiler can't compile a try/catch
+// with branching inside it.
+function readStoredUser(): IUser | null {
+  try {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? (JSON.parse(storedUser) as IUser) : null;
+  } catch (error) {
+    console.error("Failed to parse stored user:", error);
+    try {
+      localStorage.removeItem("user");
+    } catch {
+      // Ignore storage restrictions
+    }
+    return null;
+  }
+}
+
+// Ends this device's session on the server, then always clears it locally,
+// even when the request fails (offline phone). Outside the component because
+// the React Compiler can't compile try/finally.
+async function endSession(refreshToken: string | undefined) {
+  try {
+    if (refreshToken) {
+      await authApi.logout({ refresh_token: refreshToken });
+    }
+  } catch (error) {
+    console.error("Logout request failed on server:", error);
+  } finally {
+    try {
+      localStorage.removeItem("user");
+    } catch {
+      // Safely ignore storage block errors
+    }
+    clearTokens();
+  }
+}
+
+interface IAuthProviderProps {
+  children: ReactNode;
+}
+
+export const AuthProvider = ({ children }: IAuthProviderProps) => {
   const [user, setUser] = useState<IUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -91,17 +124,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAccessToken(initialTokens.accessToken);
       }
 
-      try {
-        const storedUser = localStorage.getItem("user");
-        if (storedUser) {
-          setUser(JSON.parse(storedUser) as IUser);
-        }
-      } catch (error) {
-        console.error("Failed to parse stored user:", error);
-        localStorage.removeItem("user");
-      } finally {
-        setIsLoading(false);
+      const storedUser = readStoredUser();
+      if (storedUser) {
+        setUser(storedUser);
       }
+      setIsLoading(false);
     });
 
     return () => {
@@ -110,105 +137,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [queryClient]);
 
-  // Login handler
-  const login = useCallback(
-    async (payload: ILoginPayload): Promise<ILoginResponse> => {
-      const res = await post<ILoginResponse, ILoginPayload>(
-        ENDPOINTS.auth.login,
-        payload,
-        { requiresAuth: false },
-      );
-
-      if (res?.accessToken) {
-        persistSession(res);
-        if (res.user) setUser(res.user);
-      }
-
-      return res;
-    },
-    [],
-  );
-
-  const logout = useCallback(async () => {
-    const refreshToken = getTokens()?.refreshToken;
-
-    try {
-      // 1. End this device's session on the server; other devices stay signed in.
-      if (refreshToken) {
-        await post<unknown, ILogoutPayload>(
-          ENDPOINTS.auth.logout,
-          { refresh_token: refreshToken },
-          { requiresAuth: false },
-        );
-      }
-    } catch (error) {
-      console.error("Logout request failed on server:", error);
-    } finally {
-      // 2. Always clean up client-side storage regardless of network result
-      setUser(null);
-      try {
-        localStorage.removeItem("user");
-      } catch {
-        // Safely ignore storage block errors
-      }
-      clearTokens();
+  // Stores a successful login/signup and shows its user right away.
+  const handleLoginResponse = (response: ILoginResponse) => {
+    if (response?.accessToken) {
+      persistSession(response);
+      if (response.user) setUser(response.user);
     }
-  }, []);
 
-  const signup = useCallback(
-    async (payload: ISignUpPayload): Promise<ILoginResponse> => {
-      const res = await post<ILoginResponse, ISignUpPayload>(
-        ENDPOINTS.auth.signup,
-        payload,
-        { requiresAuth: false },
-      );
+    return response;
+  };
 
-      if (res?.accessToken) {
-        persistSession(res);
-        if (res.user) setUser(res.user);
-      }
+  const login = async (payload: ILoginPayload) =>
+    handleLoginResponse(await authApi.login(payload));
 
-      return res;
-    },
-    [],
-  );
+  const signup = async (payload: ISignUpPayload) =>
+    handleLoginResponse(await authApi.signup(payload));
 
-  const loginWithGoogle = useCallback(
-    async (payload: IGoogleLoginPayload): Promise<ILoginResponse> => {
-      const res = await post<ILoginResponse, IGoogleLoginPayload>(
-        ENDPOINTS.auth.google,
-        payload,
-        { requiresAuth: false },
-      );
+  const loginWithGoogle = async (payload: IGoogleLoginPayload) =>
+    handleLoginResponse(await authApi.loginWithGoogle(payload));
 
-      if (res?.accessToken) {
-        persistSession(res);
-        if (res.user) setUser(res.user);
-      }
+  const logout = async () => {
+    await endSession(getTokens()?.refreshToken);
+    setUser(null);
+  };
 
-      return res;
-    },
-    [],
-  );
-
-  const value = useMemo<AuthState>(
-    () => ({
-      user,
-      accessToken,
-      isAuthenticated: Boolean(accessToken),
-      isLoading,
-      login,
-      signup,
-      loginWithGoogle,
-      logout,
-    }),
-    [user, accessToken, isLoading, login, signup, loginWithGoogle, logout],
-  );
+  const value: IAuthState = {
+    user,
+    accessToken,
+    isAuthenticated: Boolean(accessToken),
+    isLoading,
+    login,
+    signup,
+    loginWithGoogle,
+    logout,
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
+};
 
-export function useAuth(): AuthState {
+export function useAuth(): IAuthState {
   const auth = useContext(AuthContext);
 
   if (!auth) {

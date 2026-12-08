@@ -1,5 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ExpenseService } from './expense.service';
 
@@ -9,7 +10,7 @@ const existingExpense = {
   id: 'expense-1',
   userId: USER_ID,
   name: 'Groceries',
-  amount: 300,
+  amount: new Prisma.Decimal('300.00'),
   categoryId: 'category-1',
   date: new Date('2026-11-05T00:00:00.000Z'),
   year: 2026,
@@ -44,6 +45,20 @@ describe('ExpenseService', () => {
   });
 
   describe('update', () => {
+    it('should return expense amounts as numbers', async () => {
+      prisma.expense.findFirst.mockResolvedValue(existingExpense);
+      prisma.expense.update.mockResolvedValue({
+        ...existingExpense,
+        amount: new Prisma.Decimal('450.50'),
+      });
+
+      const result = await service.update(USER_ID, 'expense-1', {
+        amount: 450.5,
+      });
+
+      expect(result.amount).toBe(450.5);
+    });
+
     it('should update only the fields that were sent', async () => {
       prisma.expense.findFirst.mockResolvedValue(existingExpense);
 

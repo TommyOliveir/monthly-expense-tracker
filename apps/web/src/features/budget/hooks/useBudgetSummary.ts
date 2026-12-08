@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { IBudgetSummaryParams } from "@/features/budget/types/budget";
-import { budgetKeys } from "@/features/budget/queries/budgetKeys";
-import { budgetQueries } from "@/features/budget/queries/budgetQueries";
+import { IBudgetSummaryParams } from "../types/budget";
+import { budgetKeys } from "../queries/budgetKeys";
+import * as budgetApi from "../api/budget";
 
 export function useBudgetSummary(params: IBudgetSummaryParams) {
   const {
@@ -12,7 +12,7 @@ export function useBudgetSummary(params: IBudgetSummaryParams) {
     refetch: refetchBudgetSummary,
   } = useQuery({
     queryKey: budgetKeys.summaryByMonth(params),
-    queryFn: () => budgetQueries.summary(params),
+    queryFn: () => budgetApi.fetchBudgetSummary(params),
   });
 
   return {

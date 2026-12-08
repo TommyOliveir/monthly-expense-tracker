@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { expenseKeys } from "@/features/expense/queries/expenseKeys";
+import { expenseKeys } from "../queries/expenseKeys";
 import { budgetKeys } from "@/features/budget/queries/budgetKeys";
-import { expenseQueries } from "@/features/expense/queries/expenseQueries";
-import type { IUpdateExpensePayload } from "@/features/expense/types/expense";
+import * as expenseApi from "../api/expense";
+import type { IUpdateExpensePayload } from "../types/expense";
 
-type UpdateExpenseVariables = {
+interface IUpdateExpenseVariables {
   id: string;
   payload: IUpdateExpensePayload;
-};
+}
 
 export function useUpdateExpense() {
   const queryClient = useQueryClient();
@@ -17,8 +17,8 @@ export function useUpdateExpense() {
     isPending: isUpdatingExpense,
     error: updateExpenseError,
   } = useMutation({
-    mutationFn: ({ id, payload }: UpdateExpenseVariables) =>
-      expenseQueries.update(id, payload),
+    mutationFn: ({ id, payload }: IUpdateExpenseVariables) =>
+      expenseApi.updateExpense(id, payload),
     onSuccess: () => {
       // The budget summary carries the expense list and totals, so refresh both.
       queryClient.invalidateQueries({ queryKey: expenseKeys.all });

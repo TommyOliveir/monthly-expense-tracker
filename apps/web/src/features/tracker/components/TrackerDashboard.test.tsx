@@ -1,28 +1,29 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/api/client";
-import type { YearMonth } from "@/lib/yearMonth";
+import { ApiError } from "@/shared/api/client";
+import type { IYearMonth } from "@/shared/lib/yearMonth";
 import type { IBudgetSummary } from "@/features/budget/types/budget";
-import { TrackerDashboard } from "@/features/tracker/components/TrackerDashboard";
-import { SLOW_LOAD_HINT_DELAY_MS } from "@/features/tracker/components/TrackerContentLoading";
-import { makeCategory, makeExpense } from "@/test/fixtures";
+import { TrackerDashboard } from "./TrackerDashboard";
+import { SLOW_LOAD_HINT_DELAY_MS } from "./TrackerContentLoading";
+import { makeCategory } from "@/features/category/test-fixtures/categoryFixtures";
+import { makeExpense } from "@/features/expense/test-fixtures/expenseFixtures";
 
-const CURRENT_MONTH: YearMonth = { year: 2026, month: 11 };
+const CURRENT_MONTH: IYearMonth = { year: 2026, month: 11 };
 
-type BudgetSummaryState = {
+interface IBudgetSummaryState {
   budgetSummary?: IBudgetSummary;
   isBudgetSummaryLoading: boolean;
   isBudgetSummaryFetching: boolean;
   budgetSummaryError: Error | null;
   refetchBudgetSummary: () => void;
-};
+}
 
 const setSelectedMonth = vi.fn();
 const onCurrencyChange = vi.fn();
-let selectedMonth: YearMonth = CURRENT_MONTH;
-let budgetState: BudgetSummaryState;
+let selectedMonth: IYearMonth = CURRENT_MONTH;
+let budgetState: IBudgetSummaryState;
 
-vi.mock("@/features/tracker/hooks/useSelectedMonth", () => ({
+vi.mock("../hooks/useSelectedMonth", () => ({
   useSelectedMonth: () => ({
     selectedMonth,
     currentMonth: CURRENT_MONTH,

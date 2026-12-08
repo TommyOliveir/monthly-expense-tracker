@@ -4,23 +4,23 @@ import {
   AlertAction,
   AlertDescription,
   AlertTitle,
-} from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+} from "@/shared/components/ui/alert";
+import { Button } from "@/shared/components/ui/button";
 
-type RetryAlertProps = {
+interface IRetryAlertProps {
   title: string;
   description: string;
   // "destructive" when nothing can be shown, "default" over saved data.
   variant: "default" | "destructive";
   onRetry: () => void;
-};
+}
 
-export function RetryAlert({
+export const RetryAlert = ({
   title,
   description,
   variant,
   onRetry,
-}: RetryAlertProps) {
+}: IRetryAlertProps) => {
   return (
     <Alert variant={variant} className="px-4 py-3">
       <CircleAlertIcon aria-hidden />
@@ -33,4 +33,4 @@ export function RetryAlert({
       </AlertAction>
     </Alert>
   );
-}
+};

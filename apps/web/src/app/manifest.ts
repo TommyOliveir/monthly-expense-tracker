@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 import {
-  APP_COLORS,
   APP_DESCRIPTION,
   APP_NAME,
   APP_SHORT_NAME,
   APP_START_URL,
   MANIFEST_ICON_SIZES,
-} from "@/features/pwa/appMetadata";
+} from "@/shared/constants/appMetadata";
+import { APP_COLORS } from "@/shared/theme/colors";
 
 export default function manifest(): MetadataRoute.Manifest {
   const icons: MetadataRoute.Manifest["icons"] = MANIFEST_ICON_SIZES.map(

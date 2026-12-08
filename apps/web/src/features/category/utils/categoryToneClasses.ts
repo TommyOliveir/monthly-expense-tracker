@@ -1,4 +1,4 @@
-import type { CategoryTone } from "@/features/category/types/category";
+import type { CategoryTone } from "../types/category";
 
 // Full class names are spelled out so Tailwind can detect them at build time.
 export const CATEGORY_TONE_CLASSES: Record<

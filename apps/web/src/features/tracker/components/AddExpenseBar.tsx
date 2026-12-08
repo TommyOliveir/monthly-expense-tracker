@@ -1,12 +1,12 @@
 import { PlusIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 
-type AddExpenseBarProps = {
+interface IAddExpenseBarProps {
   onAddExpense: () => void;
-};
+}
 
 /** Thumb-reachable primary action on phones; the header button takes over from `sm` up. */
-export function AddExpenseBar({ onAddExpense }: AddExpenseBarProps) {
+export const AddExpenseBar = ({ onAddExpense }: IAddExpenseBarProps) => {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:hidden">
       <Button className="h-12 w-full text-base" onClick={onAddExpense}>
@@ -15,4 +15,4 @@ export function AddExpenseBar({ onAddExpense }: AddExpenseBarProps) {
       </Button>
     </div>
   );
-}
+};

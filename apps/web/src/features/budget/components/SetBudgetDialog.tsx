@@ -3,8 +3,8 @@
 import { type FormEvent, useState } from "react";
 import { CircleAlertIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/shared/components/ui/alert";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -13,63 +13,63 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@/components/ui/field";
+} from "@/shared/components/ui/field";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
-} from "@/components/ui/input-group";
-import { Spinner } from "@/components/ui/spinner";
+} from "@/shared/components/ui/input-group";
+import { Spinner } from "@/shared/components/ui/spinner";
 import {
   formatCurrency,
   formatMonthLabel,
   getCurrencySymbol,
-} from "@/lib/format";
-import { getErrorMessage } from "@/lib/getErrorMessage";
+} from "@/shared/lib/format";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { OfflineSaveNotice } from "@/features/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
-import { parseAmount } from "@/lib/money";
-import type { YearMonth } from "@/lib/yearMonth";
-import { useSetBudget } from "@/features/budget/hooks/useSetBudget";
+import { parseAmount } from "@/shared/lib/money";
+import type { IYearMonth } from "@/shared/lib/yearMonth";
+import { useSetBudget } from "../hooks/useSetBudget";
 import type { CurrencyCode } from "@/features/currency/currencies";
 
-type SetBudgetDialogProps = {
+interface ISetBudgetDialogProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-  period: YearMonth;
+  onClose: () => void;
+  period: IYearMonth;
   currentBudget: number;
   totalSpent: number;
   currency: CurrencyCode;
-};
+}
 
-type SetBudgetFormProps = Omit<
-  SetBudgetDialogProps,
-  "open" | "onOpenChange"
-> & {
+interface ISetBudgetFormProps extends Omit<
+  ISetBudgetDialogProps,
+  "open" | "onClose"
+> {
   onSaved: () => void;
-};
+}
 
-export function SetBudgetDialog({
+export const SetBudgetDialog = ({
   open,
-  onOpenChange,
+  onClose,
   ...formProps
-}: SetBudgetDialogProps) {
+}: ISetBudgetDialogProps) => {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
       <DialogContent className="gap-5 p-6 sm:max-w-md">
         {/* Mounted only while open, so the form starts fresh each time. */}
-        <SetBudgetForm {...formProps} onSaved={() => onOpenChange(false)} />
+        <SetBudgetForm {...formProps} onSaved={onClose} />
       </DialogContent>
     </Dialog>
   );
-}
+};
 
 // A save started just before the connection dropped is paused, not failed.
 function getSubmitLabel(isSaving: boolean, isOnline: boolean): string {
@@ -77,13 +77,13 @@ function getSubmitLabel(isSaving: boolean, isOnline: boolean): string {
   return isOnline ? "Saving…" : "Waiting for connection…";
 }
 
-function SetBudgetForm({
+const SetBudgetForm = ({
   period,
   currentBudget,
   totalSpent,
   currency,
   onSaved,
-}: SetBudgetFormProps) {
+}: ISetBudgetFormProps) => {
   const { setBudget, isSettingBudget } = useSetBudget();
   const isOnline = useOnlineStatus();
   const [amountInput, setAmountInput] = useState(
@@ -198,4 +198,4 @@ function SetBudgetForm({
       </DialogFooter>
     </form>
   );
-}
+};

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { APP_NAME } from "@/features/pwa/appMetadata";
+import { APP_NAME } from "@/shared/constants/appMetadata";
 
-type Feature = {
+interface IFeature {
   title: string;
   text: string;
-};
+}
 
 export const metadata: Metadata = {
   title: `About — ${APP_NAME}`,
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-const features: Feature[] = [
+const features: IFeature[] = [
   {
     title: "A budget for every month",
     text: "Set a budget and watch what's spent and what's left as you go. Switch between months to see how they compare.",
@@ -40,7 +40,7 @@ const features: Feature[] = [
   },
 ];
 
-export default function AboutPage() {
+const AboutPage = () => {
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-[#faf5ec] font-sans text-[#2c2115]">
       {/* Sunlit wash, matching the landing page */}
@@ -155,4 +155,6 @@ export default function AboutPage() {
       </div>
     </main>
   );
-}
+};
+
+export default AboutPage;

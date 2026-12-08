@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -8,23 +8,23 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { APP_NAME, APP_SHORT_NAME } from "@/features/pwa/appMetadata";
-import { SafariShareIllustration } from "@/features/pwa/components/SafariShareIllustration";
+} from "@/shared/components/ui/dialog";
+import { APP_NAME, APP_SHORT_NAME } from "@/shared/constants/appMetadata";
+import { SafariShareIllustration } from "./SafariShareIllustration";
 import type {
-  IosInstallGuideContext,
+  IIosInstallGuideContext,
   SafariShareLayout,
-} from "@/features/pwa/types/installPrompt";
+} from "../types/installPrompt";
 
-type IosInstallGuideDialogProps = IosInstallGuideContext & {
+interface IIosInstallGuideDialogProps extends IIosInstallGuideContext {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-};
+  onClose: () => void;
+}
 
-type InstallStepProps = {
+interface IInstallStepProps {
   number: number;
   children: ReactNode;
-};
+}
 
 const SHARE_INSTRUCTIONS: Record<
   SafariShareLayout,
@@ -67,7 +67,7 @@ const OTHER_LAYOUT: Record<SafariShareLayout, SafariShareLayout> = {
   "bottom-toolbar": "address-bar-menu",
 };
 
-function InstallStep({ number, children }: InstallStepProps) {
+const InstallStep = ({ number, children }: IInstallStepProps) => {
   return (
     <li className="flex items-start gap-3 text-sm">
       <span
@@ -82,19 +82,19 @@ function InstallStep({ number, children }: InstallStepProps) {
       </div>
     </li>
   );
-}
+};
 
 /** iOS doesn't let websites install themselves, so this walks through Safari's own steps. */
-export function IosInstallGuideDialog({
+export const IosInstallGuideDialog = ({
   open,
-  onOpenChange,
+  onClose,
   primaryLayout,
   siteHost,
-}: IosInstallGuideDialogProps) {
+}: IIosInstallGuideDialogProps) => {
   const shareInstructions = SHARE_INSTRUCTIONS[primaryLayout];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
       {/* minmax(0,1fr): without it the grid column grows to fit the long site
           address and the dialog scrolls sideways on small phones. */}
       <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] gap-5 overflow-y-auto p-6 sm:max-w-md">
@@ -146,4 +146,4 @@ export function IosInstallGuideDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

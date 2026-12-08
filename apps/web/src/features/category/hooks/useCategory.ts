@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { categoryKeys } from "@/features/category/queries/categoryKeys";
-import { categoryQueries } from "@/features/category/queries/categoryQueries";
-import { ICreateCategoryPayload } from "@/features/category/types/category";
+import { categoryKeys } from "../queries/categoryKeys";
+import * as categoryApi from "../api/category";
+import { ICreateCategoryPayload } from "../types/category";
 
 export function useCreateCategory() {
   const queryClient = useQueryClient();
@@ -14,7 +14,7 @@ export function useCreateCategory() {
     reset: resetCreateCategory,
   } = useMutation({
     mutationFn: (payload: ICreateCategoryPayload) =>
-      categoryQueries.create(payload),
+      categoryApi.createCategory(payload),
     onSuccess: () => {
       // Invalidate the category list cache so the UI automatically updates
       queryClient.invalidateQueries({

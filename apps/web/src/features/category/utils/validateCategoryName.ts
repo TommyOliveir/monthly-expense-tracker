@@ -1,8 +1,8 @@
-import type { ICategory } from "@/features/category/types/category";
+import type { ICategory } from "../types/category";
 
 const MAX_NAME_LENGTH = 50;
 
-export type CategoryNameValidation =
+type CategoryNameValidation =
   { ok: true; name: string } | { ok: false; error: string };
 
 export function validateCategoryName(

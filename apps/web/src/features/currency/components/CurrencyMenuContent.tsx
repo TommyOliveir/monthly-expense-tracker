@@ -6,24 +6,24 @@ import {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
-import type { CurrencyCode } from "@/features/currency/currencies";
-import { CurrencyMenuItems } from "@/features/currency/components/CurrencyMenuItems";
+} from "@/shared/components/ui/dropdown-menu";
+import type { CurrencyCode } from "../currencies";
+import { CurrencyMenuItems } from "./CurrencyMenuItems";
 
-type CurrencyMenuContentProps = Pick<
+interface ICurrencyMenuContentProps extends Pick<
   ComponentProps<typeof DropdownMenuContent>,
   "align" | "finalFocus"
-> & {
+> {
   value: CurrencyCode;
   onValueChange: (currency: CurrencyCode) => void;
-};
+}
 
-export function CurrencyMenuContent({
+export const CurrencyMenuContent = ({
   value,
   onValueChange,
   align = "end",
   finalFocus,
-}: CurrencyMenuContentProps) {
+}: ICurrencyMenuContentProps) => {
   return (
     <DropdownMenuContent align={align} finalFocus={finalFocus} className="w-64">
       <DropdownMenuGroup>
@@ -40,4 +40,4 @@ export function CurrencyMenuContent({
       <CurrencyMenuItems value={value} onValueChange={onValueChange} />
     </DropdownMenuContent>
   );
-}
+};

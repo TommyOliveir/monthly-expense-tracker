@@ -1,4 +1,4 @@
-import type { ICategoryBreakdownItem } from "@/features/category/types/category";
+import type { ICategoryBreakdownItem } from "../types/category";
 import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 
 export function buildCategoryBreakdown(

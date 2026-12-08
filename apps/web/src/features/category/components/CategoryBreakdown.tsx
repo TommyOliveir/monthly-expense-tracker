@@ -1,22 +1,27 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency, formatPercent } from "@/lib/format";
-import { cn } from "@/lib/utils";
-import type { ICategoryBreakdownItem } from "@/features/category/types/category";
-import { CATEGORY_TONE_CLASSES } from "@/features/category/utils/categoryToneClasses";
-import { getCategoryTone } from "@/features/category/utils/getCategoryTone";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import { formatCurrency, formatPercent } from "@/shared/lib/format";
+import { cn } from "@/shared/lib/utils";
+import type { ICategoryBreakdownItem } from "../types/category";
+import { CATEGORY_TONE_CLASSES } from "../utils/categoryToneClasses";
+import { getCategoryTone } from "../utils/getCategoryTone";
 import type { CurrencyCode } from "@/features/currency/currencies";
 
-type CategoryBreakdownProps = {
+interface ICategoryBreakdownProps {
   items: ICategoryBreakdownItem[];
   currency: CurrencyCode;
   className?: string;
-};
+}
 
-export function CategoryBreakdown({
+export const CategoryBreakdown = ({
   items,
   currency,
   className,
-}: CategoryBreakdownProps) {
+}: ICategoryBreakdownProps) => {
   return (
     <Card className={cn("gap-5 py-6", className)}>
       <CardHeader className="px-5 sm:px-6">
@@ -74,4 +79,4 @@ export function CategoryBreakdown({
       </CardContent>
     </Card>
   );
-}
+};

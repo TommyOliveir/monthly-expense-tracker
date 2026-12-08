@@ -1,14 +1,14 @@
 import { DownloadIcon, SquarePlusIcon, XIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { APP_NAME } from "@/features/pwa/appMetadata";
-import type { InstallMethod } from "@/features/pwa/types/installPrompt";
+import { Button } from "@/shared/components/ui/button";
+import { APP_NAME } from "@/shared/constants/appMetadata";
+import type { InstallMethod } from "../types/installPrompt";
 
-type InstallHintProps = {
+interface IInstallHintProps {
   installMethod: InstallMethod;
   isInstalling?: boolean;
   onInstall: () => void;
   onDismiss: () => void;
-};
+}
 
 const INSTALL_COPY: Record<
   InstallMethod,
@@ -26,12 +26,12 @@ const INSTALL_COPY: Record<
   },
 };
 
-export function InstallHint({
+export const InstallHint = ({
   installMethod,
   isInstalling = false,
   onInstall,
   onDismiss,
-}: InstallHintProps) {
+}: IInstallHintProps) => {
   const copy = INSTALL_COPY[installMethod];
 
   return (
@@ -71,4 +71,4 @@ export function InstallHint({
       </Button>
     </section>
   );
-}
+};

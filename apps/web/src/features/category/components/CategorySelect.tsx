@@ -1,10 +1,10 @@
 import {
   NativeSelect,
   NativeSelectOption,
-} from "@/components/ui/native-select";
-import type { ICategory } from "@/features/category/types/category";
+} from "@/shared/components/ui/native-select";
+import type { ICategory } from "../types/category";
 
-type CategorySelectProps = {
+interface ICategorySelectProps {
   id: string;
   categories: ICategory[];
   value: string;
@@ -12,9 +12,9 @@ type CategorySelectProps = {
   disabled?: boolean;
   invalid?: boolean;
   describedBy?: string;
-};
+}
 
-export function CategorySelect({
+export const CategorySelect = ({
   id,
   categories,
   value,
@@ -22,7 +22,7 @@ export function CategorySelect({
   disabled,
   invalid,
   describedBy,
-}: CategorySelectProps) {
+}: ICategorySelectProps) => {
   return (
     <NativeSelect
       id={id}
@@ -43,4 +43,4 @@ export function CategorySelect({
       ))}
     </NativeSelect>
   );
-}
+};

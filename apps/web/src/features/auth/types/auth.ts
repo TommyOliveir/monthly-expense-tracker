@@ -1,7 +1,4 @@
-export interface IAuthTokens {
-  accessToken: string;
-  refreshToken: string;
-}
+import type { IAuthTokens } from "@/shared/types/auth";
 
 export interface IUser {
   email: string;

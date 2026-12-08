@@ -1,30 +1,31 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/api/client";
-import { EditExpenseDialog } from "@/features/expense/components/EditExpenseDialog";
-import type { IUpdateExpensePayload } from "@/features/expense/types/expense";
-import { makeCategory, makeExpense } from "@/test/fixtures";
+import { ApiError } from "@/shared/api/client";
+import { EditExpenseDialog } from "./EditExpenseDialog";
+import type { IUpdateExpensePayload } from "../types/expense";
+import { makeCategory } from "@/features/category/test-fixtures/categoryFixtures";
+import { makeExpense } from "../test-fixtures/expenseFixtures";
 
-type MutationCallbacks = {
+interface IMutationCallbacks {
   onSuccess?: () => void;
   onError?: (error: unknown) => void;
-};
+}
 
 const updateExpense =
   vi.fn<
     (
       variables: { id: string; payload: IUpdateExpensePayload },
-      callbacks: MutationCallbacks,
+      callbacks: IMutationCallbacks,
     ) => void
   >();
 const deleteExpense =
-  vi.fn<(id: string, callbacks: MutationCallbacks) => void>();
+  vi.fn<(id: string, callbacks: IMutationCallbacks) => void>();
 const toastSuccess = vi.fn();
 
-vi.mock("@/features/expense/hooks/useUpdateExpense", () => ({
+vi.mock("../hooks/useUpdateExpense", () => ({
   useUpdateExpense: () => ({ updateExpense, isUpdatingExpense: false }),
 }));
-vi.mock("@/features/expense/hooks/useDeleteExpense", () => ({
+vi.mock("../hooks/useDeleteExpense", () => ({
   useDeleteExpense: () => ({ deleteExpense, isDeletingExpense: false }),
 }));
 vi.mock("sonner", () => ({

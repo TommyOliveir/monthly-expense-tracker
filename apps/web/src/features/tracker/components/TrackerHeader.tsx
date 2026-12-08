@@ -1,12 +1,12 @@
 import { LockIcon, PlusIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import { Spinner } from "@/shared/components/ui/spinner";
 import type { CurrencyCode } from "@/features/currency/currencies";
 import { CurrencyPicker } from "@/features/currency/components/CurrencyPicker";
-import { MonthSwitcher } from "@/features/tracker/components/MonthSwitcher";
+import { MonthSwitcher } from "./MonthSwitcher";
 
-type TrackerHeaderProps = {
+interface ITrackerHeaderProps {
   firstName?: string;
   monthLabel: string;
   isCurrentMonth: boolean;
@@ -18,9 +18,9 @@ type TrackerHeaderProps = {
   onNextMonth: () => void;
   onCurrentMonth: () => void;
   onAddExpense: () => void;
-};
+}
 
-export function TrackerHeader({
+export const TrackerHeader = ({
   firstName,
   monthLabel,
   isCurrentMonth,
@@ -32,7 +32,7 @@ export function TrackerHeader({
   onNextMonth,
   onCurrentMonth,
   onAddExpense,
-}: TrackerHeaderProps) {
+}: ITrackerHeaderProps) => {
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
@@ -81,4 +81,4 @@ export function TrackerHeader({
       </div>
     </header>
   );
-}
+};

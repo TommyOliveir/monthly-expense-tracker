@@ -1,27 +1,27 @@
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency } from "@/shared/lib/format";
 import { CategoryAvatar } from "@/features/category/components/CategoryAvatar";
 import { getCategoryTone } from "@/features/category/utils/getCategoryTone";
 import type { CurrencyCode } from "@/features/currency/currencies";
-import type { IExpenseWithCategory } from "@/features/expense/types/expense";
+import type { IExpenseWithCategory } from "../types/expense";
 
-type ExpenseListItemProps = {
+interface IExpenseListItemProps {
   expense: IExpenseWithCategory;
   currency: CurrencyCode;
   /** Makes the row a button that opens the expense for editing. */
   onSelect?: (expense: IExpenseWithCategory) => void;
-};
+}
 
-type ExpenseRowContentProps = {
+interface IExpenseRowContentProps {
   expense: IExpenseWithCategory;
   categoryName: string;
   formattedAmount: string;
-};
+}
 
-function ExpenseRowContent({
+const ExpenseRowContent = ({
   expense,
   categoryName,
   formattedAmount,
-}: ExpenseRowContentProps) {
+}: IExpenseRowContentProps) => {
   return (
     <>
       <CategoryAvatar
@@ -37,13 +37,13 @@ function ExpenseRowContent({
       </p>
     </>
   );
-}
+};
 
-export function ExpenseListItem({
+export const ExpenseListItem = ({
   expense,
   currency,
   onSelect,
-}: ExpenseListItemProps) {
+}: IExpenseListItemProps) => {
   const categoryName = expense.category?.name ?? "Uncategorized";
   const formattedAmount = formatCurrency(expense.amount, currency);
   const content = (
@@ -72,4 +72,4 @@ export function ExpenseListItem({
       </button>
     </li>
   );
-}
+};

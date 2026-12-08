@@ -7,18 +7,15 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
-import { InstallHintBanner } from "@/features/pwa/components/InstallHintBanner";
-import type {
-  InstallMethod,
-  InstallOutcome,
-} from "@/features/pwa/types/installPrompt";
+import { InstallHintBanner } from "./InstallHintBanner";
+import type { InstallMethod, InstallOutcome } from "../types/installPrompt";
 
 const dismissInstallHint = vi.fn();
 const promptInstall = vi.fn<() => Promise<InstallOutcome>>();
 let installMethod: InstallMethod | null = "ios-manual";
 let isInstallHintVisible = true;
 
-vi.mock("@/features/pwa/hooks/useInstallHint", () => ({
+vi.mock("../hooks/useInstallHint", () => ({
   useInstallHint: () => ({
     installMethod,
     isInstallHintVisible,

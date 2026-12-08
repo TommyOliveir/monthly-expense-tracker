@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { categoryKeys } from "@/features/category/queries/categoryKeys";
-import { categoryQueries } from "@/features/category/queries/categoryQueries";
+import { categoryKeys } from "../queries/categoryKeys";
+import * as categoryApi from "../api/category";
 
 export function useDeleteCategory() {
   const queryClient = useQueryClient();
@@ -12,7 +12,7 @@ export function useDeleteCategory() {
     error: deleteCategoryError,
     reset: resetDeleteCategory,
   } = useMutation({
-    mutationFn: (id: string) => categoryQueries.delete(id), // Adjust to match your API method signature
+    mutationFn: (id: string) => categoryApi.deleteCategory(id), // Adjust to match your API method signature
     onSuccess: () => {
       // Invalidate category cache so UI reflects the deletion automatically
       queryClient.invalidateQueries({

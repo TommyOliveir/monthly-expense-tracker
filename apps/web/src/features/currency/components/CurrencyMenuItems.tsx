@@ -3,22 +3,22 @@
 import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-} from "@/components/ui/dropdown-menu";
+} from "@/shared/components/ui/dropdown-menu";
 import {
   type CurrencyCode,
   isCurrencyCode,
   SUPPORTED_CURRENCIES,
-} from "@/features/currency/currencies";
+} from "../currencies";
 
-type CurrencyMenuItemsProps = {
+interface ICurrencyMenuItemsProps {
   value: CurrencyCode;
   onValueChange: (currency: CurrencyCode) => void;
-};
+}
 
-export function CurrencyMenuItems({
+export const CurrencyMenuItems = ({
   value,
   onValueChange,
-}: CurrencyMenuItemsProps) {
+}: ICurrencyMenuItemsProps) => {
   const handleValueChange = (next: unknown) => {
     if (isCurrencyCode(next)) onValueChange(next);
   };
@@ -37,4 +37,4 @@ export function CurrencyMenuItems({
       ))}
     </DropdownMenuRadioGroup>
   );
-}
+};

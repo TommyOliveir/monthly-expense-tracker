@@ -1,6 +1,7 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import { Suspense, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation"; // 1. Import Next.js Router
 import {
   Eye,
@@ -21,10 +22,11 @@ import { useLogin } from "@/features/auth/hooks/useLogin";
 import { useSignup } from "@/features/auth/hooks/useSignup";
 import { useGoogleLogin } from "@/features/auth/hooks/useGoogleLogin";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
-import { GOOGLE_CLIENT_ID } from "@/config";
-import { getErrorMessage } from "@/lib/getErrorMessage";
+import { GOOGLE_CLIENT_ID } from "@/shared/api/config";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { runAsyncAction } from "@/shared/lib/runAsyncAction";
 
-export function AuthPageContent() {
+export const AuthPageContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
@@ -55,7 +57,7 @@ export function AuthPageContent() {
     {},
   );
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
@@ -130,7 +132,7 @@ export function AuthPageContent() {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!validateForm()) return;
 
@@ -138,45 +140,53 @@ export function AuthPageContent() {
     setSubmitError(null);
     const email = formData.email.trim();
 
-    try {
-      if (authMode === "register") {
-        await signup({
-          name: formData.name.trim(),
-          email,
-          password: formData.password,
-        });
-        showNotification(
-          `Welcome aboard, ${formData.name.trim()}! Redirecting to tracker...`,
-        );
-      } else {
-        await login({ email, password: formData.password });
-        showNotification(`Welcome back! Authenticated as ${email}.`);
-      }
+    await runAsyncAction(
+      async () => {
+        if (authMode === "register") {
+          await signup({
+            name: formData.name.trim(),
+            email,
+            password: formData.password,
+          });
+          showNotification(
+            `Welcome aboard, ${formData.name.trim()}! Redirecting to tracker...`,
+          );
+        } else {
+          await login({ email, password: formData.password });
+          showNotification(`Welcome back! Authenticated as ${email}.`);
+        }
 
-      // Only reached once the API accepted the credentials and tokens are stored.
-      router.push("/tracker");
-    } catch (error) {
-      console.error("Authentication failed:", error);
-      setSubmitError(getErrorMessage(error));
-    } finally {
-      setIsLoading(false);
-    }
+        // Only reached once the API accepted the credentials and tokens are stored.
+        router.push("/tracker");
+      },
+      {
+        onError: (error) => {
+          console.error("Authentication failed:", error);
+          setSubmitError(getErrorMessage(error));
+        },
+        onSettled: () => setIsLoading(false),
+      },
+    );
   };
 
   const handleGoogleCredential = async (credential: string) => {
     setIsLoading(true);
     setSubmitError(null);
 
-    try {
-      const { user } = await loginWithGoogle({ credential });
-      showNotification(`Welcome, ${user.name || user.email}!`);
-      router.push("/tracker");
-    } catch (error) {
-      console.error("Google sign-in failed:", error);
-      setSubmitError(getErrorMessage(error));
-    } finally {
-      setIsLoading(false);
-    }
+    await runAsyncAction(
+      async () => {
+        const { user } = await loginWithGoogle({ credential });
+        showNotification(`Welcome, ${user.name || user.email}!`);
+        router.push("/tracker");
+      },
+      {
+        onError: (error) => {
+          console.error("Google sign-in failed:", error);
+          setSubmitError(getErrorMessage(error));
+        },
+        onSettled: () => setIsLoading(false),
+      },
+    );
   };
 
   return (
@@ -578,12 +588,14 @@ export function AuthPageContent() {
       </footer>
     </div>
   );
-}
+};
 
-export default function AuthPage() {
+const AuthPage = () => {
   return (
     <Suspense fallback={<div>Loading login...</div>}>
       <AuthPageContent />
     </Suspense>
   );
-}
+};
+
+export default AuthPage;

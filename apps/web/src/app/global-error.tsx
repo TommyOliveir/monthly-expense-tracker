@@ -2,20 +2,20 @@
 
 import { useEffect } from "react";
 import { TriangleAlertIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { StatusScreen } from "@/components/StatusScreen";
-import { APP_NAME } from "@/features/pwa/appMetadata";
+import { Button } from "@/shared/components/ui/button";
+import { StatusScreen } from "@/shared/components/StatusScreen";
+import { APP_NAME } from "@/shared/constants/appMetadata";
 // global-error replaces the root layout, so it must bring its own styles.
 import "./globals.css";
 
-type GlobalErrorProps = {
+interface IGlobalErrorProps {
   error: Error & { digest?: string };
   retry: () => void;
-};
+}
 
 // Last resort when the root layout itself (navbar, providers) fails to render.
 // Without it Next shows a bare "Application error" page.
-export default function GlobalError({ error, retry }: GlobalErrorProps) {
+const GlobalError = ({ error, retry }: IGlobalErrorProps) => {
   useEffect(() => {
     console.error("App failed to render:", error);
   }, [error]);
@@ -47,4 +47,6 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
       </body>
     </html>
   );
-}
+};
+
+export default GlobalError;

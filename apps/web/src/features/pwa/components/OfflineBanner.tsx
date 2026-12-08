@@ -1,9 +1,9 @@
 "use client";
 
 import { WifiOffIcon } from "lucide-react";
-import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
+import { useOnlineStatus } from "../hooks/useOnlineStatus";
 
-export function OfflineBanner() {
+export const OfflineBanner = () => {
   const isOnline = useOnlineStatus();
 
   // The live region stays mounted so screen readers announce the change.
@@ -17,4 +17,4 @@ export function OfflineBanner() {
       )}
     </div>
   );
-}
+};

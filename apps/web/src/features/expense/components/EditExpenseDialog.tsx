@@ -11,57 +11,60 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/shared/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { formatCurrency } from "@/lib/format";
-import { getErrorMessage } from "@/lib/getErrorMessage";
+} from "@/shared/components/ui/dialog";
+import { formatCurrency } from "@/shared/lib/format";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import {
   getFirstDateOfMonth,
   getLastDateOfMonth,
-  type YearMonth,
-} from "@/lib/yearMonth";
+  type IYearMonth,
+} from "@/shared/lib/yearMonth";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
 import { ManageCategoriesDialog } from "@/features/category/components/ManageCategoriesDialog";
 import type { ICategory } from "@/features/category/types/category";
 import type { CurrencyCode } from "@/features/currency/currencies";
-import { ExpenseForm } from "@/features/expense/components/ExpenseForm";
-import { useDeleteExpense } from "@/features/expense/hooks/useDeleteExpense";
-import { useExpenseFormState } from "@/features/expense/hooks/useExpenseFormState";
-import { useUpdateExpense } from "@/features/expense/hooks/useUpdateExpense";
-import type { IExpenseWithCategory } from "@/features/expense/types/expense";
+import { ExpenseForm } from "./ExpenseForm";
+import { useDeleteExpense } from "../hooks/useDeleteExpense";
+import { useExpenseFormState } from "../hooks/useExpenseFormState";
+import { useUpdateExpense } from "../hooks/useUpdateExpense";
+import type { IExpenseWithCategory } from "../types/expense";
 import {
   getExpenseChanges,
   getExpenseDateInputValue,
-} from "@/features/expense/utils/getExpenseChanges";
+} from "../utils/getExpenseChanges";
 
-type EditExpenseDialogProps = {
+interface IEditExpenseDialogProps {
   /** The expense being edited; the dialog is open while this is set. */
   expense: IExpenseWithCategory | null;
   onClose: () => void;
-  period: YearMonth;
+  period: IYearMonth;
   currency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
   categories: ICategory[];
   isCategoriesLoading: boolean;
   categoriesError: string | null;
   onRetryCategories: () => void;
-};
+}
 
-type EditExpenseFormContainerProps = Omit<EditExpenseDialogProps, "expense"> & {
+interface IEditExpenseFormContainerProps extends Omit<
+  IEditExpenseDialogProps,
+  "expense"
+> {
   expense: IExpenseWithCategory;
-};
+}
 
-export function EditExpenseDialog({
+export const EditExpenseDialog = ({
   expense,
   onClose,
   ...formProps
-}: EditExpenseDialogProps) {
+}: IEditExpenseDialogProps) => {
   return (
     <Dialog open={expense !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto p-6 sm:max-w-lg">
@@ -85,9 +88,9 @@ export function EditExpenseDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};
 
-function EditExpenseFormContainer({
+const EditExpenseFormContainer = ({
   expense,
   onClose,
   period,
@@ -97,7 +100,7 @@ function EditExpenseFormContainer({
   isCategoriesLoading,
   categoriesError,
   onRetryCategories,
-}: EditExpenseFormContainerProps) {
+}: IEditExpenseFormContainerProps) => {
   const { updateExpense, isUpdatingExpense } = useUpdateExpense();
   const { deleteExpense, isDeletingExpense } = useDeleteExpense();
   const isOnline = useOnlineStatus();
@@ -197,7 +200,7 @@ function EditExpenseFormContainer({
       />
       <ManageCategoriesDialog
         open={isManagingCategories}
-        onOpenChange={setIsManagingCategories}
+        onClose={() => setIsManagingCategories(false)}
         categories={categories}
         onCategoryCreated={(category) =>
           handleChange("categoryId", category.id)
@@ -233,4 +236,4 @@ function EditExpenseFormContainer({
       </AlertDialog>
     </>
   );
-}
+};

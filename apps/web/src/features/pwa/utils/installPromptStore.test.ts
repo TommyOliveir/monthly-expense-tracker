@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createInstallPromptEvent } from "@/features/pwa/test/createInstallPromptEvent";
+import { createInstallPromptEvent } from "../test-fixtures/createInstallPromptEvent";
 import {
   dismissInstallHint,
   getCanPromptInstall,
@@ -7,7 +7,7 @@ import {
   promptInstall,
   resetInstallPromptForTests,
   subscribeToInstallPrompt,
-} from "@/features/pwa/utils/installPromptStore";
+} from "./installPromptStore";
 
 describe("installPromptStore", () => {
   afterEach(() => {

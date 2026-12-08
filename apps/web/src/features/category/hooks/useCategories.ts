@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { categoryKeys } from "@/features/category/queries/categoryKeys";
-import { categoryQueries } from "@/features/category/queries/categoryQueries";
+import { categoryKeys } from "../queries/categoryKeys";
+import * as categoryApi from "../api/category";
 
 export function useCategories() {
   const {
@@ -10,7 +10,7 @@ export function useCategories() {
     refetch: refetchCategories,
   } = useQuery({
     queryKey: categoryKeys.lists(),
-    queryFn: () => categoryQueries.all(),
+    queryFn: () => categoryApi.fetchCategories(),
   });
 
   return {

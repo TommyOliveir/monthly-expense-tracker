@@ -8,31 +8,34 @@ import {
 } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/api/client";
-import { formatCurrency } from "@/lib/format";
+import { ApiError } from "@/shared/api/client";
+import { formatCurrency } from "@/shared/lib/format";
 import type { CurrencyCode } from "@/features/currency/currencies";
-import { getCurrentYearMonth, toLocalDateInputValue } from "@/lib/yearMonth";
-import { AddExpenseDialog } from "@/features/expense/components/AddExpenseDialog";
-import type { ICreateExpensePayload } from "@/features/expense/types/expense";
-import { makeCategory } from "@/test/fixtures";
+import {
+  getCurrentYearMonth,
+  toLocalDateInputValue,
+} from "@/shared/lib/yearMonth";
+import { AddExpenseDialog } from "./AddExpenseDialog";
+import type { ICreateExpensePayload } from "../types/expense";
+import { makeCategory } from "@/features/category/test-fixtures/categoryFixtures";
 
-type MutationCallbacks = {
+interface IMutationCallbacks {
   onSuccess?: () => void;
   onError?: (error: unknown) => void;
-};
+}
 
 const createExpense =
   vi.fn<
-    (payload: ICreateExpensePayload, callbacks: MutationCallbacks) => void
+    (payload: ICreateExpensePayload, callbacks: IMutationCallbacks) => void
   >();
 let isCreatingExpense = false;
 const playCoin = vi.fn();
 const toastSuccess = vi.fn();
 
-vi.mock("@/features/expense/hooks/useCreateExpense", () => ({
+vi.mock("../hooks/useCreateExpense", () => ({
   useCreateExpense: () => ({ createExpense, isCreatingExpense }),
 }));
-vi.mock("@/hooks/use-coin-sound", () => ({
+vi.mock("@/shared/hooks/useCoinSound", () => ({
   useCoinSound: () => ({ playCoin }),
 }));
 vi.mock("sonner", () => ({
@@ -54,22 +57,22 @@ function setConnection(isOnline: boolean) {
   });
 }
 
-type AddExpenseDialogProps = Parameters<typeof AddExpenseDialog>[0];
+type IAddExpenseDialogProps = Parameters<typeof AddExpenseDialog>[0];
 
-type DialogWithCurrencyStateProps = Omit<
-  AddExpenseDialogProps,
+interface IDialogWithCurrencyStateProps extends Omit<
+  IAddExpenseDialogProps,
   "currency" | "onCurrencyChange"
-> & {
+> {
   initialCurrency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
-};
+}
 
 // Mirrors the tracker: the dialog reads and writes one app-wide currency.
-function DialogWithCurrencyState({
+const DialogWithCurrencyState = ({
   initialCurrency,
   onCurrencyChange,
   ...props
-}: DialogWithCurrencyStateProps) {
+}: IDialogWithCurrencyStateProps) => {
   const [currency, setCurrency] = useState(initialCurrency);
 
   return (
@@ -82,15 +85,15 @@ function DialogWithCurrencyState({
       }}
     />
   );
-}
+};
 
-function renderDialog(overrides: Partial<AddExpenseDialogProps> = {}) {
-  const onOpenChange = vi.fn();
+function renderDialog(overrides: Partial<IAddExpenseDialogProps> = {}) {
+  const onClose = vi.fn();
   const onRetryCategories = vi.fn();
   render(
     <AddExpenseDialog
       open
-      onOpenChange={onOpenChange}
+      onClose={onClose}
       period={getCurrentYearMonth()}
       currency="PHP"
       onCurrencyChange={vi.fn()}
@@ -102,7 +105,7 @@ function renderDialog(overrides: Partial<AddExpenseDialogProps> = {}) {
     />,
   );
   return {
-    onOpenChange,
+    onClose,
     onRetryCategories,
     dialog: screen.getByRole("dialog"),
   };
@@ -159,7 +162,7 @@ describe("AddExpenseDialog", () => {
   });
 
   it("should save a valid expense, then celebrate and close (happy path)", () => {
-    const { onOpenChange, dialog } = renderDialog();
+    const { onClose, dialog } = renderDialog();
 
     expect(within(dialog).getByText("₱")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Amount"), {
@@ -187,7 +190,7 @@ describe("AddExpenseDialog", () => {
     expect(toastSuccess).toHaveBeenCalledWith("Expense added", {
       description: "Groceries · ₱1,250.50",
     });
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("should change the app-wide currency from the amount input", async () => {
@@ -195,7 +198,7 @@ describe("AddExpenseDialog", () => {
     render(
       <DialogWithCurrencyState
         open
-        onOpenChange={vi.fn()}
+        onClose={vi.fn()}
         period={getCurrentYearMonth()}
         initialCurrency="PHP"
         onCurrencyChange={onCurrencyChange}
@@ -277,7 +280,7 @@ describe("AddExpenseDialog", () => {
   });
 
   it("should keep the dialog open with the server's reason when saving fails", () => {
-    const { onOpenChange } = renderDialog();
+    const { onClose } = renderDialog();
 
     fireEvent.change(screen.getByLabelText("Amount"), {
       target: { value: "20" },
@@ -298,7 +301,7 @@ describe("AddExpenseDialog", () => {
         "Couldn't save the expense. Selected category does not exist.",
       ),
     ).toBeInTheDocument();
-    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
     expect(playCoin).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Description")).toHaveValue("Taxi");
   });

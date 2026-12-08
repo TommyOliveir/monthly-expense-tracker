@@ -1,14 +1,14 @@
 import { useSyncExternalStore } from "react";
-import type { InstallMethod } from "@/features/pwa/types/installPrompt";
-import { useIsStandalone } from "@/features/pwa/hooks/useIsStandalone";
-import { isIosDevice } from "@/features/pwa/utils/isIosDevice";
+import type { InstallMethod } from "../types/installPrompt";
+import { useIsStandalone } from "./useIsStandalone";
+import { isIosDevice } from "../utils/isIosDevice";
 import {
   dismissInstallHint,
   getCanPromptInstall,
   getIsInstallHintDismissed,
   promptInstall,
   subscribeToInstallPrompt,
-} from "@/features/pwa/utils/installPromptStore";
+} from "../utils/installPromptStore";
 
 function subscribeToNothing(): () => void {
   return () => {};

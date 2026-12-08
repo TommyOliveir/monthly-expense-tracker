@@ -1,12 +1,11 @@
-import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   compareYearMonth,
   getCurrentYearMonth,
   parseYearMonth,
   toYearMonthParam,
-  type YearMonth,
-} from "@/lib/yearMonth";
+  type IYearMonth,
+} from "@/shared/lib/yearMonth";
 
 const MONTH_PARAM = "month";
 
@@ -20,21 +19,18 @@ export function useSelectedMonth() {
   const selectedMonth =
     parseYearMonth(searchParams.get(MONTH_PARAM)) ?? currentMonth;
 
-  const setSelectedMonth = useCallback(
-    (next: YearMonth) => {
-      const params = new URLSearchParams(searchParams.toString());
+  const setSelectedMonth = (next: IYearMonth) => {
+    const params = new URLSearchParams(searchParams.toString());
 
-      if (compareYearMonth(next, getCurrentYearMonth()) === 0) {
-        params.delete(MONTH_PARAM);
-      } else {
-        params.set(MONTH_PARAM, toYearMonthParam(next));
-      }
+    if (compareYearMonth(next, getCurrentYearMonth()) === 0) {
+      params.delete(MONTH_PARAM);
+    } else {
+      params.set(MONTH_PARAM, toYearMonthParam(next));
+    }
 
-      const query = params.toString();
-      router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
-    },
-    [pathname, router, searchParams],
-  );
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   return { selectedMonth, currentMonth, setSelectedMonth };
 }

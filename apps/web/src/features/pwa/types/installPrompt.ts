@@ -23,7 +23,7 @@ export type InstallOutcome = "accepted" | "dismissed" | "unavailable";
  */
 export type SafariShareLayout = "address-bar-menu" | "bottom-toolbar";
 
-export type IosInstallGuideContext = {
+export interface IIosInstallGuideContext {
   primaryLayout: SafariShareLayout;
   siteHost: string;
-};
+}

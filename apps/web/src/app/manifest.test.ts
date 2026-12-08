@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import manifest from "@/app/manifest";
+import manifest from "./manifest";
 
 describe("web app manifest", () => {
   it("should be installable as a standalone app that opens the tracker", () => {

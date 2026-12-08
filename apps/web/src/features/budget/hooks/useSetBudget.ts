@@ -1,8 +1,8 @@
 // src/hooks/useSetBudget.ts
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ISetBudgetPayload } from "@/features/budget/types/budget";
-import { budgetKeys } from "@/features/budget/queries/budgetKeys";
-import { budgetQueries } from "@/features/budget/queries/budgetQueries";
+import { ISetBudgetPayload } from "../types/budget";
+import { budgetKeys } from "../queries/budgetKeys";
+import * as budgetApi from "../api/budget";
 
 export function useSetBudget() {
   const queryClient = useQueryClient();
@@ -14,8 +14,7 @@ export function useSetBudget() {
     error: setBudgetError,
     reset: resetSetBudget,
   } = useMutation({
-    mutationFn: (payload: ISetBudgetPayload) =>
-      budgetQueries.setBudget(payload),
+    mutationFn: (payload: ISetBudgetPayload) => budgetApi.setBudget(payload),
     onSuccess: () => {
       // Invalidate all budget queries so the summary hook automatically re-fetches
       queryClient.invalidateQueries({ queryKey: budgetKeys.all });

@@ -3,18 +3,18 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { TriangleAlertIcon } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { StatusScreen } from "@/components/StatusScreen";
-import { APP_START_URL } from "@/features/pwa/appMetadata";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { StatusScreen } from "@/shared/components/StatusScreen";
+import { APP_START_URL } from "@/shared/constants/appMetadata";
 
-type ErrorPageProps = {
+interface IErrorPageProps {
   error: Error & { digest?: string };
   retry: () => void;
-};
+}
 
 // Shown in place of a page that throws while rendering. The root layout
 // (navbar, providers) stays up, so the user can still move around the app.
-export default function ErrorPage({ error, retry }: ErrorPageProps) {
+const ErrorPage = ({ error, retry }: IErrorPageProps) => {
   useEffect(() => {
     console.error("Page failed to render:", error);
   }, [error]);
@@ -42,4 +42,6 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
       }
     />
   );
-}
+};
+
+export default ErrorPage;

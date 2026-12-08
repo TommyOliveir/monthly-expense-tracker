@@ -7,24 +7,24 @@ import {
   LockIcon,
   ShareIcon,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import type { SafariShareLayout } from "@/features/pwa/types/installPrompt";
+import { cn } from "@/shared/lib/utils";
+import type { SafariShareLayout } from "../types/installPrompt";
 
-type SafariShareIllustrationProps = {
+interface ISafariShareIllustrationProps {
   layout: SafariShareLayout;
   siteHost: string;
   className?: string;
-};
+}
 
 const HIGHLIGHT_CLASS =
   "rounded-full bg-brand/15 p-1 text-brand-foreground ring-2 ring-brand";
 
 /** Simplified drawing of Safari's bar with the button to tap highlighted. */
-export function SafariShareIllustration({
+export const SafariShareIllustration = ({
   layout,
   siteHost,
   className,
-}: SafariShareIllustrationProps) {
+}: ISafariShareIllustrationProps) => {
   if (layout === "address-bar-menu") {
     return (
       <div
@@ -64,4 +64,4 @@ export function SafariShareIllustration({
       <CopyIcon className="size-4" />
     </div>
   );
-}
+};

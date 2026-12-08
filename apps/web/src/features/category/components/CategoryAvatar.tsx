@@ -1,14 +1,18 @@
-import { cn } from "@/lib/utils";
-import type { CategoryTone } from "@/features/category/types/category";
-import { CATEGORY_TONE_CLASSES } from "@/features/category/utils/categoryToneClasses";
+import { cn } from "@/shared/lib/utils";
+import type { CategoryTone } from "../types/category";
+import { CATEGORY_TONE_CLASSES } from "../utils/categoryToneClasses";
 
-type CategoryAvatarProps = {
+interface ICategoryAvatarProps {
   name: string;
   tone: CategoryTone;
   className?: string;
-};
+}
 
-export function CategoryAvatar({ name, tone, className }: CategoryAvatarProps) {
+export const CategoryAvatar = ({
+  name,
+  tone,
+  className,
+}: ICategoryAvatarProps) => {
   return (
     <span
       aria-hidden
@@ -21,4 +25,4 @@ export function CategoryAvatar({ name, tone, className }: CategoryAvatarProps) {
       {name.trim().charAt(0).toUpperCase() || "?"}
     </span>
   );
-}
+};

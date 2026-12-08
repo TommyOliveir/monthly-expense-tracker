@@ -8,50 +8,50 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { useCoinSound } from "@/hooks/use-coin-sound";
-import { formatCurrency, formatMonthLabel } from "@/lib/format";
-import { getErrorMessage } from "@/lib/getErrorMessage";
+} from "@/shared/components/ui/dialog";
+import { useCoinSound } from "@/shared/hooks/useCoinSound";
+import { formatCurrency, formatMonthLabel } from "@/shared/lib/format";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
 import {
   getDefaultExpenseDate,
   getFirstDateOfMonth,
   getLastDateOfMonth,
-  type YearMonth,
-} from "@/lib/yearMonth";
+  type IYearMonth,
+} from "@/shared/lib/yearMonth";
 import { ManageCategoriesDialog } from "@/features/category/components/ManageCategoriesDialog";
 import type { ICategory } from "@/features/category/types/category";
 import type { CurrencyCode } from "@/features/currency/currencies";
-import { ExpenseForm } from "@/features/expense/components/ExpenseForm";
-import { useCreateExpense } from "@/features/expense/hooks/useCreateExpense";
-import { useExpenseFormState } from "@/features/expense/hooks/useExpenseFormState";
+import { ExpenseForm } from "./ExpenseForm";
+import { useCreateExpense } from "../hooks/useCreateExpense";
+import { useExpenseFormState } from "../hooks/useExpenseFormState";
 
-type AddExpenseDialogProps = {
+interface IAddExpenseDialogProps {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
-  period: YearMonth;
+  onClose: () => void;
+  period: IYearMonth;
   currency: CurrencyCode;
   onCurrencyChange: (currency: CurrencyCode) => void;
   categories: ICategory[];
   isCategoriesLoading: boolean;
   categoriesError: string | null;
   onRetryCategories: () => void;
-};
+}
 
-type AddExpenseFormContainerProps = Omit<
-  AddExpenseDialogProps,
-  "open" | "onOpenChange"
-> & {
+interface IAddExpenseFormContainerProps extends Omit<
+  IAddExpenseDialogProps,
+  "open" | "onClose"
+> {
   onClose: () => void;
-};
+}
 
-export function AddExpenseDialog({
+export const AddExpenseDialog = ({
   open,
-  onOpenChange,
+  onClose,
   ...formProps
-}: AddExpenseDialogProps) {
+}: IAddExpenseDialogProps) => {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto p-6 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">
@@ -62,16 +62,13 @@ export function AddExpenseDialog({
           </DialogDescription>
         </DialogHeader>
         {/* Mounted only while open, so the form starts fresh each time. */}
-        <AddExpenseFormContainer
-          {...formProps}
-          onClose={() => onOpenChange(false)}
-        />
+        <AddExpenseFormContainer {...formProps} onClose={onClose} />
       </DialogContent>
     </Dialog>
   );
-}
+};
 
-function AddExpenseFormContainer({
+const AddExpenseFormContainer = ({
   period,
   currency,
   onCurrencyChange,
@@ -80,7 +77,7 @@ function AddExpenseFormContainer({
   categoriesError,
   onRetryCategories,
   onClose,
-}: AddExpenseFormContainerProps) {
+}: IAddExpenseFormContainerProps) => {
   const { createExpense, isCreatingExpense } = useCreateExpense();
   const isOnline = useOnlineStatus();
   const { playCoin } = useCoinSound();
@@ -152,7 +149,7 @@ function AddExpenseFormContainer({
       />
       <ManageCategoriesDialog
         open={isManagingCategories}
-        onOpenChange={setIsManagingCategories}
+        onClose={() => setIsManagingCategories(false)}
         categories={categories}
         onCategoryCreated={(category) =>
           handleChange("categoryId", category.id)
@@ -160,4 +157,4 @@ function AddExpenseFormContainer({
       />
     </>
   );
-}
+};

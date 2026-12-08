@@ -1,4 +1,4 @@
-import type { SafariShareLayout } from "@/features/pwa/types/installPrompt";
+import type { SafariShareLayout } from "../types/installPrompt";
 
 const COMPACT_LAYOUT_SAFARI_VERSION = 26;
 

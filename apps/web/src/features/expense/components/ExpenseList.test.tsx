@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ExpenseList } from "@/features/expense/components/ExpenseList";
-import type { IExpenseDayGroup } from "@/features/expense/types/expenseForm";
-import { makeExpense } from "@/test/fixtures";
+import { ExpenseList } from "./ExpenseList";
+import type { IExpenseDayGroup } from "../types/expenseForm";
+import { makeExpense } from "../test-fixtures/expenseFixtures";
 
 const lunch = makeExpense({ id: "exp-1", name: "Lunch", amount: 12.5 });
 const groups: IExpenseDayGroup[] = [

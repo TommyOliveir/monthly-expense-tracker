@@ -1,4 +1,4 @@
-import type { BudgetStatus } from "@/features/budget/types/budget";
+import type { BudgetStatus } from "../types/budget";
 
 const NEAR_LIMIT_RATIO = 0.85;
 

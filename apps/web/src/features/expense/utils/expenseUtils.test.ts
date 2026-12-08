@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { groupExpensesByDay } from "@/features/expense/utils/groupExpensesByDay";
-import { validateExpenseForm } from "@/features/expense/utils/validateExpenseForm";
-import { makeExpense } from "@/test/fixtures";
+import { groupExpensesByDay } from "./groupExpensesByDay";
+import { validateExpenseForm } from "./validateExpenseForm";
+import { makeExpense } from "../test-fixtures/expenseFixtures";
 
 const context = {
   categoryIds: ["cat-food"],

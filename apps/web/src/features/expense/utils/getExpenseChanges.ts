@@ -2,7 +2,7 @@ import type {
   ICreateExpensePayload,
   IExpense,
   IUpdateExpensePayload,
-} from "@/features/expense/types/expense";
+} from "../types/expense";
 
 // Dates are stored as UTC midnight, so the UTC calendar date is the real one.
 export function getExpenseDateInputValue(expense: IExpense): string {

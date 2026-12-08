@@ -2,20 +2,21 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { APP_NAME } from "@/features/pwa/appMetadata";
-import { InstallHint } from "@/features/pwa/components/InstallHint";
-import { IosInstallGuideDialog } from "@/features/pwa/components/IosInstallGuideDialog";
-import { useInstallHint } from "@/features/pwa/hooks/useInstallHint";
-import type { IosInstallGuideContext } from "@/features/pwa/types/installPrompt";
-import { getLikelySafariShareLayout } from "@/features/pwa/utils/getLikelySafariShareLayout";
+import { APP_NAME } from "@/shared/constants/appMetadata";
+import { runAsyncAction } from "@/shared/lib/runAsyncAction";
+import { InstallHint } from "./InstallHint";
+import { IosInstallGuideDialog } from "./IosInstallGuideDialog";
+import { useInstallHint } from "../hooks/useInstallHint";
+import type { IIosInstallGuideContext } from "../types/installPrompt";
+import { getLikelySafariShareLayout } from "../utils/getLikelySafariShareLayout";
 
-const DEFAULT_GUIDE_CONTEXT: IosInstallGuideContext = {
+const DEFAULT_GUIDE_CONTEXT: IIosInstallGuideContext = {
   primaryLayout: "bottom-toolbar",
   siteHost: "",
 };
 
 /** Shown on every page (logged in or not) until the app is installed; closing hides it until reload. */
-export function InstallHintBanner() {
+export const InstallHintBanner = () => {
   const {
     installMethod,
     isInstallHintVisible,
@@ -38,15 +39,21 @@ export function InstallHintBanner() {
     }
 
     setIsInstalling(true);
-    try {
-      const outcome = await promptInstall();
-      if (outcome === "accepted") toast.success(`Installing ${APP_NAME}…`);
-    } catch (error) {
-      console.error("Install prompt failed:", error);
-      toast.error("Couldn't open the install prompt. Try your browser menu.");
-    } finally {
-      setIsInstalling(false);
-    }
+    await runAsyncAction(
+      async () => {
+        const outcome = await promptInstall();
+        if (outcome === "accepted") toast.success(`Installing ${APP_NAME}…`);
+      },
+      {
+        onError: (error) => {
+          console.error("Install prompt failed:", error);
+          toast.error(
+            "Couldn't open the install prompt. Try your browser menu.",
+          );
+        },
+        onSettled: () => setIsInstalling(false),
+      },
+    );
   };
 
   return (
@@ -63,10 +70,10 @@ export function InstallHintBanner() {
       )}
       <IosInstallGuideDialog
         open={isIosGuideOpen}
-        onOpenChange={setIsIosGuideOpen}
+        onClose={() => setIsIosGuideOpen(false)}
         primaryLayout={guideContext.primaryLayout}
         siteHost={guideContext.siteHost}
       />
     </>
   );
-}
+};

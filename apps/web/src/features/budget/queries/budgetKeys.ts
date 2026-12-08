@@ -1,4 +1,4 @@
-import { IBudgetSummaryParams } from "@/features/budget/types/budget";
+import { IBudgetSummaryParams } from "../types/budget";
 
 export const budgetKeys = {
   all: ["budget"] as const,

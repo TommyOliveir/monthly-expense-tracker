@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { InstallHint } from "@/features/pwa/components/InstallHint";
+import { InstallHint } from "./InstallHint";
 
 describe("InstallHint", () => {
   it("should offer a one-tap Install button when the browser supports it", () => {

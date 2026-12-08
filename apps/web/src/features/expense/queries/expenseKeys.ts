@@ -1,4 +1,4 @@
-import { IExpenseFilters } from "@/features/expense/types/expense";
+import { IExpenseFilters } from "../types/expense";
 
 export const expenseKeys = {
   all: ["expenses"] as const,

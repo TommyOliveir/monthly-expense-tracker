@@ -4,7 +4,7 @@ import {
   getServerCurrency,
   setCurrency,
   subscribeToCurrency,
-} from "@/features/currency/currencyStore";
+} from "../currencyStore";
 
 export function useCurrency() {
   const currency = useSyncExternalStore(

@@ -1,13 +1,13 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { IosInstallGuideDialog } from "@/features/pwa/components/IosInstallGuideDialog";
-import type { SafariShareLayout } from "@/features/pwa/types/installPrompt";
+import { IosInstallGuideDialog } from "./IosInstallGuideDialog";
+import type { SafariShareLayout } from "../types/installPrompt";
 
 function renderGuide(primaryLayout: SafariShareLayout) {
   render(
     <IosInstallGuideDialog
       open
-      onOpenChange={vi.fn()}
+      onClose={vi.fn()}
       primaryLayout={primaryLayout}
       siteHost="ipon.example.app"
     />,

@@ -1,8 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useInstallHint } from "@/features/pwa/hooks/useInstallHint";
-import { createInstallPromptEvent } from "@/features/pwa/test/createInstallPromptEvent";
-import { resetInstallPromptForTests } from "@/features/pwa/utils/installPromptStore";
+import { useInstallHint } from "./useInstallHint";
+import { createInstallPromptEvent } from "../test-fixtures/createInstallPromptEvent";
+import { resetInstallPromptForTests } from "../utils/installPromptStore";
 
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
