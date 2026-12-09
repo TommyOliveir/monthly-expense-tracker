@@ -13,7 +13,7 @@ import {
   InputGroupText,
 } from "@/shared/components/ui/input-group";
 
-interface IBookingFieldProps {
+interface IInputFieldProps {
   id: string;
   label: string;
   value: string;
@@ -27,8 +27,8 @@ interface IBookingFieldProps {
   onChange: (value: string) => void;
 }
 
-/** A labelled input with its error or hint, for the lease and stay forms. */
-export const BookingField = ({
+/** A labelled input with its error or hint, and an optional ₱ prefix. */
+export const InputField = ({
   id,
   label,
   value,
@@ -39,7 +39,7 @@ export const BookingField = ({
   inputMode,
   prefix,
   onChange,
-}: IBookingFieldProps) => {
+}: IInputFieldProps) => {
   const describedBy = error || hint ? `${id}-note` : undefined;
   const inputProps = {
     id,

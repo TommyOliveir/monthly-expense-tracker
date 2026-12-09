@@ -32,6 +32,12 @@ export const ATTACHMENT_RULES: Record<AttachmentKind, IAttachmentRule> = {
     accept: IMAGE_TYPES.join(","),
     maxBytes: 10 * MB,
   },
+  // A GCash or Maya screenshot, a bank slip, a scanned check.
+  PAYMENT_RECEIPT: {
+    media: "document",
+    accept: ["application/pdf", ...IMAGE_TYPES].join(","),
+    maxBytes: 10 * MB,
+  },
 };
 
 /** Returns why a file can't be uploaded, or null when it can. */

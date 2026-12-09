@@ -1,13 +1,13 @@
 import { parseAmount } from "@/shared/lib/money";
-import type { IStayWithUnit, IUpdateStayPayload } from "../types/booking";
-import type { IStayFormValues, StayFormErrors } from "../types/bookingForm";
 import {
   addDays,
   countNights,
   getManilaToday,
   isCalendarDate,
   toDateInput,
-} from "./calendarDate";
+} from "@/shared/lib/calendarDate";
+import type { IStayWithUnit, IUpdateStayPayload } from "../types/booking";
+import type { IStayFormValues, StayFormErrors } from "../types/bookingForm";
 import { parseOptionalAmount, parseWholeNumber } from "./parseFormNumber";
 
 const MAX_NOTES_LENGTH = 1000;

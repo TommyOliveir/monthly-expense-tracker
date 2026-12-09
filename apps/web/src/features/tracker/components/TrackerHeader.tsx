@@ -2,9 +2,9 @@ import { LockIcon, PlusIcon } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { MonthSwitcher } from "@/shared/components/MonthSwitcher";
 import type { CurrencyCode } from "@/features/currency/currencies";
 import { CurrencyPicker } from "@/features/currency/components/CurrencyPicker";
-import { MonthSwitcher } from "./MonthSwitcher";
 
 interface ITrackerHeaderProps {
   firstName?: string;

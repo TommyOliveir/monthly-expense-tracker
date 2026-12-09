@@ -15,12 +15,13 @@ import {
 } from "@/shared/components/ui/alert-dialog";
 import { Button } from "@/shared/components/ui/button";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { getManilaToday } from "@/shared/lib/calendarDate";
 import { AttachmentSection } from "@/features/attachments/components/AttachmentSection";
+import { BookingCharges } from "@/features/payment/components/BookingCharges";
 import type { ILeaseWithUnit, IStayWithUnit } from "../types/booking";
 import { useDeleteLease } from "../hooks/useDeleteLease";
 import { useDeleteStay } from "../hooks/useDeleteStay";
 import { getLeaseState } from "../utils/bookingLabels";
-import { getManilaToday } from "../utils/calendarDate";
 import { EndLeaseDialog } from "./EndLeaseDialog";
 import { LeaseCard } from "./LeaseCard";
 import { LeaseFormDialog } from "./LeaseFormDialog";
@@ -131,6 +132,7 @@ export const TenantBookingsSection = ({
               onEnd={() => setLeaseToEnd(lease)}
               onDelete={() => setPendingDelete({ kind: "LEASE", lease })}
             >
+              <BookingCharges parent={{ leaseId: lease.id }} />
               <AttachmentSection
                 title="Lease documents"
                 emptyText="No documents yet. Upload the signed contract and IDs here."
@@ -154,6 +156,9 @@ export const TenantBookingsSection = ({
             today={today}
             onEdit={(stay) => setStayDialog({ open: true, booking: stay })}
             onDelete={(stay) => setPendingDelete({ kind: "STAY", stay })}
+            renderPayments={(stay) => (
+              <BookingCharges parent={{ stayId: stay.id }} />
+            )}
           />
         </div>
       )}
@@ -189,8 +194,8 @@ export const TenantBookingsSection = ({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pendingDelete?.kind === "LEASE"
-                ? "Use it only for a lease added by mistake: to close a real lease, end it instead. Its documents are deleted too."
-                : "Use this for a cancelled booking. It can't be undone."}
+                ? "Use it only for a lease added by mistake: to close a real lease, end it instead. Its documents and unpaid charges are deleted too."
+                : "Use this for a cancelled booking. Its unpaid charge is deleted too, and it can't be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

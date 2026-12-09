@@ -23,6 +23,8 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { formatCurrency } from "@/shared/lib/format";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { PESO, RENT_CURRENCY } from "@/shared/constants/rentCurrency";
+import { InputField } from "@/shared/components/InputField";
 import { OfflineSaveNotice } from "@/features/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
 import type { IUnit } from "@/features/property/types/property";
@@ -31,13 +33,11 @@ import type { IStayFormValues, StayFormErrors } from "../types/bookingForm";
 import { useCreateStay } from "../hooks/useCreateStay";
 import { useUpdateStay } from "../hooks/useUpdateStay";
 import { STAY_SOURCE_LABELS } from "../utils/bookingLabels";
-import { PESO, RENT_CURRENCY } from "@/shared/constants/rentCurrency";
 import {
   getStayFormValues,
   getStayTotal,
   validateStayForm,
 } from "../utils/validateStayForm";
-import { BookingField } from "./BookingField";
 import { UnitSelect } from "./UnitSelect";
 
 interface IStayFormDialogProps {
@@ -178,7 +178,7 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <BookingField
+        <InputField
           id="stay-check-in"
           label="Check-in"
           type="date"
@@ -186,7 +186,7 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
           error={errors.checkIn}
           onChange={(value) => setField("checkIn", value)}
         />
-        <BookingField
+        <InputField
           id="stay-check-out"
           label="Check-out"
           type="date"
@@ -197,7 +197,7 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-3">
-        <BookingField
+        <InputField
           id="stay-rate"
           label="Nightly rate"
           prefix={PESO}
@@ -207,7 +207,7 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
           error={errors.nightlyRate}
           onChange={(value) => setField("nightlyRate", value)}
         />
-        <BookingField
+        <InputField
           id="stay-cleaning"
           label="Cleaning fee"
           prefix={PESO}
@@ -217,7 +217,7 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
           error={errors.cleaningFee}
           onChange={(value) => setField("cleaningFee", value)}
         />
-        <BookingField
+        <InputField
           id="stay-guests"
           label="Guests"
           inputMode="numeric"

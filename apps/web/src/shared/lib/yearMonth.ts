@@ -1,3 +1,5 @@
+import { getManilaToday } from "./calendarDate";
+
 export interface IYearMonth {
   year: number;
   month: number;
@@ -11,6 +13,12 @@ function padTwoDigits(value: number): string {
 
 export function getCurrentYearMonth(now: Date = new Date()): IYearMonth {
   return { year: now.getFullYear(), month: now.getMonth() + 1 };
+}
+
+/** This month in the Philippines, for the rentals, whatever the device's time zone. */
+export function getManilaYearMonth(now: Date = new Date()): IYearMonth {
+  const [year, month] = getManilaToday(now).split("-").map(Number);
+  return { year, month };
 }
 
 /** Parses a "YYYY-MM" string. Returns null for anything malformed or out of range. */

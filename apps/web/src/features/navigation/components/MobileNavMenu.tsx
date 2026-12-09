@@ -14,13 +14,14 @@ import {
   SheetTrigger,
 } from "@/shared/components/ui/sheet";
 import { cn } from "@/shared/lib/utils";
-import type { INavGroup } from "../types/navigation";
+import type { INavGroup, NavBadges } from "../types/navigation";
 import { isNavItemActive } from "../utils/isNavItemActive";
 import { NavGroupList } from "./NavGroupList";
 
 interface IMobileNavMenuProps {
   groups: ReadonlyArray<INavGroup>;
   pathname: string;
+  badges?: NavBadges;
   // Where the trigger shows, e.g. "lg:hidden" next to the desktop sidebar.
   triggerClassName?: string;
   displayName: string;
@@ -32,6 +33,7 @@ interface IMobileNavMenuProps {
 export const MobileNavMenu = ({
   groups,
   pathname,
+  badges,
   triggerClassName,
   displayName,
   email,
@@ -83,6 +85,7 @@ export const MobileNavMenu = ({
           <NavGroupList
             groups={groups}
             pathname={pathname}
+            badges={badges}
             onNavigate={closeMenu}
           />
         </nav>

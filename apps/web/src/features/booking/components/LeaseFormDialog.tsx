@@ -19,6 +19,8 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { formatCurrency } from "@/shared/lib/format";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { PESO, RENT_CURRENCY } from "@/shared/constants/rentCurrency";
+import { InputField } from "@/shared/components/InputField";
 import { OfflineSaveNotice } from "@/features/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
 import type { IUnit } from "@/features/property/types/property";
@@ -26,13 +28,11 @@ import type { ILeaseWithUnit } from "../types/booking";
 import type { ILeaseFormValues, LeaseFormErrors } from "../types/bookingForm";
 import { useCreateLease } from "../hooks/useCreateLease";
 import { useUpdateLease } from "../hooks/useUpdateLease";
-import { PESO, RENT_CURRENCY } from "@/shared/constants/rentCurrency";
 import {
   getLeaseFormValues,
   getSuggestedDeposit,
   validateLeaseForm,
 } from "../utils/validateLeaseForm";
-import { BookingField } from "./BookingField";
 import { UnitSelect } from "./UnitSelect";
 
 interface ILeaseFormDialogProps {
@@ -163,7 +163,7 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <BookingField
+        <InputField
           id="lease-start"
           label="First day"
           type="date"
@@ -171,7 +171,7 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
           error={errors.startDate}
           onChange={(value) => setField("startDate", value)}
         />
-        <BookingField
+        <InputField
           id="lease-end"
           label="Last day"
           type="date"
@@ -183,7 +183,7 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <BookingField
+        <InputField
           id="lease-rent"
           label="Monthly rent"
           prefix={PESO}
@@ -193,7 +193,7 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
           error={errors.monthlyRent}
           onChange={(value) => setField("monthlyRent", value)}
         />
-        <BookingField
+        <InputField
           id="lease-due-day"
           label="Due every month on day"
           inputMode="numeric"
@@ -205,7 +205,7 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-3">
-        <BookingField
+        <InputField
           id="lease-advance"
           label="Months advance"
           inputMode="numeric"
@@ -213,7 +213,7 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
           error={errors.advanceMonths}
           onChange={(value) => setField("advanceMonths", value)}
         />
-        <BookingField
+        <InputField
           id="lease-deposit-months"
           label="Months deposit"
           inputMode="numeric"
@@ -221,7 +221,7 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
           error={errors.depositMonths}
           onChange={(value) => setField("depositMonths", value)}
         />
-        <BookingField
+        <InputField
           id="lease-deposit"
           label="Deposit"
           prefix={PESO}

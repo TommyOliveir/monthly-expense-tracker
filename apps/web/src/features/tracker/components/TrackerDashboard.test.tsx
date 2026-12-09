@@ -23,7 +23,7 @@ const onCurrencyChange = vi.fn();
 let selectedMonth: IYearMonth = CURRENT_MONTH;
 let budgetState: IBudgetSummaryState;
 
-vi.mock("../hooks/useSelectedMonth", () => ({
+vi.mock("@/shared/hooks/useSelectedMonth", () => ({
   useSelectedMonth: () => ({
     selectedMonth,
     currentMonth: CURRENT_MONTH,

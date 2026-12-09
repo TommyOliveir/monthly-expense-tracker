@@ -1,18 +1,26 @@
+import { type ReactNode, useState } from "react";
 import Link from "next/link";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  PencilIcon,
+  Trash2Icon,
+  WalletIcon,
+} from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { formatCurrency, formatManilaDate } from "@/shared/lib/format";
+import { RENT_CURRENCY } from "@/shared/constants/rentCurrency";
+import { countNights, toDateInput } from "@/shared/lib/calendarDate";
 import type { IStayWithUnit } from "../types/booking";
 import { STAY_SOURCE_LABELS } from "../utils/bookingLabels";
-import { countNights, toDateInput } from "../utils/calendarDate";
-import { RENT_CURRENCY } from "@/shared/constants/rentCurrency";
 
 interface IStayListProps {
   stays: IStayWithUnit[];
   today: string;
   onEdit: (stay: IStayWithUnit) => void;
   onDelete: (stay: IStayWithUnit) => void;
+  // The stay's charges and payments, shown when its row is opened.
+  renderPayments: (stay: IStayWithUnit) => ReactNode;
 }
 
 function describeWhen(stay: IStayWithUnit, today: string) {
@@ -25,7 +33,11 @@ export const StayList = ({
   today,
   onEdit,
   onDelete,
+  renderPayments,
 }: IStayListProps) => {
+  // One stay's payments at a time, fetched when opened.
+  const [openStayId, setOpenStayId] = useState<string | null>(null);
+
   return (
     <ul className="divide-y rounded-xl border bg-card">
       {stays.map((stay) => {
@@ -35,6 +47,7 @@ export const StayList = ({
         );
         const total = nights * stay.nightlyRate + stay.cleaningFee;
         const isPast = toDateInput(stay.checkOut) <= today;
+        const isOpen = openStayId === stay.id;
         return (
           <li
             key={stay.id}
@@ -62,6 +75,24 @@ export const StayList = ({
               {formatCurrency(total, RENT_CURRENCY)}
             </span>
             <div className="flex gap-1">
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8"
+                aria-expanded={isOpen}
+                onClick={() => setOpenStayId(isOpen ? null : stay.id)}
+              >
+                <WalletIcon aria-hidden />
+                Payments
+                <ChevronDownIcon
+                  aria-hidden
+                  className={
+                    isOpen
+                      ? "rotate-180 transition-transform"
+                      : "transition-transform"
+                  }
+                />
+              </Button>
               {!isPast && (
                 <Button
                   size="icon-sm"
@@ -81,6 +112,9 @@ export const StayList = ({
                 <Trash2Icon aria-hidden />
               </Button>
             </div>
+            {isOpen && (
+              <div className="basis-full pt-1">{renderPayments(stay)}</div>
+            )}
           </li>
         );
       })}

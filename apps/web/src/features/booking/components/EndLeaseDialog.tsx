@@ -16,14 +16,14 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
-import type { ILeaseWithUnit } from "../types/booking";
-import { useEndLease } from "../hooks/useEndLease";
+import { InputField } from "@/shared/components/InputField";
 import {
   getManilaToday,
   isCalendarDate,
   toDateInput,
-} from "../utils/calendarDate";
-import { BookingField } from "./BookingField";
+} from "@/shared/lib/calendarDate";
+import type { ILeaseWithUnit } from "../types/booking";
+import { useEndLease } from "../hooks/useEndLease";
 
 interface IEndLeaseDialogProps {
   open: boolean;
@@ -107,7 +107,7 @@ const EndLeaseForm = ({ lease, onClose }: IEndLeaseFormProps) => {
         </DialogDescription>
       </DialogHeader>
 
-      <BookingField
+      <InputField
         id="lease-last-day"
         label="Tenant's last day"
         type="date"

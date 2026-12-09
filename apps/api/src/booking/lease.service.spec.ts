@@ -8,6 +8,7 @@ import { LeaseStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AttachmentService } from '@/attachment/attachment.service';
 import { toCalendarDate } from '@/common/dates/calendar-date';
+import { ChargeService } from '@/payment/charge.service';
 import { LeaseService } from './lease.service';
 import { CreateLeaseDto } from './dto/create-lease.dto';
 
@@ -39,13 +40,15 @@ describe('LeaseService', () => {
   let service: LeaseService;
   const tx = {
     $queryRaw: jest.fn(),
-    lease: { findFirst: jest.fn(), create: jest.fn() },
+    lease: { findFirst: jest.fn(), create: jest.fn(), update: jest.fn() },
     stay: { findFirst: jest.fn() },
   };
+  const charges = { syncLeaseCharges: jest.fn() };
   const prisma = {
     unit: { findFirst: jest.fn() },
     tenant: { findFirst: jest.fn() },
-    lease: { findFirst: jest.fn(), update: jest.fn() },
+    lease: { findFirst: jest.fn() },
+    payment: { count: jest.fn() },
     $transaction: jest.fn((run: (client: typeof tx) => unknown) => run(tx)),
   };
 
@@ -62,6 +65,7 @@ describe('LeaseService', () => {
         LeaseService,
         { provide: PrismaService, useValue: prisma },
         { provide: AttachmentService, useValue: {} },
+        { provide: ChargeService, useValue: charges },
       ],
     }).compile();
 
@@ -136,7 +140,7 @@ describe('LeaseService', () => {
   describe('end', () => {
     beforeEach(() => {
       prisma.lease.findFirst.mockResolvedValue(savedLease);
-      prisma.lease.update.mockImplementation(
+      tx.lease.update.mockImplementation(
         ({ data }: { data: Record<string, unknown> }) =>
           Promise.resolve({ ...savedLease, ...data }),
       );
@@ -149,6 +153,16 @@ describe('LeaseService', () => {
 
       expect(result.status).toBe(LeaseStatus.TERMINATED);
       expect(result.endedOn).toEqual(toCalendarDate('2027-06-30'));
+    });
+
+    it('should drop the rent after the last day in the same transaction', async () => {
+      await service.end(USER_ID, 'lease-1', { endedOn: '2027-06-30' });
+
+      expect(charges.syncLeaseCharges).toHaveBeenCalledWith(
+        tx,
+        expect.objectContaining({ endedOn: toCalendarDate('2027-06-30') }),
+        expect.any(Date),
+      );
     });
 
     it('should mark a lease that ran its term as ended', async () => {
@@ -168,6 +182,17 @@ describe('LeaseService', () => {
       await expect(
         service.end(USER_ID, 'lease-1', { endedOn: '2027-06-30' }),
       ).rejects.toThrow(ConflictException);
+    });
+  });
+
+  describe('remove', () => {
+    it('should keep a lease that has payments', async () => {
+      prisma.lease.findFirst.mockResolvedValue(savedLease);
+      prisma.payment.count.mockResolvedValue(1);
+
+      await expect(service.remove(USER_ID, 'lease-1')).rejects.toThrow(
+        ConflictException,
+      );
     });
   });
 });

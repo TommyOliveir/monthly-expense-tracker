@@ -7,7 +7,12 @@ import {
 import { LeaseStatus } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AttachmentService } from '@/attachment/attachment.service';
-import { addDays, toCalendarDate } from '@/common/dates/calendar-date';
+import {
+  addDays,
+  getManilaToday,
+  toCalendarDate,
+} from '@/common/dates/calendar-date';
+import { ChargeService } from '@/payment/charge.service';
 import { assertUnitIsFree } from './booking-conflict';
 import { assertUnitAndTenantOwned } from './booking-ownership';
 import { toLeaseResponse } from './booking-response';
@@ -33,6 +38,7 @@ export class LeaseService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly attachments: AttachmentService,
+    private readonly charges: ChargeService,
   ) {}
 
   private async findOwned(userId: string, id: string) {
@@ -66,7 +72,7 @@ export class LeaseService {
         from: startDate,
         until: freeFrom(endDate),
       });
-      return tx.lease.create({
+      const created = await tx.lease.create({
         data: {
           ...dto,
           userId,
@@ -76,6 +82,8 @@ export class LeaseService {
           depositAmount,
         },
       });
+      await this.charges.syncLeaseCharges(tx, created, getManilaToday());
+      return created;
     });
     return toLeaseResponse(lease);
   }
@@ -107,10 +115,12 @@ export class LeaseService {
           ignoreLeaseId: id,
         });
       }
-      return tx.lease.update({
+      const saved = await tx.lease.update({
         where: { id },
         data: { ...dto, startDate, endDate },
       });
+      await this.charges.syncLeaseCharges(tx, saved, getManilaToday());
+      return saved;
     });
     return toLeaseResponse(updated);
   }
@@ -141,16 +151,30 @@ export class LeaseService {
       lease.endDate && endedOn < lease.endDate
         ? LeaseStatus.TERMINATED
         : LeaseStatus.ENDED;
-    const ended = await this.prisma.lease.update({
-      where: { id },
-      data: { status, endedOn },
+    // Unpaid rent after the last day goes with it.
+    const ended = await this.prisma.$transaction(async (tx) => {
+      const closed = await tx.lease.update({
+        where: { id },
+        data: { status, endedOn },
+      });
+      await this.charges.syncLeaseCharges(tx, closed, getManilaToday());
+      return closed;
     });
     return toLeaseResponse(ended);
   }
 
-  // Lease documents go with it: rows by cascade, then their files in R2.
+  // Lease documents and unpaid charges go with it: rows by cascade, then the
+  // files in R2. Once rent is paid, the lease is history: end it instead.
   async remove(userId: string, id: string) {
     await this.findOwned(userId, id);
+    const payments = await this.prisma.payment.count({
+      where: { charge: { leaseId: id } },
+    });
+    if (payments > 0) {
+      throw new ConflictException(
+        'This lease has payments recorded. End it instead of deleting it.',
+      );
+    }
     const keys = await this.attachments.findKeysForLease(id);
     await this.prisma.lease.delete({ where: { id } });
     await this.attachments.deleteObjects(keys);

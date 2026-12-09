@@ -27,3 +27,17 @@ export function getManilaToday(now = new Date()) {
   }).format(now);
   return toCalendarDate(isoDate);
 }
+
+// Same day `months` later, or the month's last day when it is shorter
+// (Jan 31 + 1 month = Feb 28).
+export function addMonths(date: Date, months: number) {
+  const index = date.getUTCFullYear() * 12 + date.getUTCMonth() + months;
+  const year = Math.floor(index / 12);
+  const month = index % 12;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), lastDay)));
+}
+
+export function endOfMonth(date: Date) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0));
+}

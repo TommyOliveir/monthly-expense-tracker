@@ -1,8 +1,9 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { CircleAlertIcon } from "lucide-react";
 import { toast } from "sonner";
+import { InputField } from "@/shared/components/InputField";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -16,12 +17,6 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-} from "@/shared/components/ui/input-group";
 import {
   NativeSelect,
   NativeSelectOption,
@@ -54,17 +49,6 @@ interface IUnitFormProps extends Omit<
   "open" | "onClose"
 > {
   onClose: () => void;
-}
-
-interface IUnitNumberFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  error?: string;
-  placeholder?: string;
-  // Currency symbol shown before money amounts.
-  prefix?: string;
-  onChange: (value: string) => void;
 }
 
 function getSubmitLabel(isSaving: boolean, isEditing: boolean) {
@@ -183,28 +167,32 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
       </div>
 
       <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-        <UnitNumberField
+        <InputField
+          inputMode="decimal"
           id="unit-floor"
           label="Floor"
           value={values.floor}
           error={errors.floor}
           onChange={(value) => setField("floor", value)}
         />
-        <UnitNumberField
+        <InputField
+          inputMode="decimal"
           id="unit-area"
           label="Area (m²)"
           value={values.areaSqm}
           error={errors.areaSqm}
           onChange={(value) => setField("areaSqm", value)}
         />
-        <UnitNumberField
+        <InputField
+          inputMode="decimal"
           id="unit-bedrooms"
           label="Bedrooms"
           value={values.bedrooms}
           error={errors.bedrooms}
           onChange={(value) => setField("bedrooms", value)}
         />
-        <UnitNumberField
+        <InputField
+          inputMode="decimal"
           id="unit-bathrooms"
           label="Baths"
           value={values.bathrooms}
@@ -229,7 +217,8 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <UnitNumberField
+        <InputField
+          inputMode="decimal"
           id="unit-monthly-rent"
           label="Monthly rent"
           prefix={PESO}
@@ -238,7 +227,8 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
           error={errors.defaultMonthlyRent}
           onChange={(value) => setField("defaultMonthlyRent", value)}
         />
-        <UnitNumberField
+        <InputField
+          inputMode="decimal"
           id="unit-nightly-rate"
           label="Nightly rate"
           prefix={PESO}
@@ -277,43 +267,5 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
         </Button>
       </DialogFooter>
     </form>
-  );
-};
-
-const UnitNumberField = ({
-  id,
-  label,
-  value,
-  error,
-  placeholder,
-  prefix,
-  onChange,
-}: IUnitNumberFieldProps) => {
-  const inputProps = {
-    id,
-    inputMode: "decimal" as const,
-    autoComplete: "off",
-    placeholder,
-    value,
-    onChange: (event: ChangeEvent<HTMLInputElement>) =>
-      onChange(event.target.value),
-    "aria-invalid": error ? true : undefined,
-  };
-
-  return (
-    <Field data-invalid={error ? true : undefined}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {prefix ? (
-        <InputGroup className="h-10">
-          <InputGroupAddon>
-            <InputGroupText>{prefix}</InputGroupText>
-          </InputGroupAddon>
-          <InputGroupInput {...inputProps} className="tabular-nums" />
-        </InputGroup>
-      ) : (
-        <Input {...inputProps} className="h-10 tabular-nums" />
-      )}
-      {error && <FieldError>{error}</FieldError>}
-    </Field>
   );
 };

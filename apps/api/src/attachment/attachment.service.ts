@@ -28,12 +28,14 @@ const PARENT_NOT_FOUND: Record<AttachmentParentType, string> = {
   PROPERTY: 'Property not found.',
   UNIT: 'Unit not found.',
   LEASE: 'Lease not found.',
+  PAYMENT: 'Payment not found.',
 };
 
 const PARENT_COLUMN = {
   PROPERTY: 'propertyId',
   UNIT: 'unitId',
   LEASE: 'leaseId',
+  PAYMENT: 'paymentId',
 } as const satisfies Record<AttachmentParentType, keyof Attachment>;
 
 // The R2 key and the owner stay on the server; the browser gets a signed URL.
@@ -71,6 +73,8 @@ export class AttachmentService {
         return this.prisma.unit.findFirst({ where, select });
       case 'LEASE':
         return this.prisma.lease.findFirst({ where, select });
+      case 'PAYMENT':
+        return this.prisma.payment.findFirst({ where, select });
     }
   }
 
@@ -243,6 +247,14 @@ export class AttachmentService {
   async findKeysForUnit(unitId: string) {
     const attachments = await this.prisma.attachment.findMany({
       where: { unitId },
+      select: { key: true },
+    });
+    return attachments.map((attachment) => attachment.key);
+  }
+
+  async findKeysForPayment(paymentId: string) {
+    const attachments = await this.prisma.attachment.findMany({
+      where: { paymentId },
       select: { key: true },
     });
     return attachments.map((attachment) => attachment.key);

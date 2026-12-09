@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { chargeKeys } from "@/features/payment/queries/chargeKeys";
 import { propertyKeys } from "@/features/property/queries/propertyKeys";
 import { tenantKeys } from "@/features/tenant/queries/tenantKeys";
 import * as bookingApi from "../api/booking";
@@ -10,10 +11,12 @@ export function useCreateLease() {
   const { mutate: createLease, isPending: isCreatingLease } = useMutation({
     mutationFn: (payload: ILeasePayload) => bookingApi.createLease(payload),
     onSuccess: () =>
-      // Bookings show on the tenant and decide whether a unit is occupied.
+      // Bookings show on the tenant, decide whether a unit is occupied and set
+      // what the tenant owes.
       Promise.all([
         queryClient.invalidateQueries({ queryKey: tenantKeys.all }),
         queryClient.invalidateQueries({ queryKey: propertyKeys.all }),
+        queryClient.invalidateQueries({ queryKey: chargeKeys.all }),
       ]),
   });
 

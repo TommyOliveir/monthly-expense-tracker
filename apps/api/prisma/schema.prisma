@@ -34,6 +34,8 @@ model User {
   tenants     Tenant[]
   leases      Lease[]
   stays       Stay[]
+  charges     Charge[]
+  payments    Payment[]
 
   @@map("users")
 }
@@ -188,6 +190,7 @@ enum AttachmentKind {
   PROPERTY_DOCUMENT
   LEASE_DOCUMENT
   MAINTENANCE_PHOTO
+  PAYMENT_RECEIPT
 }
 
 enum AttachmentStatus {
@@ -221,9 +224,13 @@ model Attachment {
   leaseId String?
   lease   Lease?  @relation(fields: [leaseId], references: [id], onDelete: Cascade)
 
+  paymentId String?
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
   @@index([propertyId, kind])
   @@index([unitId, kind])
   @@index([leaseId, kind])
+  @@index([paymentId, kind])
   @@index([userId])
   @@map("attachments")
 }
@@ -318,6 +325,7 @@ model Lease {
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction)
 
   attachments Attachment[]
+  charges     Charge[]
 
   @@index([unitId, startDate])
   @@index([tenantId])
@@ -355,8 +363,84 @@ model Stay {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction)
 
+  charges Charge[]
+
   @@index([unitId, checkIn])
   @@index([tenantId])
   @@index([userId])
   @@map("stays")
+}
+
+// ── Rent payments ───────────────────────────────────────────────────────────
+
+enum ChargeKind {
+  RENT
+  DEPOSIT
+  STAY
+  OTHER // electricity, water, association dues, damages…
+}
+
+enum PaymentMethod {
+  CASH
+  GCASH
+  MAYA
+  BANK_TRANSFER
+  CHECK
+  OTHER
+}
+
+// What a tenant owes for one lease or stay (exactly one of leaseId and
+// stayId is set: a CHECK constraint in the migration). RENT, DEPOSIT and STAY
+// charges follow their lease or stay; OTHER charges are added by hand.
+model Charge {
+  id          String     @id @default(uuid())
+  kind        ChargeKind
+  description String? // required for OTHER
+  // RENT: the month it pays for. DEPOSIT and STAY: the start month, so the
+  // unique keys allow one per lease or stay. OTHER: null.
+  periodYear  Int?
+  periodMonth Int?
+  dueDate     DateTime   @db.Date
+  amountDue   Decimal    @db.Decimal(12, 2)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  leaseId String?
+  lease   Lease?  @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+
+  stayId String?
+  stay   Stay?   @relation(fields: [stayId], references: [id], onDelete: Cascade)
+
+  payments Payment[]
+
+  @@unique([leaseId, kind, periodYear, periodMonth])
+  @@unique([stayId, kind, periodYear, periodMonth])
+  @@index([userId, dueDate])
+  @@map("charges")
+}
+
+model Payment {
+  id        String        @id @default(uuid())
+  amount    Decimal       @db.Decimal(12, 2)
+  paidOn    DateTime      @db.Date
+  method    PaymentMethod
+  reference String? // GCash or bank reference number, check number…
+  notes     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  chargeId String
+  charge   Charge @relation(fields: [chargeId], references: [id], onDelete: Cascade)
+
+  attachments Attachment[]
+
+  @@index([chargeId])
+  @@index([userId, paidOn])
+  @@map("payments")
 }

@@ -3,6 +3,7 @@ import {
   compareYearMonth,
   getDefaultExpenseDate,
   getLastDateOfMonth,
+  getManilaYearMonth,
   isDateInYearMonth,
   parseYearMonth,
   shiftYearMonth,
@@ -11,6 +12,13 @@ import {
 } from "./yearMonth";
 
 describe("yearMonth helpers", () => {
+  it("should use Manila's month, already the next one there", () => {
+    expect(getManilaYearMonth(new Date("2027-03-31T17:00:00Z"))).toEqual({
+      year: 2027,
+      month: 4,
+    });
+  });
+
   it("should parse and serialize YYYY-MM", () => {
     expect(parseYearMonth("2026-03")).toEqual({ year: 2026, month: 3 });
     expect(toYearMonthParam({ year: 2026, month: 3 })).toBe("2026-03");

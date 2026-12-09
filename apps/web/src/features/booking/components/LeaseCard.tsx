@@ -6,9 +6,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { cn } from "@/shared/lib/utils";
 import { formatCurrency, formatManilaDate } from "@/shared/lib/format";
+import { RENT_CURRENCY } from "@/shared/constants/rentCurrency";
 import type { ILeaseWithUnit } from "../types/booking";
 import { LEASE_STATE_LABELS, type LeaseState } from "../utils/bookingLabels";
-import { RENT_CURRENCY } from "@/shared/constants/rentCurrency";
 
 const STATE_CLASSES: Record<LeaseState, string> = {
   CURRENT: "bg-brand/15 text-brand-foreground",
@@ -24,7 +24,7 @@ interface ILeaseCardProps {
   onEdit: () => void;
   onEnd: () => void;
   onDelete: () => void;
-  // The lease's documents.
+  // The lease's payments and documents.
   children?: ReactNode;
 }
 

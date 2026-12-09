@@ -1,6 +1,11 @@
 import { AttachmentKind } from '@prisma/client';
 
-export const ATTACHMENT_PARENT_TYPES = ['PROPERTY', 'UNIT', 'LEASE'] as const;
+export const ATTACHMENT_PARENT_TYPES = [
+  'PROPERTY',
+  'UNIT',
+  'LEASE',
+  'PAYMENT',
+] as const;
 export type AttachmentParentType = (typeof ATTACHMENT_PARENT_TYPES)[number];
 
 const MB = 1024 * 1024;
@@ -37,6 +42,12 @@ export const ATTACHMENT_RULES: Record<AttachmentKind, KindRule> = {
   MAINTENANCE_PHOTO: {
     parentTypes: [],
     contentTypes: IMAGE_TYPES,
+    maxBytes: 10 * MB,
+  },
+  // A GCash or Maya screenshot, a bank slip, a scanned check.
+  PAYMENT_RECEIPT: {
+    parentTypes: ['PAYMENT'],
+    contentTypes: DOCUMENT_TYPES,
     maxBytes: 10 * MB,
   },
 };

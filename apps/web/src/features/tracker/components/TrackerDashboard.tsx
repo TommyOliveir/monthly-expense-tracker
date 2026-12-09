@@ -14,6 +14,9 @@ import {
   shiftYearMonth,
   toLocalDateInputValue,
 } from "@/shared/lib/yearMonth";
+import { RetryAlert } from "@/shared/components/RetryAlert";
+import { StatCard } from "@/shared/components/StatCard";
+import { useSelectedMonth } from "@/shared/hooks/useSelectedMonth";
 import { BudgetOverviewCard } from "@/features/budget/components/BudgetOverviewCard";
 import { SetBudgetDialog } from "@/features/budget/components/SetBudgetDialog";
 import { useBudgetSummary } from "@/features/budget/hooks/useBudgetSummary";
@@ -28,11 +31,8 @@ import { ExpenseList } from "@/features/expense/components/ExpenseList";
 import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 import { groupExpensesByDay } from "@/features/expense/utils/groupExpensesByDay";
 import { AddExpenseBar } from "./AddExpenseBar";
-import { RetryAlert } from "@/shared/components/RetryAlert";
-import { StatCard } from "./StatCard";
 import { TrackerHeader } from "./TrackerHeader";
 import { TrackerContentLoading } from "./TrackerContentLoading";
-import { useSelectedMonth } from "../hooks/useSelectedMonth";
 
 interface ITrackerDashboardProps {
   firstName?: string;

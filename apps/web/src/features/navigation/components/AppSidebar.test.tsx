@@ -7,6 +7,9 @@ const pathname = vi.hoisted(() => ({ current: "/properties/0b6c" }));
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname.current,
 }));
+vi.mock("../hooks/useNavBadges", () => ({
+  useNavBadges: () => ({ "/payments": { count: 3, isUrgent: true } }),
+}));
 
 describe("AppSidebar", () => {
   it("should show the Rentals and Personal groups", () => {
@@ -29,6 +32,14 @@ describe("AppSidebar", () => {
     );
     expect(screen.getByRole("link", { name: "Expenses" })).not.toHaveAttribute(
       "aria-current",
+    );
+  });
+
+  it("should show how many charges are due next to Payments", () => {
+    render(<AppSidebar />);
+
+    expect(screen.getByRole("link", { name: /Payments/ })).toHaveTextContent(
+      "Payments3(3 due, some overdue)",
     );
   });
 });

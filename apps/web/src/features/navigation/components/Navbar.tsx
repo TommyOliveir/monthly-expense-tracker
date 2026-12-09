@@ -17,12 +17,14 @@ import {
 import { cn } from "@/shared/lib/utils";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useLogout } from "@/features/auth/hooks/useLogout";
+import { useNavBadges } from "../hooks/useNavBadges";
 import { NAV_GROUPS } from "../navItems";
 import { isNavItemActive } from "../utils/isNavItemActive";
 import { MobileNavMenu } from "./MobileNavMenu";
 
 export const Navbar = () => {
   const { user, isAuthenticated, isLoading } = useAuth();
+  const badges = useNavBadges();
   const { logout, isLoggingOut } = useLogout();
   const router = useRouter();
   const pathname = usePathname();
@@ -70,6 +72,7 @@ export const Navbar = () => {
                 <MobileNavMenu
                   groups={NAV_GROUPS}
                   pathname={pathname}
+                  badges={badges}
                   triggerClassName={hasSidebar ? "lg:hidden" : undefined}
                   displayName={displayName}
                   email={user?.email}

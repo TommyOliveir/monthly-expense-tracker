@@ -1,5 +1,5 @@
+import { toDateInput } from "@/shared/lib/calendarDate";
 import type { ILease, StaySource } from "../types/booking";
-import { toDateInput } from "./calendarDate";
 
 export const STAY_SOURCE_LABELS: Record<StaySource, string> = {
   DIRECT: "Direct",

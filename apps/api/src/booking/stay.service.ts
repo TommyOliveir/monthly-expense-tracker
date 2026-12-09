@@ -1,10 +1,12 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { toCalendarDate } from '@/common/dates/calendar-date';
+import { ChargeService } from '@/payment/charge.service';
 import { assertUnitIsFree } from './booking-conflict';
 import { assertUnitAndTenantOwned } from './booking-ownership';
 import { toStayResponse } from './booking-response';
@@ -19,7 +21,10 @@ function assertAtLeastOneNight(checkIn: Date, checkOut: Date) {
 
 @Injectable()
 export class StayService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly charges: ChargeService,
+  ) {}
 
   private async findOwned(userId: string, id: string) {
     const stay = await this.prisma.stay.findFirst({ where: { id, userId } });
@@ -47,9 +52,11 @@ export class StayService {
         from: checkIn,
         until: checkOut,
       });
-      return tx.stay.create({
+      const created = await tx.stay.create({
         data: { ...dto, userId, checkIn, checkOut },
       });
+      await this.charges.syncStayCharge(tx, created);
+      return created;
     });
     return toStayResponse(stay);
   }
@@ -71,17 +78,28 @@ export class StayService {
           ignoreStayId: id,
         });
       }
-      return tx.stay.update({
+      const saved = await tx.stay.update({
         where: { id },
         data: { ...dto, checkIn, checkOut },
       });
+      await this.charges.syncStayCharge(tx, saved);
+      return saved;
     });
     return toStayResponse(updated);
   }
 
-  // A cancelled booking is simply deleted.
+  // A cancelled booking is deleted with its unpaid charges. Payments must be
+  // deleted first, so money received is never lost by accident.
   async remove(userId: string, id: string) {
     await this.findOwned(userId, id);
+    const payments = await this.prisma.payment.count({
+      where: { charge: { stayId: id } },
+    });
+    if (payments > 0) {
+      throw new ConflictException(
+        'This stay has payments recorded. Delete them first if the booking was cancelled.',
+      );
+    }
     await this.prisma.stay.delete({ where: { id } });
     return { id };
   }
