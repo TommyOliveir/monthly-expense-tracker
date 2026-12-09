@@ -155,13 +155,22 @@ export class ChargeService {
     });
   }
 
+  /**
+   * Creates the charges due up to the end of the month that `first` starts,
+   * but never more than MAX_MONTHS_AHEAD past today.
+   */
+  async ensureChargesForMonth(userId: string, first: Date) {
+    const last = endOfMonth(first);
+    const limit = endOfMonth(addMonths(getManilaToday(), MAX_MONTHS_AHEAD));
+    await this.ensureChargesThrough(userId, last < limit ? last : limit);
+  }
+
   /** Charges due in one month (Manila calendar). */
   async findForMonth(userId: string, year: number, month: number) {
     const today = getManilaToday();
     const first = new Date(Date.UTC(year, month - 1, 1));
     const last = endOfMonth(first);
-    const limit = endOfMonth(addMonths(today, MAX_MONTHS_AHEAD));
-    await this.ensureChargesThrough(userId, last < limit ? last : limit);
+    await this.ensureChargesForMonth(userId, first);
 
     const charges = await this.prisma.charge.findMany({
       where: { userId, dueDate: { gte: first, lte: last } },

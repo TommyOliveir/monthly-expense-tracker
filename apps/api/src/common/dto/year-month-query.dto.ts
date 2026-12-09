@@ -1,7 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsInt, Max, Min } from 'class-validator';
 
-export class ChargeMonthQueryDto {
+// `?year=2027&month=3` on any monthly view; out-of-range values are a 400.
+export class YearMonthQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(2000)

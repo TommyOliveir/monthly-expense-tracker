@@ -34,6 +34,14 @@ export function formatMonthLabel({ year, month }: IYearMonth): string {
   }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
+/** "Mar" for chart axes. */
+export function formatShortMonth({ year, month }: IYearMonth): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
 /**
  * Expense dates are calendar dates stored as UTC midnight, so they must be
  * formatted in UTC or they shift by a day in negative-offset time zones.

@@ -57,7 +57,7 @@ describe("AuthPageContent", () => {
     searchParams = new URLSearchParams();
   });
 
-  it("should redirect to the tracker only after login succeeds", async () => {
+  it("should redirect to the dashboard only after login succeeds", async () => {
     let resolveLogin: () => void = () => {};
     login.mockReturnValue(
       new Promise<void>((resolve) => {
@@ -75,7 +75,7 @@ describe("AuthPageContent", () => {
     expect(push).not.toHaveBeenCalled();
 
     resolveLogin();
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/tracker"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
   });
 
   it("should show the API error and stay on the page when login fails", async () => {
@@ -154,7 +154,7 @@ describe("AuthPageContent", () => {
     expect(password).toHaveAttribute("autocorrect", "off");
   });
 
-  it("should sign in with Google and redirect to the tracker", async () => {
+  it("should sign in with Google and redirect to the dashboard", async () => {
     loginWithGoogle.mockResolvedValue({
       user: { id: "user-1", email: "tommy@gmail.com", name: "Tommy" },
       accessToken: "access",
@@ -166,7 +166,7 @@ describe("AuthPageContent", () => {
       screen.getByRole("button", { name: /sign in with google/i }),
     );
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/tracker"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
     expect(loginWithGoogle).toHaveBeenCalledWith({
       credential: "google-id-token",
     });

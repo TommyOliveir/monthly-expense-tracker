@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import manifest from "./manifest";
 
 describe("web app manifest", () => {
-  it("should be installable as a standalone app that opens the tracker", () => {
+  it("should be installable as a standalone app that opens the dashboard", () => {
     const appManifest = manifest();
 
     expect(appManifest).toMatchObject({
       name: "IPON Ledger",
       short_name: "IPON",
-      start_url: "/tracker",
+      id: "/tracker",
+      start_url: "/dashboard",
       scope: "/",
       display: "standalone",
       background_color: "#faf6ee",

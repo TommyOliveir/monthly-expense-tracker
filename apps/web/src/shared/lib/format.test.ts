@@ -5,6 +5,7 @@ import {
   formatManilaDate,
   formatMonthLabel,
   formatPercent,
+  formatShortMonth,
   getCurrencySymbol,
 } from "./format";
 
@@ -24,6 +25,7 @@ describe("format helpers", () => {
 
   it("should format months and percentages", () => {
     expect(formatMonthLabel({ year: 2026, month: 11 })).toBe("November 2026");
+    expect(formatShortMonth({ year: 2027, month: 1 })).toBe("Jan");
     expect(formatPercent(0.425)).toBe("43%");
   });
 

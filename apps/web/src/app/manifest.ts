@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import {
   APP_DESCRIPTION,
+  APP_ID,
   APP_NAME,
   APP_SHORT_NAME,
   APP_START_URL,
@@ -19,7 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
   );
 
   return {
-    id: APP_START_URL,
+    id: APP_ID,
     name: APP_NAME,
     short_name: APP_SHORT_NAME,
     description: APP_DESCRIPTION,

@@ -9,10 +9,10 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { YearMonthQueryDto } from '@/common/dto/year-month-query.dto';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { ChargeService } from './charge.service';
-import { ChargeMonthQueryDto } from './dto/charge-month-query.dto';
 import { DueChargesQueryDto } from './dto/due-charges-query.dto';
 import { CreateChargeDto } from './dto/create-charge.dto';
 import { UpdateChargeDto } from './dto/update-charge.dto';
@@ -26,7 +26,7 @@ export class ChargeController {
   @Get('charges')
   findForMonth(
     @GetUser('id') userId: string,
-    @Query() query: ChargeMonthQueryDto,
+    @Query() query: YearMonthQueryDto,
   ) {
     return this.chargeService.findForMonth(userId, query.year, query.month);
   }

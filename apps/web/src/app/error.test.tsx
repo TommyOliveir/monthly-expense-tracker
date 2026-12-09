@@ -18,7 +18,7 @@ describe("ErrorPage", () => {
     expect(screen.queryByText("boom")).toBeNull();
     expect(
       screen.getByRole("link", { name: "Back to your ledger" }),
-    ).toHaveAttribute("href", "/tracker");
+    ).toHaveAttribute("href", "/dashboard");
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledTimes(1);
@@ -32,6 +32,6 @@ describe("NotFound", () => {
     expect(screen.getByText("Page not found")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Go to your ledger" }),
-    ).toHaveAttribute("href", "/tracker");
+    ).toHaveAttribute("href", "/dashboard");
   });
 });

@@ -3,6 +3,7 @@ import { makeMaintenanceRequest } from "../test-fixtures/maintenanceFixtures";
 import {
   canBillTenant,
   filterRequestsByUnit,
+  getOpenRequests,
   getStatusActions,
   groupRequests,
 } from "./maintenanceRequests";
@@ -55,6 +56,22 @@ describe("groupRequests", () => {
 
     expect(columns.IN_PROGRESS).toHaveLength(1);
     expect(closed.map((request) => request.id)).toEqual(["b", "c"]);
+  });
+});
+
+describe("getOpenRequests", () => {
+  it("should list waiting repairs, urgent first", () => {
+    const open = getOpenRequests([
+      makeMaintenanceRequest({ id: "done", status: "DONE" }),
+      makeMaintenanceRequest({ id: "normal", status: "IN_PROGRESS" }),
+      makeMaintenanceRequest({
+        id: "urgent",
+        status: "ASSIGNED",
+        priority: "URGENT",
+      }),
+    ]);
+
+    expect(open.map((request) => request.id)).toEqual(["urgent", "normal"]);
   });
 });
 

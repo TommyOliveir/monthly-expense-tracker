@@ -25,6 +25,7 @@ import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButto
 import { GOOGLE_CLIENT_ID } from "@/shared/api/config";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { runAsyncAction } from "@/shared/lib/runAsyncAction";
+import { APP_START_URL } from "@/shared/constants/appMetadata";
 
 export const AuthPageContent = () => {
   const router = useRouter();
@@ -149,7 +150,7 @@ export const AuthPageContent = () => {
             password: formData.password,
           });
           showNotification(
-            `Welcome aboard, ${formData.name.trim()}! Redirecting to tracker...`,
+            `Welcome aboard, ${formData.name.trim()}! Opening your dashboard…`,
           );
         } else {
           await login({ email, password: formData.password });
@@ -157,7 +158,7 @@ export const AuthPageContent = () => {
         }
 
         // Only reached once the API accepted the credentials and tokens are stored.
-        router.push("/tracker");
+        router.push(APP_START_URL);
       },
       {
         onError: (error) => {
@@ -177,7 +178,7 @@ export const AuthPageContent = () => {
       async () => {
         const { user } = await loginWithGoogle({ credential });
         showNotification(`Welcome, ${user.name || user.email}!`);
-        router.push("/tracker");
+        router.push(APP_START_URL);
       },
       {
         onError: (error) => {

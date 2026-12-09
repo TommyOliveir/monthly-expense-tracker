@@ -59,6 +59,13 @@ export function groupRequests(requests: IMaintenanceRequest[]) {
   return { columns, closed };
 }
 
+/** Requests still waiting on a repair, urgent first, then oldest first. */
+export function getOpenRequests(requests: IMaintenanceRequest[]) {
+  return requests
+    .filter((request) => isBoardStatus(request.status))
+    .sort(compareOpenRequests);
+}
+
 export function filterRequestsByUnit(
   requests: IMaintenanceRequest[],
   unitId: string | null,
