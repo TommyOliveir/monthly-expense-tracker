@@ -7,7 +7,7 @@ import {
 import { PrismaService } from '@/prisma/prisma.service'; // Adjust path if needed
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
-import { Prisma } from '@prisma/client';
+import { isUniqueViolation } from '@/common/prisma/is-unique-violation';
 
 @Injectable()
 export class CategoryService {
@@ -31,10 +31,7 @@ export class CategoryService {
       //     throw error;
       //   }
     } catch (error: unknown) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (isUniqueViolation(error)) {
         throw new ConflictException(
           'A category with this name already exists.',
         );
@@ -90,10 +87,7 @@ export class CategoryService {
       //   }
       // }
     } catch (error: unknown) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (isUniqueViolation(error)) {
         throw new ConflictException(
           'A category with this name already exists.',
         );

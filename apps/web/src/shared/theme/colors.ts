@@ -1,7 +1,7 @@
-// Mirrors --background / --brand / --brand-foreground / --primary in globals.css.
+// Mirrors --background / --brand / --brand-foreground / --foreground in globals.css.
 export const APP_COLORS = {
-  background: "#faf5ec",
-  brand: "#c96f4a",
-  brandDeep: "#a4522f",
-  ink: "#2c2115",
+  background: "#faf6ee",
+  brand: "#1f6f78",
+  brandDeep: "#17565d",
+  ink: "#1d2b2e",
 } as const;

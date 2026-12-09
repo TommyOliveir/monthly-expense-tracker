@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LogOutIcon, MenuIcon } from "lucide-react";
+import { InfoIcon, LogOutIcon, MenuIcon } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Sheet,
@@ -14,15 +14,15 @@ import {
   SheetTrigger,
 } from "@/shared/components/ui/sheet";
 import { cn } from "@/shared/lib/utils";
-
-interface INavLink {
-  href: string;
-  label: string;
-}
+import type { INavGroup } from "../types/navigation";
+import { isNavItemActive } from "../utils/isNavItemActive";
+import { NavGroupList } from "./NavGroupList";
 
 interface IMobileNavMenuProps {
-  links: ReadonlyArray<INavLink>;
+  groups: ReadonlyArray<INavGroup>;
   pathname: string;
+  // Where the trigger shows, e.g. "lg:hidden" next to the desktop sidebar.
+  triggerClassName?: string;
   displayName: string;
   email?: string;
   onLogout: () => void;
@@ -30,8 +30,9 @@ interface IMobileNavMenuProps {
 }
 
 export const MobileNavMenu = ({
-  links,
+  groups,
   pathname,
+  triggerClassName,
   displayName,
   email,
   onLogout,
@@ -47,7 +48,7 @@ export const MobileNavMenu = ({
         render={
           <Button
             variant="ghost"
-            className="size-10 p-0 sm:hidden"
+            className={cn("size-10 p-0", triggerClassName)}
             aria-label="Open menu"
           />
         }
@@ -78,30 +79,26 @@ export const MobileNavMenu = ({
           </div>
         </SheetHeader>
 
-        <nav aria-label="Main" className="p-2">
-          <ul className="flex flex-col gap-1">
-            {links.map((link) => {
-              const isActive = pathname === link.href;
-              return (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={closeMenu}
-                    className={cn(
-                      "flex h-11 items-center rounded-md px-3 text-base font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
-                      isActive && "bg-muted text-foreground",
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <nav aria-label="Main" className="flex-1 overflow-y-auto p-3">
+          <NavGroupList
+            groups={groups}
+            pathname={pathname}
+            onNavigate={closeMenu}
+          />
         </nav>
 
-        <SheetFooter className="border-t">
+        <SheetFooter className="gap-1 border-t">
+          <Link
+            href="/about"
+            aria-current={
+              isNavItemActive(pathname, "/about") ? "page" : undefined
+            }
+            onClick={closeMenu}
+            className="flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <InfoIcon aria-hidden className="size-4" />
+            About IPON
+          </Link>
           <Button
             variant="destructive"
             className="h-11 w-full justify-start"

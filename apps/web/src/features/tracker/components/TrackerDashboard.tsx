@@ -28,7 +28,7 @@ import { ExpenseList } from "@/features/expense/components/ExpenseList";
 import type { IExpenseWithCategory } from "@/features/expense/types/expense";
 import { groupExpensesByDay } from "@/features/expense/utils/groupExpensesByDay";
 import { AddExpenseBar } from "./AddExpenseBar";
-import { RetryAlert } from "./RetryAlert";
+import { RetryAlert } from "@/shared/components/RetryAlert";
 import { StatCard } from "./StatCard";
 import { TrackerHeader } from "./TrackerHeader";
 import { TrackerContentLoading } from "./TrackerContentLoading";

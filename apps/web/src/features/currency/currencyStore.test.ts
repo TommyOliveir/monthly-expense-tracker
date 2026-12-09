@@ -9,20 +9,20 @@ describe("currencyStore", () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  it("should default to USD when nothing is stored", async () => {
+  it("should default to PHP when nothing is stored", async () => {
     const store = await loadStore();
-    expect(store.getCurrency()).toBe("USD");
+    expect(store.getCurrency()).toBe("PHP");
   });
 
   it("should restore a stored currency and ignore unsupported values", async () => {
-    localStorage.setItem("currency", "PHP");
-    expect((await loadStore()).getCurrency()).toBe("PHP");
+    localStorage.setItem("currency", "EUR");
+    expect((await loadStore()).getCurrency()).toBe("EUR");
 
     localStorage.setItem("currency", "HUF");
     expect((await loadStore()).getCurrency()).toBe("HUF");
 
     localStorage.setItem("currency", "DOGE");
-    expect((await loadStore()).getCurrency()).toBe("USD");
+    expect((await loadStore()).getCurrency()).toBe("PHP");
   });
 
   it("should persist changes and notify subscribers", async () => {

@@ -11,8 +11,8 @@ describe("web app manifest", () => {
       start_url: "/tracker",
       scope: "/",
       display: "standalone",
-      background_color: "#faf5ec",
-      theme_color: "#faf5ec",
+      background_color: "#faf6ee",
+      theme_color: "#faf6ee",
     });
   });
 

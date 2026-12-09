@@ -1,7 +1,7 @@
 import type { IYearMonth } from "./yearMonth";
 
 // A fixed locale keeps formatting identical between server and client renders.
-const LOCALE = "en-US";
+const LOCALE = "en-PH";
 
 export function formatCurrency(amount: number, currency: string): string {
   return new Intl.NumberFormat(LOCALE, { style: "currency", currency }).format(
@@ -45,4 +45,17 @@ export function formatCalendarDate(isoDate: string): string {
     day: "numeric",
     timeZone: "UTC",
   }).format(new Date(isoDate));
+}
+
+/**
+ * Moments in time (createdAt, uploads) are shown as the date in the
+ * Philippines, where the properties are, whatever the device's time zone.
+ */
+export function formatManilaDate(isoTimestamp: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "Asia/Manila",
+  }).format(new Date(isoTimestamp));
 }

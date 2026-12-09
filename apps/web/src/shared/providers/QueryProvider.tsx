@@ -1,6 +1,9 @@
 "use client";
 
-import { QueryClient } from "@tanstack/react-query";
+import {
+  defaultShouldDehydrateQuery,
+  QueryClient,
+} from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -11,7 +14,7 @@ import {
 } from "./queryCacheStorage";
 
 // Bump when a cached response shape changes, so old caches are dropped.
-const QUERY_CACHE_VERSION = "1";
+const QUERY_CACHE_VERSION = "2";
 // How long saved data is shown on open. Matches the refresh token's 30-day
 // sliding lifetime (REFRESH_TOKEN_TTL_DAYS in the API): after that long away
 // you have to log in again anyway. A shorter window meant anyone who skipped
@@ -67,6 +70,12 @@ export const QueryProvider = ({ children }: IQueryProviderProps) => {
         persister,
         maxAge: CACHE_MAX_AGE_MS,
         buster: QUERY_CACHE_VERSION,
+        dehydrateOptions: {
+          // Queries with `meta: { persist: false }` (e.g. files with signed
+          // URLs that expire in minutes) stay in memory only.
+          shouldDehydrateQuery: (query) =>
+            defaultShouldDehydrateQuery(query) && query.meta?.persist !== false,
+        },
       }}
     >
       {children}

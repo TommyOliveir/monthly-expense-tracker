@@ -1,7 +1,7 @@
 // IPON Ledger service worker: offline app shell.
 // Bump CACHE_VERSION when this file's caching rules change; old caches are
 // deleted on activate. Hashed /_next/static files never need a bump.
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE_PREFIX = "ipon-shell-";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";

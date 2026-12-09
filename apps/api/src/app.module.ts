@@ -7,6 +7,9 @@ import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { BudgetModule } from './budget/budget.module';
 import { CategoryModule } from './category/category.module';
+import { PropertyModule } from './property/property.module';
+import { UnitModule } from './unit/unit.module';
+import { AttachmentModule } from './attachment/attachment.module';
 import { ConfigModule } from '@nestjs/config';
 
 // Feature controllers and services belong to their own modules, and
@@ -21,6 +24,9 @@ import { ConfigModule } from '@nestjs/config';
     UserModule,
     BudgetModule,
     CategoryModule,
+    PropertyModule,
+    UnitModule,
+    AttachmentModule,
     ConfigModule.forRoot({
       isGlobal: true, // Makes ConfigModule available across all modules without re-importing
     }),

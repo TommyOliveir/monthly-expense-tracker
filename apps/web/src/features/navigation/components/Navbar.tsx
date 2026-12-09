@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOutIcon } from "lucide-react";
+import { InfoIcon, LogOutIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 import {
@@ -17,12 +17,9 @@ import {
 import { cn } from "@/shared/lib/utils";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useLogout } from "@/features/auth/hooks/useLogout";
+import { NAV_GROUPS } from "../navItems";
+import { isNavItemActive } from "../utils/isNavItemActive";
 import { MobileNavMenu } from "./MobileNavMenu";
-
-const APP_LINKS = [
-  { href: "/tracker", label: "Tracker" },
-  { href: "/about", label: "About" },
-] as const;
 
 export const Navbar = () => {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -46,44 +43,24 @@ export const Navbar = () => {
   };
 
   const displayName = user?.name || user?.email || "Account";
+  // App pages show the sidebar on desktop, so the menu button is only needed
+  // there on smaller screens. Elsewhere (home, about) it stays visible.
+  const hasSidebar = NAV_GROUPS.some((group) =>
+    group.items.some((item) => isNavItemActive(pathname, item.href)),
+  );
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
-          <Link
-            href="/"
-            className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <span aria-hidden className="size-2.5 rounded-full bg-brand" />
-            <span className="text-sm font-semibold tracking-[0.2em] uppercase">
-              IPON Ledger
-            </span>
-          </Link>
-
-          {isAuthenticated && (
-            <ul className="hidden items-center gap-1 sm:flex">
-              {APP_LINKS.map((link) => {
-                const isActive = pathname === link.href;
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      aria-current={isActive ? "page" : undefined}
-                      className={cn(
-                        buttonVariants({ variant: "ghost" }),
-                        "h-9 px-3 text-muted-foreground",
-                        isActive && "bg-muted text-foreground",
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+      <div className="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <span aria-hidden className="size-2.5 rounded-full bg-brand" />
+          <span className="text-sm font-semibold tracking-[0.2em] uppercase">
+            IPON Ledger
+          </span>
+        </Link>
 
         {/* Hide auth actions until the stored session is hydrated to avoid a flash */}
         {!isLoading && (
@@ -91,14 +68,15 @@ export const Navbar = () => {
             {isAuthenticated ? (
               <>
                 <MobileNavMenu
-                  links={APP_LINKS}
+                  groups={NAV_GROUPS}
                   pathname={pathname}
+                  triggerClassName={hasSidebar ? "lg:hidden" : undefined}
                   displayName={displayName}
                   email={user?.email}
                   onLogout={handleLogout}
                   isLoggingOut={isLoggingOut}
                 />
-                <div className="hidden sm:flex">
+                <div className="hidden lg:flex">
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
@@ -125,6 +103,13 @@ export const Navbar = () => {
                         </DropdownMenuLabel>
                       </DropdownMenuGroup>
                       <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        className="h-9"
+                        render={<Link href="/about" />}
+                      >
+                        <InfoIcon aria-hidden />
+                        About IPON
+                      </DropdownMenuItem>
                       <DropdownMenuItem
                         variant="destructive"
                         className="h-9"

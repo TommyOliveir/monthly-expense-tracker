@@ -4,7 +4,7 @@ import { ApiError } from "@/shared/api/client";
 import type { IYearMonth } from "@/shared/lib/yearMonth";
 import type { IBudgetSummary } from "@/features/budget/types/budget";
 import { TrackerDashboard } from "./TrackerDashboard";
-import { SLOW_LOAD_HINT_DELAY_MS } from "./TrackerContentLoading";
+import { SLOW_LOAD_HINT_DELAY_MS } from "@/shared/hooks/useSlowLoadHint";
 import { makeCategory } from "@/features/category/test-fixtures/categoryFixtures";
 import { makeExpense } from "@/features/expense/test-fixtures/expenseFixtures";
 

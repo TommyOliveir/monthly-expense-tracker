@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatCalendarDate,
   formatCurrency,
+  formatManilaDate,
   formatMonthLabel,
   formatPercent,
   getCurrencySymbol,
@@ -28,5 +29,10 @@ describe("format helpers", () => {
 
   it("should format stored UTC-midnight dates without shifting the day", () => {
     expect(formatCalendarDate("2026-11-02T00:00:00.000Z")).toBe("Mon, Nov 2");
+  });
+
+  it("should show a timestamp as the date in Manila", () => {
+    // 4:30 PM UTC on Dec 7 is already 12:30 AM on Dec 8 in Manila.
+    expect(formatManilaDate("2026-12-07T16:30:00.000Z")).toBe("Dec 8, 2026");
   });
 });

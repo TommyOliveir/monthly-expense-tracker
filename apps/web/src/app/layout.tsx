@@ -51,7 +51,7 @@ export const viewport: Viewport = {
 const RootLayout = ({ children }: LayoutProps<"/">) => {
   return (
     <html
-      lang="en"
+      lang="en-PH"
       className={`${inter.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

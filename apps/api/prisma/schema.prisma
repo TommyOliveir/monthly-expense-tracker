@@ -28,6 +28,10 @@ model User {
   categories Category[]
   sessions   Session[]
 
+  properties  Property[]
+  units       Unit[]
+  attachments Attachment[]
+
   @@map("users")
 }
 
@@ -99,4 +103,116 @@ model Expense {
 
   @@index([userId, year, month]) // Index for fast monthly spending queries
   @@map("expenses")
+}
+
+// ------------------------------------------------------
+// Rentals
+// ------------------------------------------------------
+enum PropertyType {
+  CONDO
+  HOUSE
+  APARTMENT
+  ROOM
+}
+
+enum UnitStatus {
+  VACANT
+  OCCUPIED
+  MAINTENANCE
+  UNLISTED
+}
+
+model Property {
+  id          String       @id @default(uuid())
+  name        String
+  type        PropertyType @default(CONDO)
+  addressLine String
+  barangay    String?
+  city        String       @default("Iloilo City")
+  province    String       @default("Iloilo")
+  notes       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  units       Unit[]
+  attachments Attachment[]
+
+  @@unique([userId, name])
+  @@map("properties")
+}
+
+model Unit {
+  id                 String     @id @default(uuid())
+  label              String // e.g. "12B" or "Room 3"
+  floor              Int?
+  areaSqm            Decimal?   @db.Decimal(8, 2)
+  bedrooms           Int?
+  bathrooms          Int?
+  furnished          Boolean    @default(false)
+  status             UnitStatus @default(VACANT)
+  defaultMonthlyRent Decimal?   @db.Decimal(12, 2)
+  defaultNightlyRate Decimal?   @db.Decimal(12, 2)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  // Copied from the property so ownership checks need no join.
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  attachments Attachment[]
+
+  @@unique([propertyId, label])
+  @@index([userId])
+  @@map("units")
+}
+
+// ------------------------------------------------------
+// Files in Cloudflare R2
+// ------------------------------------------------------
+enum AttachmentKind {
+  PROPERTY_PHOTO
+  PROPERTY_DOCUMENT
+  LEASE_DOCUMENT
+  MAINTENANCE_PHOTO
+}
+
+enum AttachmentStatus {
+  PENDING // row created and upload URL issued, file not confirmed yet
+  READY // the object exists in R2
+}
+
+// One row per file. Exactly one parent foreign key is set (a CHECK constraint
+// in the migration enforces it); later phases add leaseId and
+// maintenanceRequestId.
+model Attachment {
+  id          String           @id @default(uuid())
+  kind        AttachmentKind
+  status      AttachmentStatus @default(PENDING)
+  key         String           @unique
+  fileName    String
+  contentType String
+  sizeBytes   Int
+  caption     String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  propertyId String?
+  property   Property? @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  unitId String?
+  unit   Unit?   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, kind])
+  @@index([unitId, kind])
+  @@index([userId])
+  @@map("attachments")
 }

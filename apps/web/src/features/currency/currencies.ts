@@ -12,7 +12,7 @@ export const SUPPORTED_CURRENCIES = [
 
 export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number]["code"];
 
-export const DEFAULT_CURRENCY: CurrencyCode = "USD";
+export const DEFAULT_CURRENCY: CurrencyCode = "PHP";
 
 export function isCurrencyCode(value: unknown): value is CurrencyCode {
   return SUPPORTED_CURRENCIES.some((currency) => currency.code === value);

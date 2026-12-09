@@ -1,11 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { NAV_GROUPS } from "../navItems";
 import { MobileNavMenu } from "./MobileNavMenu";
-
-const LINKS = [
-  { href: "/tracker", label: "Tracker" },
-  { href: "/about", label: "About" },
-] as const;
 
 interface IRenderOptions {
   onLogout?: () => void;
@@ -18,8 +14,8 @@ function renderMenu({
 }: IRenderOptions = {}) {
   render(
     <MobileNavMenu
-      links={LINKS}
-      pathname="/tracker"
+      groups={NAV_GROUPS}
+      pathname="/properties/0b6c"
       displayName="Juan Dela Cruz"
       email="juan@example.com"
       onLogout={onLogout}
@@ -34,7 +30,7 @@ async function openMenu() {
 }
 
 describe("MobileNavMenu", () => {
-  it("should open a drawer with the user and navigation links", async () => {
+  it("should open a drawer with the user and grouped navigation links", async () => {
     renderMenu();
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -42,19 +38,23 @@ describe("MobileNavMenu", () => {
 
     expect(dialog).toHaveTextContent("Juan Dela Cruz");
     expect(dialog).toHaveTextContent("juan@example.com");
-    expect(screen.getByRole("link", { name: "Tracker" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "About" })).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Rentals");
+    expect(dialog).toHaveTextContent("Personal");
+    expect(screen.getByRole("link", { name: "Expenses" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "About IPON" }),
+    ).toBeInTheDocument();
   });
 
-  it("should mark the current route as active", async () => {
+  it("should mark the section of the current route as active", async () => {
     renderMenu();
     await openMenu();
 
-    expect(screen.getByRole("link", { name: "Tracker" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Properties" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("link", { name: "About" })).not.toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Expenses" })).not.toHaveAttribute(
       "aria-current",
     );
   });
@@ -63,7 +63,7 @@ describe("MobileNavMenu", () => {
     renderMenu();
     await openMenu();
 
-    fireEvent.click(screen.getByRole("link", { name: "About" }));
+    fireEvent.click(screen.getByRole("link", { name: "Expenses" }));
 
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
