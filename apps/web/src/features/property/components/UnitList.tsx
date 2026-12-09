@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, Trash2Icon, WrenchIcon } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { describeBookingDates } from "@/shared/lib/describeBookingDates";
 import { RENT_CURRENCY } from "@/shared/constants/rentCurrency";
@@ -28,6 +28,10 @@ function describeUnit(unit: IUnit) {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+function describeOpenRepairs(count: number) {
+  return count === 1 ? "1 open repair" : `${count} open repairs`;
 }
 
 function describeRent(unit: IUnit) {
@@ -97,6 +101,15 @@ export const UnitList = ({ units, onEdit, onDelete }: IUnitListProps) => {
                   booking={unit.nextBooking}
                   isCurrent={false}
                 />
+              )}
+              {unit.openRepairs > 0 && (
+                <Link
+                  href={`/maintenance?unit=${unit.id}`}
+                  className="inline-flex items-center gap-1 text-sm text-destructive underline-offset-4 hover:underline"
+                >
+                  <WrenchIcon aria-hidden className="size-3.5" />
+                  {describeOpenRepairs(unit.openRepairs)}
+                </Link>
               )}
             </div>
             {rent && (

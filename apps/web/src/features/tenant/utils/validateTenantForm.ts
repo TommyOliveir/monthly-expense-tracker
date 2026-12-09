@@ -1,3 +1,4 @@
+import { validatePhone } from "@/shared/lib/validatePhone";
 import type {
   IEmergencyContact,
   IEmergencyContactPayload,
@@ -16,7 +17,6 @@ const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_RELATIONSHIP_LENGTH = 50;
 const MAX_NOTES_LENGTH = 1000;
-const PHONE_PATTERN = /^\+?[0-9()\-\s]{7,20}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GOV_ID_LAST4_PATTERN = /^[A-Za-z0-9]{4}$/;
 
@@ -27,12 +27,6 @@ type TenantFormValidation =
 type EmergencyContactFormValidation =
   | { ok: true; payload: IEmergencyContactPayload }
   | { ok: false; errors: EmergencyContactFormErrors };
-
-function validatePhone(phone: string) {
-  if (!phone) return "Enter a phone number.";
-  if (!PHONE_PATTERN.test(phone)) return "Enter a number like 0917 123 4567.";
-  return undefined;
-}
 
 export function getTenantFormValues(tenant?: ITenant): ITenantFormValues {
   return {

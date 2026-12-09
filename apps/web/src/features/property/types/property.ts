@@ -24,6 +24,8 @@ export interface IUnit {
   defaultNightlyRate: number | null;
   currentBooking: IBookingSummary | null;
   nextBooking: IBookingSummary | null;
+  // Repairs not done or cancelled yet; they don't change the status.
+  openRepairs: number;
 }
 
 export interface IProperty {
@@ -56,6 +58,7 @@ export interface IUnitPayload extends Omit<
   | "manualStatus"
   | "currentBooking"
   | "nextBooking"
+  | "openRepairs"
 > {
   status: ManualUnitStatus;
 }

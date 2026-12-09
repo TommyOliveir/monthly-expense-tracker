@@ -16,6 +16,7 @@ export function makeUnit(overrides: Partial<IUnit> = {}) {
     defaultNightlyRate: null,
     currentBooking: null,
     nextBooking: null,
+    openRepairs: 0,
     ...overrides,
   } satisfies IUnit;
 }

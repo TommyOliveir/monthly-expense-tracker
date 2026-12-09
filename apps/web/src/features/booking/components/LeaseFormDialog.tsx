@@ -23,6 +23,7 @@ import { PESO, RENT_CURRENCY } from "@/shared/constants/rentCurrency";
 import { InputField } from "@/shared/components/InputField";
 import { OfflineSaveNotice } from "@/features/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
+import { UnitSelect } from "@/features/property/components/UnitSelect";
 import type { IUnit } from "@/features/property/types/property";
 import type { ILeaseWithUnit } from "../types/booking";
 import type { ILeaseFormValues, LeaseFormErrors } from "../types/bookingForm";
@@ -33,7 +34,6 @@ import {
   getSuggestedDeposit,
   validateLeaseForm,
 } from "../utils/validateLeaseForm";
-import { UnitSelect } from "./UnitSelect";
 
 interface ILeaseFormDialogProps {
   open: boolean;

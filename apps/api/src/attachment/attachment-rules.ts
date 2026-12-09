@@ -5,6 +5,7 @@ export const ATTACHMENT_PARENT_TYPES = [
   'UNIT',
   'LEASE',
   'PAYMENT',
+  'MAINTENANCE_REQUEST',
 ] as const;
 export type AttachmentParentType = (typeof ATTACHMENT_PARENT_TYPES)[number];
 
@@ -21,8 +22,6 @@ type KindRule = {
 };
 
 // Which parent each kind of file may belong to, and what it may contain.
-// Maintenance requests (phase 4) don't exist yet, so their photos accept no
-// parent for now.
 export const ATTACHMENT_RULES: Record<AttachmentKind, KindRule> = {
   PROPERTY_PHOTO: {
     parentTypes: ['PROPERTY', 'UNIT'],
@@ -40,7 +39,7 @@ export const ATTACHMENT_RULES: Record<AttachmentKind, KindRule> = {
     maxBytes: 20 * MB,
   },
   MAINTENANCE_PHOTO: {
-    parentTypes: [],
+    parentTypes: ['MAINTENANCE_REQUEST'],
     contentTypes: IMAGE_TYPES,
     maxBytes: 10 * MB,
   },

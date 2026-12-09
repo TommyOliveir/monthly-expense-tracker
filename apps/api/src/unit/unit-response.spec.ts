@@ -21,6 +21,7 @@ const unit = {
   updatedAt: today,
   leases: [],
   stays: [],
+  _count: { maintenanceRequests: 0 },
 };
 
 describe('toUnitResponse', () => {
@@ -72,5 +73,16 @@ describe('toUnitResponse', () => {
       defaultMonthlyRent: 18000,
       defaultNightlyRate: null,
     });
+  });
+
+  it('should count open repairs without changing the status', () => {
+    const result = toUnitResponse(
+      { ...unit, _count: { maintenanceRequests: 2 } },
+      today,
+    );
+
+    expect(result.openRepairs).toBe(2);
+    expect(result.status).toBe(UnitStatus.VACANT);
+    expect(result).not.toHaveProperty('_count');
   });
 });

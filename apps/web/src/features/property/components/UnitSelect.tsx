@@ -5,8 +5,8 @@ import {
   NativeSelectOptGroup,
   NativeSelectOption,
 } from "@/shared/components/ui/native-select";
-import { useProperties } from "@/features/property/hooks/useProperties";
-import type { IUnit } from "@/features/property/types/property";
+import type { IUnit } from "../types/property";
+import { useProperties } from "../hooks/useProperties";
 
 interface IUnitSelectProps {
   id: string;

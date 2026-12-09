@@ -27,6 +27,7 @@ import { PESO, RENT_CURRENCY } from "@/shared/constants/rentCurrency";
 import { InputField } from "@/shared/components/InputField";
 import { OfflineSaveNotice } from "@/features/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
+import { UnitSelect } from "@/features/property/components/UnitSelect";
 import type { IUnit } from "@/features/property/types/property";
 import type { IStayWithUnit, StaySource } from "../types/booking";
 import type { IStayFormValues, StayFormErrors } from "../types/bookingForm";
@@ -38,7 +39,6 @@ import {
   getStayTotal,
   validateStayForm,
 } from "../utils/validateStayForm";
-import { UnitSelect } from "./UnitSelect";
 
 interface IStayFormDialogProps {
   open: boolean;

@@ -32,3 +32,12 @@ export function parseAmount(input: string): ParsedAmount {
 
   return { ok: true, value };
 }
+
+type ParsedOptionalAmount =
+  { ok: true; value: number | null } | { ok: false; error: string };
+
+/** An amount that may be left empty, which gives null ("not set"). */
+export function parseAmountOrNull(input: string): ParsedOptionalAmount {
+  if (!input.trim()) return { ok: true, value: null };
+  return parseAmount(input);
+}

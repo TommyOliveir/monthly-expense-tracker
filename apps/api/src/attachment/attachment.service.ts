@@ -29,6 +29,7 @@ const PARENT_NOT_FOUND: Record<AttachmentParentType, string> = {
   UNIT: 'Unit not found.',
   LEASE: 'Lease not found.',
   PAYMENT: 'Payment not found.',
+  MAINTENANCE_REQUEST: 'Maintenance request not found.',
 };
 
 const PARENT_COLUMN = {
@@ -36,6 +37,7 @@ const PARENT_COLUMN = {
   UNIT: 'unitId',
   LEASE: 'leaseId',
   PAYMENT: 'paymentId',
+  MAINTENANCE_REQUEST: 'maintenanceRequestId',
 } as const satisfies Record<AttachmentParentType, keyof Attachment>;
 
 // The R2 key and the owner stay on the server; the browser gets a signed URL.
@@ -75,6 +77,8 @@ export class AttachmentService {
         return this.prisma.lease.findFirst({ where, select });
       case 'PAYMENT':
         return this.prisma.payment.findFirst({ where, select });
+      case 'MAINTENANCE_REQUEST':
+        return this.prisma.maintenanceRequest.findFirst({ where, select });
     }
   }
 
@@ -230,7 +234,13 @@ export class AttachmentService {
   // the rows, and the caller then removes these objects from R2.
   async findKeysForProperty(propertyId: string) {
     const attachments = await this.prisma.attachment.findMany({
-      where: { OR: [{ propertyId }, { unit: { propertyId } }] },
+      where: {
+        OR: [
+          { propertyId },
+          { unit: { propertyId } },
+          { maintenanceRequest: { unit: { propertyId } } },
+        ],
+      },
       select: { key: true },
     });
     return attachments.map((attachment) => attachment.key);
@@ -246,7 +256,7 @@ export class AttachmentService {
 
   async findKeysForUnit(unitId: string) {
     const attachments = await this.prisma.attachment.findMany({
-      where: { unitId },
+      where: { OR: [{ unitId }, { maintenanceRequest: { unitId } }] },
       select: { key: true },
     });
     return attachments.map((attachment) => attachment.key);
@@ -255,6 +265,14 @@ export class AttachmentService {
   async findKeysForPayment(paymentId: string) {
     const attachments = await this.prisma.attachment.findMany({
       where: { paymentId },
+      select: { key: true },
+    });
+    return attachments.map((attachment) => attachment.key);
+  }
+
+  async findKeysForMaintenanceRequest(maintenanceRequestId: string) {
+    const attachments = await this.prisma.attachment.findMany({
+      where: { maintenanceRequestId },
       select: { key: true },
     });
     return attachments.map((attachment) => attachment.key);

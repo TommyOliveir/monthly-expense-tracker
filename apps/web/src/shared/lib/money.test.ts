@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAmount } from "./money";
+import { parseAmount, parseAmountOrNull } from "./money";
 
 describe("parseAmount", () => {
   it.each([
@@ -23,5 +23,19 @@ describe("parseAmount", () => {
     ["10000000000", "That amount is too large."],
   ])("should reject %j", (input, error) => {
     expect(parseAmount(input)).toEqual({ ok: false, error });
+  });
+});
+
+describe("parseAmountOrNull", () => {
+  it("should treat an empty field as not set", () => {
+    expect(parseAmountOrNull("  ")).toEqual({ ok: true, value: null });
+  });
+
+  it("should parse an amount like parseAmount", () => {
+    expect(parseAmountOrNull("1,500")).toEqual({ ok: true, value: 1500 });
+    expect(parseAmountOrNull("abc")).toEqual({
+      ok: false,
+      error: "Enter a valid number, like 12.50.",
+    });
   });
 });

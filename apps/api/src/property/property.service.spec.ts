@@ -16,6 +16,7 @@ const unit = {
   status: 'VACANT',
   leases: [],
   stays: [],
+  _count: { maintenanceRequests: 0 },
 };
 
 const property = {

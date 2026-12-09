@@ -6,9 +6,10 @@ import {
   isCalendarDate,
   toDateInput,
 } from "@/shared/lib/calendarDate";
+import { parseWholeNumber } from "@/shared/lib/parseNumber";
 import type { IStayWithUnit, IUpdateStayPayload } from "../types/booking";
 import type { IStayFormValues, StayFormErrors } from "../types/bookingForm";
-import { parseOptionalAmount, parseWholeNumber } from "./parseFormNumber";
+import { parseAmountOrDefault } from "./parseAmountOrDefault";
 
 const MAX_NOTES_LENGTH = 1000;
 
@@ -37,7 +38,7 @@ export function getStayTotal(values: IStayFormValues) {
   }
   const nights = countNights(values.checkIn, values.checkOut);
   const rate = parseAmount(values.nightlyRate);
-  const cleaningFee = parseOptionalAmount(values.cleaningFee, 0);
+  const cleaningFee = parseAmountOrDefault(values.cleaningFee, 0);
   if (nights < 1 || !rate.ok || !cleaningFee.ok) return null;
   return {
     nights,
@@ -58,7 +59,7 @@ export function validateStayForm(values: IStayFormValues): StayFormValidation {
 
   const nightlyRate = parseAmount(values.nightlyRate);
   const guests = parseWholeNumber(values.guests, 1, 50);
-  const cleaningFee = parseOptionalAmount(values.cleaningFee, 0);
+  const cleaningFee = parseAmountOrDefault(values.cleaningFee, 0);
   const notes = values.notes.trim();
 
   if (!nightlyRate.ok) errors.nightlyRate = nightlyRate.error;

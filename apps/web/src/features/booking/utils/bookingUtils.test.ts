@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeLease, makeStay } from "../test-fixtures/bookingFixtures";
 import { getLeaseState } from "./bookingLabels";
-import { parseOptionalAmount } from "./parseFormNumber";
+import { parseAmountOrDefault } from "./parseAmountOrDefault";
 import { getLeaseFormValues, validateLeaseForm } from "./validateLeaseForm";
 import {
   getStayFormValues,
@@ -9,10 +9,10 @@ import {
   validateStayForm,
 } from "./validateStayForm";
 
-describe("parseOptionalAmount", () => {
+describe("parseAmountOrDefault", () => {
   it("should allow zero and fall back when empty", () => {
-    expect(parseOptionalAmount("0", 99)).toEqual({ ok: true, value: 0 });
-    expect(parseOptionalAmount(" ", 99)).toEqual({ ok: true, value: 99 });
+    expect(parseAmountOrDefault("0", 99)).toEqual({ ok: true, value: 0 });
+    expect(parseAmountOrDefault(" ", 99)).toEqual({ ok: true, value: 99 });
   });
 });
 

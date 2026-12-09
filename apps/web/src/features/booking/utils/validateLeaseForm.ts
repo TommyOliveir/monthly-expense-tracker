@@ -4,9 +4,10 @@ import {
   isCalendarDate,
   toDateInput,
 } from "@/shared/lib/calendarDate";
+import { parseWholeNumber } from "@/shared/lib/parseNumber";
 import type { ILeaseWithUnit, IUpdateLeasePayload } from "../types/booking";
 import type { ILeaseFormValues, LeaseFormErrors } from "../types/bookingForm";
-import { parseOptionalAmount, parseWholeNumber } from "./parseFormNumber";
+import { parseAmountOrDefault } from "./parseAmountOrDefault";
 
 const MAX_NOTES_LENGTH = 1000;
 
@@ -57,7 +58,7 @@ export function validateLeaseForm(
   const dueDay = parseWholeNumber(values.dueDay, 1, 28);
   const advanceMonths = parseWholeNumber(values.advanceMonths, 0, 12);
   const depositMonths = parseWholeNumber(values.depositMonths, 0, 12);
-  const depositAmount = parseOptionalAmount(
+  const depositAmount = parseAmountOrDefault(
     values.depositAmount,
     getSuggestedDeposit(values) ?? 0,
   );

@@ -6,10 +6,9 @@ import {
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AttachmentService } from '@/attachment/attachment.service';
-import { liveBookingsInclude } from '@/booking/booking-timeline';
 import { getManilaToday } from '@/common/dates/calendar-date';
 import { isUniqueViolation } from '@/common/prisma/is-unique-violation';
-import { toUnitResponse } from '@/unit/unit-response';
+import { toUnitResponse, unitInclude } from '@/unit/unit-response';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
 
@@ -17,7 +16,7 @@ const DUPLICATE_NAME = 'You already have a property with that name.';
 
 function withUnits(today: Date) {
   return {
-    units: { orderBy: { label: 'asc' }, include: liveBookingsInclude(today) },
+    units: { orderBy: { label: 'asc' }, include: unitInclude(today) },
   } satisfies Prisma.PropertyInclude;
 }
 

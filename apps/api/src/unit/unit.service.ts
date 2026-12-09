@@ -5,12 +5,11 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AttachmentService } from '@/attachment/attachment.service';
-import { liveBookingsInclude } from '@/booking/booking-timeline';
 import { getManilaToday } from '@/common/dates/calendar-date';
 import { isUniqueViolation } from '@/common/prisma/is-unique-violation';
 import { CreateUnitDto } from './dto/create-unit.dto';
 import { UpdateUnitDto } from './dto/update-unit.dto';
-import { toUnitResponse } from './unit-response';
+import { toUnitResponse, unitInclude } from './unit-response';
 
 const DUPLICATE_LABEL = 'This property already has a unit with that label.';
 
@@ -44,7 +43,7 @@ export class UnitService {
       const today = getManilaToday();
       const unit = await this.prisma.unit.create({
         data: { ...dto, propertyId, userId },
-        include: liveBookingsInclude(today),
+        include: unitInclude(today),
       });
       return toUnitResponse(unit, today);
     } catch (error: unknown) {
@@ -63,7 +62,7 @@ export class UnitService {
       const unit = await this.prisma.unit.update({
         where: { id },
         data: dto,
-        include: liveBookingsInclude(today),
+        include: unitInclude(today),
       });
       return toUnitResponse(unit, today);
     } catch (error: unknown) {
