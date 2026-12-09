@@ -1,6 +1,12 @@
+import type { IBookingSummary } from "@/shared/types/booking";
+
 export type PropertyType = "CONDO" | "HOUSE" | "APARTMENT" | "ROOM";
 
-export type UnitStatus = "VACANT" | "OCCUPIED" | "MAINTENANCE" | "UNLISTED";
+// Set by hand. The API reports OCCUPIED instead while a lease or stay covers
+// today.
+export type ManualUnitStatus = "VACANT" | "MAINTENANCE" | "UNLISTED";
+
+export type UnitStatus = ManualUnitStatus | "OCCUPIED";
 
 export interface IUnit {
   id: string;
@@ -12,8 +18,12 @@ export interface IUnit {
   bathrooms: number | null;
   furnished: boolean;
   status: UnitStatus;
+  // What the owner set; `status` shows OCCUPIED over it.
+  manualStatus: ManualUnitStatus;
   defaultMonthlyRent: number | null;
   defaultNightlyRate: number | null;
+  currentBooking: IBookingSummary | null;
+  nextBooking: IBookingSummary | null;
 }
 
 export interface IProperty {
@@ -38,4 +48,14 @@ export interface IPropertyPayload {
   notes: string | null;
 }
 
-export type IUnitPayload = Omit<IUnit, "id" | "propertyId">;
+export interface IUnitPayload extends Omit<
+  IUnit,
+  | "id"
+  | "propertyId"
+  | "status"
+  | "manualStatus"
+  | "currentBooking"
+  | "nextBooking"
+> {
+  status: ManualUnitStatus;
+}

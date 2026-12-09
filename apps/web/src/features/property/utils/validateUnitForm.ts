@@ -17,7 +17,7 @@ function toInput(value: number | null) {
 export function getUnitFormValues(unit?: IUnit): IUnitFormValues {
   return {
     label: unit?.label ?? "",
-    status: unit?.status ?? "VACANT",
+    status: unit?.manualStatus ?? "VACANT",
     floor: toInput(unit?.floor ?? null),
     areaSqm: toInput(unit?.areaSqm ?? null),
     bedrooms: toInput(unit?.bedrooms ?? null),

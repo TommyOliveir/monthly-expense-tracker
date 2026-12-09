@@ -21,7 +21,7 @@ Follow these rules for every feature, component, service, API, and refactoring t
 - Always prefer explicit and meaningful types.
 - Use `unknown` when the type is genuinely unknown, and narrow it safely before using it.
 - Avoid unnecessary type assertions and unsafe casts.
-- Object shapes are `interface`s whose names start with `I` (`interface IYearMonth { … }`, `interface IAuthState { … }`). `type` stays for unions, utility types and other aliases (`type CurrencyCode = …`, `type IFormProps = Omit<IDialogProps, "open">`). Interfaces that augment a library's types keep the library's name (`interface Window`).
+- Object shapes are `interface`s whose names start with `I` (`interface IYearMonth { … }`, `interface IAuthState { … }`). `type` stays for unions, utility types and other aliases (`type CurrencyCode = …`, `type IUpdateLeasePayload = Omit<ILeasePayload, "unitId" | "tenantId">`), never for component props (see §7). Interfaces that augment a library's types keep the library's name (`interface Window`).
 - Define all types, interfaces, and enums outside React components and functions.
 - Never declare types or interfaces inside a component body.
 - Do not duplicate type definitions.

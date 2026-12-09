@@ -4,7 +4,7 @@ export type AttachmentKind =
   | "LEASE_DOCUMENT"
   | "MAINTENANCE_PHOTO";
 
-type AttachmentParentType = "PROPERTY" | "UNIT";
+type AttachmentParentType = "PROPERTY" | "UNIT" | "LEASE";
 
 export interface IAttachment {
   id: string;

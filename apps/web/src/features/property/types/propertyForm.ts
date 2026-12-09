@@ -1,4 +1,4 @@
-import type { PropertyType, UnitStatus } from "./property";
+import type { ManualUnitStatus, PropertyType } from "./property";
 
 export interface IPropertyFormValues {
   name: string;
@@ -17,7 +17,7 @@ export type PropertyFormErrors = Partial<
 // Number fields stay strings while typing; an empty one means "not set".
 export interface IUnitFormValues {
   label: string;
-  status: UnitStatus;
+  status: ManualUnitStatus;
   floor: string;
   areaSqm: string;
   bedrooms: string;

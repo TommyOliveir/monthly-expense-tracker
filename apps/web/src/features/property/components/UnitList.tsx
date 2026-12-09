@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { describeBookingDates } from "@/shared/lib/describeBookingDates";
+import { RENT_CURRENCY } from "@/shared/constants/rentCurrency";
 import { formatCurrency } from "@/shared/lib/format";
+import type { IBookingSummary } from "@/shared/types/booking";
 import type { IUnit } from "../types/property";
-import { RENT_CURRENCY } from "../utils/propertyLabels";
 import { UnitStatusBadge } from "./UnitStatusBadge";
 
 interface IUnitListProps {
@@ -40,6 +43,28 @@ function describeRent(unit: IUnit) {
     .join(" · ");
 }
 
+interface IBookingLineProps {
+  label: string;
+  booking: IBookingSummary;
+  isCurrent: boolean;
+}
+
+const BookingLine = ({ label, booking, isCurrent }: IBookingLineProps) => {
+  return (
+    <span className="text-sm text-muted-foreground">
+      {label}{" "}
+      <Link
+        href={`/tenants/${booking.tenantId}`}
+        className="font-medium text-foreground underline-offset-4 hover:underline"
+      >
+        {booking.tenantName}
+      </Link>{" "}
+      · {booking.kind === "STAY" ? "stay" : "lease"},{" "}
+      {describeBookingDates(booking, isCurrent)}
+    </span>
+  );
+};
+
 export const UnitList = ({ units, onEdit, onDelete }: IUnitListProps) => {
   return (
     <ul className="divide-y rounded-xl border bg-card">
@@ -58,6 +83,20 @@ export const UnitList = ({ units, onEdit, onDelete }: IUnitListProps) => {
               </div>
               {details && (
                 <span className="text-sm text-muted-foreground">{details}</span>
+              )}
+              {unit.currentBooking && (
+                <BookingLine
+                  label="Now:"
+                  booking={unit.currentBooking}
+                  isCurrent
+                />
+              )}
+              {unit.nextBooking && (
+                <BookingLine
+                  label="Next:"
+                  booking={unit.nextBooking}
+                  isCurrent={false}
+                />
               )}
             </div>
             {rent && (

@@ -24,9 +24,16 @@ import { UpdateAttachmentDto } from './dto/update-attachment.dto';
 
 const ATTACHMENT_NOT_FOUND = 'File not found.';
 
+const PARENT_NOT_FOUND: Record<AttachmentParentType, string> = {
+  PROPERTY: 'Property not found.',
+  UNIT: 'Unit not found.',
+  LEASE: 'Lease not found.',
+};
+
 const PARENT_COLUMN = {
   PROPERTY: 'propertyId',
   UNIT: 'unitId',
+  LEASE: 'leaseId',
 } as const satisfies Record<AttachmentParentType, keyof Attachment>;
 
 // The R2 key and the owner stay on the server; the browser gets a signed URL.
@@ -50,26 +57,31 @@ export class AttachmentService {
     private readonly storage: StorageService,
   ) {}
 
+  private async findParent(
+    userId: string,
+    parentType: AttachmentParentType,
+    parentId: string,
+  ) {
+    const where = { id: parentId, userId };
+    const select = { id: true };
+    switch (parentType) {
+      case 'PROPERTY':
+        return this.prisma.property.findFirst({ where, select });
+      case 'UNIT':
+        return this.prisma.unit.findFirst({ where, select });
+      case 'LEASE':
+        return this.prisma.lease.findFirst({ where, select });
+    }
+  }
+
   private async assertParentOwned(
     userId: string,
     parentType: AttachmentParentType,
     parentId: string,
   ) {
-    const parent =
-      parentType === 'PROPERTY'
-        ? await this.prisma.property.findFirst({
-            where: { id: parentId, userId },
-            select: { id: true },
-          })
-        : await this.prisma.unit.findFirst({
-            where: { id: parentId, userId },
-            select: { id: true },
-          });
-
+    const parent = await this.findParent(userId, parentType, parentId);
     if (!parent) {
-      throw new NotFoundException(
-        parentType === 'PROPERTY' ? 'Property not found.' : 'Unit not found.',
-      );
+      throw new NotFoundException(PARENT_NOT_FOUND[parentType]);
     }
   }
 
@@ -215,6 +227,14 @@ export class AttachmentService {
   async findKeysForProperty(propertyId: string) {
     const attachments = await this.prisma.attachment.findMany({
       where: { OR: [{ propertyId }, { unit: { propertyId } }] },
+      select: { key: true },
+    });
+    return attachments.map((attachment) => attachment.key);
+  }
+
+  async findKeysForLease(leaseId: string) {
+    const attachments = await this.prisma.attachment.findMany({
+      where: { leaseId },
       select: { key: true },
     });
     return attachments.map((attachment) => attachment.key);

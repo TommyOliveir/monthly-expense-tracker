@@ -1,4 +1,9 @@
-import type { IProperty, PropertyType, UnitStatus } from "../types/property";
+import type {
+  IProperty,
+  ManualUnitStatus,
+  PropertyType,
+  UnitStatus,
+} from "../types/property";
 
 export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   CONDO: "Condo",
@@ -14,8 +19,12 @@ export const UNIT_STATUS_LABELS: Record<UnitStatus, string> = {
   UNLISTED: "Not for rent",
 };
 
-// Rents are in pesos whatever currency the personal tracker uses.
-export const RENT_CURRENCY = "PHP";
+// The statuses the unit form offers; "Occupied" follows leases and stays.
+export const MANUAL_UNIT_STATUSES: ManualUnitStatus[] = [
+  "VACANT",
+  "MAINTENANCE",
+  "UNLISTED",
+];
 
 /** "Megaworld Blvd, Brgy. San Rafael, Iloilo City" */
 export function formatPropertyAddress(

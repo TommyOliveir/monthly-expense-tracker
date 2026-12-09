@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AttachmentService } from '@/attachment/attachment.service';
+import { liveBookingsInclude } from '@/booking/booking-timeline';
+import { getManilaToday } from '@/common/dates/calendar-date';
 import { isUniqueViolation } from '@/common/prisma/is-unique-violation';
 import { CreateUnitDto } from './dto/create-unit.dto';
 import { UpdateUnitDto } from './dto/update-unit.dto';
@@ -39,10 +41,12 @@ export class UnitService {
     }
 
     try {
+      const today = getManilaToday();
       const unit = await this.prisma.unit.create({
         data: { ...dto, propertyId, userId },
+        include: liveBookingsInclude(today),
       });
-      return toUnitResponse(unit);
+      return toUnitResponse(unit, today);
     } catch (error: unknown) {
       if (isUniqueViolation(error)) {
         throw new ConflictException(DUPLICATE_LABEL);
@@ -55,8 +59,13 @@ export class UnitService {
     await this.assertOwned(userId, id);
 
     try {
-      const unit = await this.prisma.unit.update({ where: { id }, data: dto });
-      return toUnitResponse(unit);
+      const today = getManilaToday();
+      const unit = await this.prisma.unit.update({
+        where: { id },
+        data: dto,
+        include: liveBookingsInclude(today),
+      });
+      return toUnitResponse(unit, today);
     } catch (error: unknown) {
       if (isUniqueViolation(error)) {
         throw new ConflictException(DUPLICATE_LABEL);
@@ -65,9 +74,19 @@ export class UnitService {
     }
   }
 
-  // The rows go first (cascade), then the files in R2.
+  // The rows go first (cascade), then the files in R2. Rent history blocks
+  // it (see Lease in the schema).
   async remove(userId: string, id: string) {
     await this.assertOwned(userId, id);
+    const bookings =
+      (await this.prisma.lease.count({ where: { unitId: id } })) +
+      (await this.prisma.stay.count({ where: { unitId: id } }));
+    if (bookings > 0) {
+      throw new ConflictException(
+        "This unit has lease or stay history, so it can't be deleted.",
+      );
+    }
+
     const keys = await this.attachments.findKeysForUnit(id);
     await this.prisma.unit.delete({ where: { id } });
     await this.attachments.deleteObjects(keys);

@@ -27,15 +27,18 @@ import {
   NativeSelectOption,
 } from "@/shared/components/ui/native-select";
 import { Spinner } from "@/shared/components/ui/spinner";
-import { getCurrencySymbol } from "@/shared/lib/format";
+import { PESO } from "@/shared/constants/rentCurrency";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { OfflineSaveNotice } from "@/features/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/pwa/hooks/useOnlineStatus";
-import type { IUnit, UnitStatus } from "../types/property";
+import type { IUnit, ManualUnitStatus } from "../types/property";
 import type { IUnitFormValues, UnitFormErrors } from "../types/propertyForm";
 import { useCreateUnit } from "../hooks/useCreateUnit";
 import { useUpdateUnit } from "../hooks/useUpdateUnit";
-import { RENT_CURRENCY, UNIT_STATUS_LABELS } from "../utils/propertyLabels";
+import {
+  MANUAL_UNIT_STATUSES,
+  UNIT_STATUS_LABELS,
+} from "../utils/propertyLabels";
 import { getUnitFormValues, validateUnitForm } from "../utils/validateUnitForm";
 
 interface IUnitFormDialogProps {
@@ -46,7 +49,12 @@ interface IUnitFormDialogProps {
   unit?: IUnit;
 }
 
-type IUnitFormProps = Omit<IUnitFormDialogProps, "open">;
+interface IUnitFormProps extends Omit<
+  IUnitFormDialogProps,
+  "open" | "onClose"
+> {
+  onClose: () => void;
+}
 
 interface IUnitNumberFieldProps {
   id: string;
@@ -58,9 +66,6 @@ interface IUnitNumberFieldProps {
   prefix?: string;
   onChange: (value: string) => void;
 }
-
-const UNIT_STATUSES = Object.keys(UNIT_STATUS_LABELS) as UnitStatus[];
-const PESO = getCurrencySymbol(RENT_CURRENCY);
 
 function getSubmitLabel(isSaving: boolean, isEditing: boolean) {
   if (isSaving) return "Saving…";
@@ -139,6 +144,8 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
         </DialogTitle>
         <DialogDescription>
           Only the unit number is required. Rents are the usual asking price.
+          The unit shows as occupied by itself while a lease or stay covers
+          today.
         </DialogDescription>
       </DialogHeader>
 
@@ -157,16 +164,16 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
           {errors.label && <FieldError>{errors.label}</FieldError>}
         </Field>
         <Field>
-          <FieldLabel htmlFor="unit-status">Status</FieldLabel>
+          <FieldLabel htmlFor="unit-status">Availability</FieldLabel>
           <NativeSelect
             id="unit-status"
             className="w-full [&_select]:h-10"
             value={values.status}
             onChange={(event) =>
-              setField("status", event.target.value as UnitStatus)
+              setField("status", event.target.value as ManualUnitStatus)
             }
           >
-            {UNIT_STATUSES.map((status) => (
+            {MANUAL_UNIT_STATUSES.map((status) => (
               <NativeSelectOption key={status} value={status}>
                 {UNIT_STATUS_LABELS[status]}
               </NativeSelectOption>

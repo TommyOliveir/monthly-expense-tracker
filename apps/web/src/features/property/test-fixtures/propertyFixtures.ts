@@ -11,8 +11,11 @@ export function makeUnit(overrides: Partial<IUnit> = {}) {
     bathrooms: 1,
     furnished: true,
     status: "OCCUPIED",
+    manualStatus: "VACANT",
     defaultMonthlyRent: 18000,
     defaultNightlyRate: null,
+    currentBooking: null,
+    nextBooking: null,
     ...overrides,
   } satisfies IUnit;
 }

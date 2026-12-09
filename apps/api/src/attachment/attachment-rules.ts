@@ -1,6 +1,6 @@
 import { AttachmentKind } from '@prisma/client';
 
-export const ATTACHMENT_PARENT_TYPES = ['PROPERTY', 'UNIT'] as const;
+export const ATTACHMENT_PARENT_TYPES = ['PROPERTY', 'UNIT', 'LEASE'] as const;
 export type AttachmentParentType = (typeof ATTACHMENT_PARENT_TYPES)[number];
 
 const MB = 1024 * 1024;
@@ -16,8 +16,8 @@ type KindRule = {
 };
 
 // Which parent each kind of file may belong to, and what it may contain.
-// Leases (phase 2) and maintenance requests (phase 4) don't exist yet, so
-// their kinds accept no parent for now.
+// Maintenance requests (phase 4) don't exist yet, so their photos accept no
+// parent for now.
 export const ATTACHMENT_RULES: Record<AttachmentKind, KindRule> = {
   PROPERTY_PHOTO: {
     parentTypes: ['PROPERTY', 'UNIT'],
@@ -30,7 +30,7 @@ export const ATTACHMENT_RULES: Record<AttachmentKind, KindRule> = {
     maxBytes: 20 * MB,
   },
   LEASE_DOCUMENT: {
-    parentTypes: [],
+    parentTypes: ['LEASE'],
     contentTypes: DOCUMENT_TYPES,
     maxBytes: 20 * MB,
   },

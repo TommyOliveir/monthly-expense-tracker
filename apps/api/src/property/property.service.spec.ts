@@ -13,6 +13,9 @@ const unit = {
   areaSqm: new Prisma.Decimal('28.50'),
   defaultMonthlyRent: new Prisma.Decimal('18000.00'),
   defaultNightlyRate: null,
+  status: 'VACANT',
+  leases: [],
+  stays: [],
 };
 
 const property = {
@@ -33,6 +36,8 @@ describe('PropertyService', () => {
       update: jest.fn(),
       delete: jest.fn(),
     },
+    lease: { count: jest.fn() },
+    stay: { count: jest.fn() },
   };
   const attachments = {
     findKeysForProperty: jest.fn(),
@@ -93,8 +98,21 @@ describe('PropertyService', () => {
     });
   });
 
+  it('should refuse to delete a property with lease or stay history', async () => {
+    prisma.property.findFirst.mockResolvedValue({ id: 'property-1' });
+    prisma.lease.count.mockResolvedValue(1);
+    prisma.stay.count.mockResolvedValue(0);
+
+    await expect(service.remove(USER_ID, 'property-1')).rejects.toThrow(
+      ConflictException,
+    );
+    expect(prisma.property.delete).not.toHaveBeenCalled();
+  });
+
   it('should delete the files in R2 after the property rows', async () => {
     prisma.property.findFirst.mockResolvedValue({ id: 'property-1' });
+    prisma.lease.count.mockResolvedValue(0);
+    prisma.stay.count.mockResolvedValue(0);
     attachments.findKeysForProperty.mockResolvedValue(['users/user-1/a']);
     prisma.property.delete.mockImplementation(() => {
       callOrder.push('delete-row');

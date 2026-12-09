@@ -1,7 +1,7 @@
 import { UnitStatus } from '@prisma/client';
 import {
   IsBoolean,
-  IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -11,9 +11,14 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { MAX_MONEY } from '@/common/validators/money';
 
-// Decimal(12,2) holds up to 9,999,999,999.99.
-const MAX_MONEY = 9_999_999_999.99;
+const MANUAL_UNIT_STATUSES = [
+  UnitStatus.VACANT,
+  UnitStatus.MAINTENANCE,
+  UnitStatus.UNLISTED,
+] as const;
+type ManualUnitStatus = (typeof MANUAL_UNIT_STATUSES)[number];
 
 export class CreateUnitDto {
   @IsString()
@@ -49,9 +54,10 @@ export class CreateUnitDto {
   @IsBoolean()
   furnished?: boolean;
 
+  // OCCUPIED comes from leases and stays, so it can't be set by hand.
   @IsOptional()
-  @IsEnum(UnitStatus)
-  status?: UnitStatus;
+  @IsIn(MANUAL_UNIT_STATUSES)
+  status?: ManualUnitStatus;
 
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
