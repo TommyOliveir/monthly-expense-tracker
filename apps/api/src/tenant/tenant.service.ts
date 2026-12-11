@@ -1,8 +1,10 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { TenantType } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import {
   liveLeaseWhere,
@@ -33,11 +35,12 @@ export class TenantService {
   private async assertOwned(userId: string, id: string) {
     const tenant = await this.prisma.tenant.findFirst({
       where: { id, userId },
-      select: { id: true },
+      select: { id: true, type: true },
     });
     if (!tenant) {
       throw new NotFoundException(TENANT_NOT_FOUND);
     }
+    return tenant;
   }
 
   create(userId: string, dto: CreateTenantDto) {
@@ -45,10 +48,10 @@ export class TenantService {
   }
 
   // The list shows where each tenant is staying now, or next.
-  async findAllForUser(userId: string) {
+  async findAllForUser(userId: string, type?: TenantType) {
     const today = getManilaToday();
     const tenants = await this.prisma.tenant.findMany({
-      where: { userId },
+      where: { userId, ...(type && { type }) },
       orderBy: { fullName: 'asc' },
       include: {
         leases: {
@@ -133,7 +136,11 @@ export class TenantService {
     tenantId: string,
     dto: CreateEmergencyContactDto,
   ) {
-    await this.assertOwned(userId, tenantId);
+    const tenant = await this.assertOwned(userId, tenantId);
+    // Short stays don't keep emergency contacts.
+    if (tenant.type === TenantType.GUEST) {
+      throw new BadRequestException("Guests don't have emergency contacts.");
+    }
     return this.prisma.emergencyContact.create({
       data: { ...dto, tenantId },
     });

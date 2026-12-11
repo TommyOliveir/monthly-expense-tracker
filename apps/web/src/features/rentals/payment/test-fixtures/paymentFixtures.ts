@@ -1,4 +1,4 @@
-import type { ICharge, IPayment } from "../types/payment";
+import type { ICharge, IPayment, IRecentPayment } from "../types/payment";
 
 export function makePayment(overrides: Partial<IPayment> = {}) {
   return {
@@ -42,4 +42,47 @@ export function makeCharge(overrides: Partial<ICharge> = {}) {
     payments: [],
     ...overrides,
   } satisfies ICharge;
+}
+
+// A guest's stay charge, due on check-in day.
+export function makeStayCharge(overrides: Partial<ICharge> = {}) {
+  const charge = makeCharge();
+  return makeCharge({
+    id: "stay-charge-1",
+    kind: "STAY",
+    periodYear: null,
+    periodMonth: null,
+    dueDate: "2027-03-12T00:00:00.000Z",
+    leaseId: null,
+    stayId: "stay-1",
+    amountDue: 2500,
+    balance: 2500,
+    booking: {
+      ...charge.booking,
+      kind: "STAY",
+      id: "stay-1",
+      from: "2027-03-12T00:00:00.000Z",
+      to: "2027-03-14T00:00:00.000Z",
+      tenant: { id: "guest-1", fullName: "Jose Rizal" },
+    },
+    ...overrides,
+  });
+}
+
+export function makeRecentPayment(
+  overrides: Partial<IRecentPayment> = {},
+  charge: ICharge = makeCharge(),
+) {
+  return {
+    ...makePayment({ chargeId: charge.id }),
+    charge: {
+      id: charge.id,
+      kind: charge.kind,
+      description: charge.description,
+      periodYear: charge.periodYear,
+      periodMonth: charge.periodMonth,
+      booking: charge.booking,
+    },
+    ...overrides,
+  } satisfies IRecentPayment;
 }

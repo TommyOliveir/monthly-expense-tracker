@@ -3,6 +3,7 @@ import type { ITenant, ITenantListItem } from "../types/tenant";
 export function makeTenant(overrides: Partial<ITenant> = {}) {
   return {
     id: "tenant-1",
+    type: "TENANT",
     fullName: "Maria Dela Cruz",
     phone: "0917 123 4567",
     email: "maria@example.com",

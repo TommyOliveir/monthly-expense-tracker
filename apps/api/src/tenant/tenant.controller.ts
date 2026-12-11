@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
@@ -13,6 +14,7 @@ import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { TenantService } from './tenant.service';
 import { CreateTenantDto } from './dto/create-tenant.dto';
 import { UpdateTenantDto } from './dto/update-tenant.dto';
+import { ListTenantsQueryDto } from './dto/list-tenants-query.dto';
 import { CreateEmergencyContactDto } from './dto/create-emergency-contact.dto';
 import { UpdateEmergencyContactDto } from './dto/update-emergency-contact.dto';
 
@@ -26,10 +28,11 @@ export class TenantController {
     return this.tenantService.create(userId, dto);
   }
 
-  // GET /tenants -> every tenant, with where they stay now or next
+  // GET /tenants?type -> tenants or guests (everyone without a type), with
+  // where they stay now or next
   @Get('tenants')
-  findAll(@GetUser('id') userId: string) {
-    return this.tenantService.findAllForUser(userId);
+  findAll(@GetUser('id') userId: string, @Query() query: ListTenantsQueryDto) {
+    return this.tenantService.findAllForUser(userId, query.type);
   }
 
   // GET /tenants/:id -> profile, emergency contacts, leases and stays

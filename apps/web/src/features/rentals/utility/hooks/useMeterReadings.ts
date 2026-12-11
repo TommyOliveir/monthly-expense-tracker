@@ -10,7 +10,7 @@ export function useMeterReadings(month: IYearMonth) {
     error: meterReadingsError,
     refetch: refetchMeterReadings,
   } = useQuery({
-    queryKey: utilityKeys.month(month),
+    queryKey: utilityKeys.meterMonth(month),
     queryFn: () => utilityApi.fetchMeterReadings(month),
   });
 

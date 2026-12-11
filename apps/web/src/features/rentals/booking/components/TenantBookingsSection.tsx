@@ -19,6 +19,7 @@ import { getManilaToday } from "@/shared/lib/calendarDate";
 import { AttachmentSection } from "@/features/rentals/attachments/components/AttachmentSection";
 import { BookingCharges } from "@/features/rentals/payment/components/BookingCharges";
 import { BOOKING_KINDS } from "@/features/rentals/shared/constants/bookingKinds";
+import type { TenantType } from "@/features/rentals/shared/types/booking";
 import type { ILeaseWithUnit, IStayWithUnit } from "../types/booking";
 import { useDeleteLease } from "../hooks/useDeleteLease";
 import { useDeleteStay } from "../hooks/useDeleteStay";
@@ -31,6 +32,8 @@ import { StayList } from "./StayList";
 
 interface ITenantBookingsSectionProps {
   tenantId: string;
+  // A tenant adds leases, a guest books stays.
+  type: TenantType;
   leases: ILeaseWithUnit[];
   stays: IStayWithUnit[];
 }
@@ -49,9 +52,13 @@ type PendingDelete =
   | { kind: "LEASE"; lease: ILeaseWithUnit }
   | { kind: "STAY"; stay: IStayWithUnit };
 
-/** A tenant's long-term leases and short stays, with their actions. */
+/**
+ * A tenant's leases or a guest's stays, with their actions. Bookings of the
+ * other kind made before tenants and guests were split still show.
+ */
 export const TenantBookingsSection = ({
   tenantId,
+  type,
   leases,
   stays,
 }: ITenantBookingsSectionProps) => {
@@ -69,6 +76,7 @@ export const TenantBookingsSection = ({
     null,
   );
 
+  const isGuest = type === "GUEST";
   const isDeleting = isDeletingLease || isDeletingStay;
   const deleteCallbacks = {
     onSuccess: () => {
@@ -93,18 +101,15 @@ export const TenantBookingsSection = ({
   };
 
   return (
-    <section aria-label="Leases and stays" className="flex flex-col gap-6">
+    <section
+      aria-label={isGuest ? "Stays" : "Leases"}
+      className="flex flex-col gap-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-medium">Leases and stays</h2>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            className="h-10 px-4"
-            onClick={() => setLeaseDialog({ open: true })}
-          >
-            <LeaseIcon aria-hidden className={LEASE.iconClass} />
-            Add lease
-          </Button>
+        <h2 className="font-display text-xl font-medium">
+          {isGuest ? "Stays" : "Leases"}
+        </h2>
+        {isGuest ? (
           <Button
             variant="outline"
             className="h-10 px-4"
@@ -113,13 +118,23 @@ export const TenantBookingsSection = ({
             <StayIcon aria-hidden className={STAY.iconClass} />
             Book stay
           </Button>
-        </div>
+        ) : (
+          <Button
+            variant="outline"
+            className="h-10 px-4"
+            onClick={() => setLeaseDialog({ open: true })}
+          >
+            <LeaseIcon aria-hidden className={LEASE.iconClass} />
+            Add lease
+          </Button>
+        )}
       </div>
 
       {leases.length === 0 && stays.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          No leases or stays yet. Add a lease for a monthly tenant, or book a
-          stay for a short-term guest.
+          {isGuest
+            ? "No stays yet. Book their stay to bill it."
+            : "No leases yet. Add their lease to start billing rent."}
         </p>
       )}
 

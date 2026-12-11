@@ -28,6 +28,7 @@ export const CHARGE_KIND_LABELS: Record<ChargeKind, string> = {
   DEPOSIT: "Deposit",
   ELECTRICITY: "Electricity",
   WATER: "Water",
+  INTERNET: "Internet",
   OTHER: "Other bills",
 };
 
@@ -59,6 +60,8 @@ export function describeCharge(
       return `Electricity · ${period}`;
     case "WATER":
       return `Water · ${period}`;
+    case "INTERNET":
+      return `Internet · ${period}`;
     case "DEPOSIT":
       return "Security deposit";
     case "STAY": {

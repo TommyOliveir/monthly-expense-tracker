@@ -144,7 +144,7 @@ const SetBudgetForm = ({
             inputMode="decimal"
             autoComplete="off"
             autoFocus
-            placeholder="0.00"
+            placeholder="Enter the amount"
             value={amountInput}
             onChange={(event) => {
               setAmountInput(event.target.value);

@@ -9,6 +9,7 @@ import type {
   IMeterReadingFormValues,
   MeterReadingFormErrors,
 } from "../types/utilityForm";
+import { getSuggestedEntryDay } from "./utilityLease";
 
 // Decimal(10, 2) readings and Decimal(10, 4) rates in the database.
 const MAX_READING = 99_999_999.99;
@@ -71,7 +72,9 @@ export function getMeterReadingFormValues(
   suggestedReadOn: string,
 ): IMeterReadingFormValues {
   const { reading, lease, bill } = row;
-  const readOn = toDateInput(reading?.readOn ?? suggestedReadOn);
+  const readOn = reading
+    ? toDateInput(reading.readOn)
+    : getSuggestedEntryDay(lease, suggestedReadOn);
   let dueDate = "";
   if (bill) {
     dueDate = toDateInput(bill.dueDate);

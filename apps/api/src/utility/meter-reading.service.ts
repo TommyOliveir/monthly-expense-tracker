@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -12,16 +11,25 @@ import {
   getManilaToday,
   toCalendarDate,
 } from '@/common/dates/calendar-date';
-import { getChargeStatus } from '@/payment/charge-response';
 import { SaveMeterReadingDto } from './dto/save-meter-reading.dto';
 import {
   UTILITY_CHARGE_KINDS,
   describeUtilityCharge,
   getUsage,
   getUtilityAmount,
-  getUtilityDueDate,
-  leaseCovers,
 } from './meter-rules';
+import {
+  UTILITY_CHARGE_INCLUDE,
+  UTILITY_LEASE_SELECT,
+  assertChargeHasNoPayments,
+  earlierPeriodsWhere,
+  findLeaseOn,
+  findLeaseToBill,
+  hasLeaseInMonth,
+  syncUtilityCharge,
+  toBillResponse,
+  toRowLease,
+} from './utility-billing';
 
 const METER_UTILITIES = [MeterUtility.ELECTRICITY, MeterUtility.WATER];
 
@@ -34,24 +42,12 @@ const METER_NAMES: Record<MeterUtility, string> = {
 const SUGGESTION_MONTHS = 12;
 
 const READING_INCLUDE = {
-  charge: { include: { payments: { select: { amount: true } } } },
+  charge: UTILITY_CHARGE_INCLUDE,
 } satisfies Prisma.MeterReadingInclude;
 
 type ReadingWithCharge = Prisma.MeterReadingGetPayload<{
   include: typeof READING_INCLUDE;
 }>;
-
-const LEASE_SELECT = {
-  id: true,
-  unitId: true,
-  dueDay: true,
-  startDate: true,
-  endDate: true,
-  endedOn: true,
-  tenant: { select: { id: true, fullName: true } },
-} satisfies Prisma.LeaseSelect;
-
-type MeterLease = Prisma.LeaseGetPayload<{ select: typeof LEASE_SELECT }>;
 
 interface IMeteredUnit {
   hasElectricMeter: boolean;
@@ -63,54 +59,10 @@ interface IRowFilter {
   utility: MeterUtility;
 }
 
-interface IChargeTarget {
-  userId: string;
-  utility: MeterUtility;
-  year: number;
-  month: number;
-  readOn: Date;
-  previous: Prisma.Decimal;
-  current: Prisma.Decimal;
-  rate: Prisma.Decimal;
-  lease: Pick<MeterLease, 'id' | 'dueDay'> | null;
-  // Chosen by the owner; null means with the next rent.
-  dueDate: Date | null;
-  chargeId: string | null;
-}
-
 function hasMeter(unit: IMeteredUnit, utility: MeterUtility) {
   return utility === MeterUtility.ELECTRICITY
     ? unit.hasElectricMeter
     : unit.hasWaterMeter;
-}
-
-// Months strictly before (year, month), back to `from`.
-function earlierPeriodsWhere(year: number, month: number, from: Date) {
-  const fromYear = from.getUTCFullYear();
-  const fromMonth = from.getUTCMonth() + 1;
-  return {
-    AND: [
-      {
-        OR: [
-          { periodYear: { lt: year } },
-          { periodYear: year, periodMonth: { lt: month } },
-        ],
-      },
-      {
-        OR: [
-          { periodYear: { gt: fromYear } },
-          { periodYear: fromYear, periodMonth: { gte: fromMonth } },
-        ],
-      },
-    ],
-  } satisfies Prisma.MeterReadingWhereInput;
-}
-
-// Leases on a unit never overlap, so the latest one started by that day is
-// the only one that can cover it. `leases` is newest first.
-function findLeaseOn(leases: MeterLease[], on: Date) {
-  const latest = leases.find((lease) => lease.startDate <= on);
-  return latest && leaseCovers(latest, on) ? latest : null;
 }
 
 function toReadingResponse(reading: ReadingWithCharge) {
@@ -123,25 +75,6 @@ function toReadingResponse(reading: ReadingWithCharge) {
     rate: Number(reading.rate),
     usage: Number(usage),
     amount: Number(getUtilityAmount(usage, reading.rate)),
-  };
-}
-
-function toBillResponse(
-  charge: NonNullable<ReadingWithCharge['charge']>,
-  today: Date,
-) {
-  const { amountPaid, balance, status } = getChargeStatus(
-    charge,
-    charge.payments,
-    today,
-  );
-  return {
-    id: charge.id,
-    dueDate: charge.dueDate,
-    amountDue: Number(charge.amountDue),
-    amountPaid: Number(amountPaid),
-    balance: Number(balance),
-    status,
   };
 }
 
@@ -221,19 +154,18 @@ export class MeterReadingService {
       const latestLease = await tx.lease.findFirst({
         where: { userId, unitId, startDate: { lte: readOn } },
         orderBy: { startDate: 'desc' },
-        select: LEASE_SELECT,
+        select: UTILITY_LEASE_SELECT,
       });
       const lease = latestLease ? findLeaseOn([latestLease], readOn) : null;
 
-      const chargeId = await this.syncCharge(tx, {
+      const chargeId = await syncUtilityCharge(tx, {
         userId,
-        utility,
+        kind: UTILITY_CHARGE_KINDS[utility],
         year,
         month,
-        readOn,
-        previous,
-        current,
-        rate,
+        amount: getUtilityAmount(getUsage(previous, current), rate),
+        description: describeUtilityCharge(utility, previous, current, rate),
+        billedOn: readOn,
         lease,
         dueDate,
         chargeId: existing?.chargeId ?? null,
@@ -277,84 +209,16 @@ export class MeterReadingService {
 
       const { chargeId } = reading;
       if (chargeId) {
-        await tx.$queryRaw`SELECT 1 FROM "charges" WHERE "id" = ${chargeId} FOR UPDATE`;
-        const payments = await tx.payment.count({ where: { chargeId } });
-        if (payments > 0) {
-          throw new ConflictException(
-            "This reading's bill has payments. Delete them first.",
-          );
-        }
+        await assertChargeHasNoPayments(
+          tx,
+          chargeId,
+          "This reading's bill has payments. Delete them first.",
+        );
       }
       await tx.meterReading.delete({ where: { id } });
       if (chargeId) await tx.charge.delete({ where: { id: chargeId } });
     });
     return { id };
-  }
-
-  // Creates, updates or removes the reading's bill; returns its id, or null
-  // when nothing is billed.
-  private async syncCharge(
-    tx: Prisma.TransactionClient,
-    target: IChargeTarget,
-  ) {
-    const { lease, utility, previous, current, rate, readOn } = target;
-    const amount = getUtilityAmount(getUsage(previous, current), rate);
-    const billTo = lease && amount.gt(0) ? lease : null;
-
-    let charge: { id: string; leaseId: string | null } | null = null;
-    if (target.chargeId) {
-      // Locked against payments being recorded at the same time.
-      await tx.$queryRaw`SELECT 1 FROM "charges" WHERE "id" = ${target.chargeId} FOR UPDATE`;
-      const found = await tx.charge.findUnique({
-        where: { id: target.chargeId },
-        include: { payments: { select: { amount: true } } },
-      });
-      if (found) {
-        const amountPaid = found.payments.reduce(
-          (sum, payment) => sum.plus(payment.amount),
-          new Prisma.Decimal(0),
-        );
-        if (amountPaid.gt(0) && found.leaseId !== lease?.id) {
-          throw new ConflictException(
-            'This bill has payments from its tenant, and on that day the unit has no lease or another one. Delete the payments first.',
-          );
-        }
-        if (amountPaid.gt(amount)) {
-          throw new BadRequestException(
-            `Payments already add up to ${amountPaid.toFixed(2)}. Delete one first to lower the amount.`,
-          );
-        }
-        charge = found;
-      }
-    }
-
-    if (charge && charge.leaseId !== billTo?.id) {
-      await tx.charge.delete({ where: { id: charge.id } });
-      charge = null;
-    }
-    if (!billTo) return null;
-
-    const data = {
-      description: describeUtilityCharge(utility, previous, current, rate),
-      amountDue: amount,
-      dueDate: target.dueDate ?? getUtilityDueDate(readOn, billTo.dueDay),
-    };
-    if (charge) {
-      await tx.charge.update({ where: { id: charge.id }, data });
-      return charge.id;
-    }
-    const created = await tx.charge.create({
-      data: {
-        ...data,
-        kind: UTILITY_CHARGE_KINDS[utility],
-        periodYear: target.year,
-        periodMonth: target.month,
-        userId: target.userId,
-        leaseId: billTo.id,
-      },
-      select: { id: true },
-    });
-    return created.id;
   }
 
   private async buildMonth(
@@ -430,7 +294,7 @@ export class MeterReadingService {
           ],
         },
         orderBy: { startDate: 'desc' },
-        select: LEASE_SELECT,
+        select: UTILITY_LEASE_SELECT,
       }),
     ]);
 
@@ -462,11 +326,14 @@ export class MeterReadingService {
         (reading) => reading.unitId === unit.id,
       );
       const unitLeases = leases.filter((lease) => lease.unitId === unit.id);
+      const isRented = hasLeaseInMonth(unitLeases, last);
 
+      // A meter is listed while someone rents the unit; a saved reading
+      // stays listed either way, so it can still be corrected or deleted.
       return METER_UTILITIES.filter(
         (utility) =>
           (!only || only.utility === utility) &&
-          (hasMeter(unit, utility) ||
+          ((isRented && hasMeter(unit, utility)) ||
             unitReadings.some((reading) => reading.utility === utility)),
       ).map((utility) => {
         const reading =
@@ -479,9 +346,12 @@ export class MeterReadingService {
         const billedLease = reading?.charge
           ? unitLeases.find((lease) => lease.id === reading.charge?.leaseId)
           : undefined;
-        const lease =
-          billedLease ??
-          findLeaseOn(unitLeases, reading?.readOn ?? suggestedReadOn);
+        let lease = billedLease ?? null;
+        if (!lease) {
+          lease = reading
+            ? findLeaseOn(unitLeases, reading.readOn)
+            : findLeaseToBill(unitLeases, suggestedReadOn);
+        }
 
         return {
           unit: { id: unit.id, label: unit.label, property: unit.property },
@@ -489,10 +359,7 @@ export class MeterReadingService {
           reading: reading ? toReadingResponse(reading) : null,
           suggestedPrevious: before ? Number(before.currentReading) : null,
           suggestedRate: suggestRate(unit.id, unit.property.id, utility),
-          // dueDay lets the form suggest when the bill is due.
-          lease: lease
-            ? { id: lease.id, dueDay: lease.dueDay, tenant: lease.tenant }
-            : null,
+          lease: lease ? toRowLease(lease) : null,
           bill: reading?.charge ? toBillResponse(reading.charge, today) : null,
         };
       });

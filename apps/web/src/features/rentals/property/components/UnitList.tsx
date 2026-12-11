@@ -8,6 +8,7 @@ import { RENT_CURRENCY } from "@/features/rentals/shared/constants/rentCurrency"
 import type { IBookingSummary } from "@/features/rentals/shared/types/booking";
 import type { IUnit } from "../types/property";
 import { UnitStatusBadge } from "./UnitStatusBadge";
+import { getBookerHref } from "@/features/rentals/shared/lib/personHref";
 
 interface IUnitListProps {
   units: IUnit[];
@@ -61,7 +62,7 @@ const BookingLine = ({ label, booking, isCurrent }: IBookingLineProps) => {
       <BookingKindBadge kind={booking.kind} />
       <span>
         <Link
-          href={`/tenants/${booking.tenantId}`}
+          href={getBookerHref(booking.kind, booking.tenantId)}
           className="font-medium text-foreground underline-offset-4 hover:underline"
         >
           {booking.tenantName}

@@ -18,10 +18,22 @@ vi.mock("../hooks/useUpdateStay", () => ({
 vi.mock("@/features/rentals/property/hooks/useProperties", () => ({
   useProperties: () => ({
     properties: [
-      makeProperty({ units: [makeUnit({ defaultNightlyRate: 2500 })] }),
+      makeProperty({
+        units: [
+          makeUnit({ defaultNightlyRate: 2500 }),
+          makeUnit({ id: "unit-2", label: "12C", defaultNightlyRate: 3000 }),
+          makeUnit({ id: "unit-3", label: "12D", defaultNightlyRate: null }),
+        ],
+      }),
     ],
     isPropertiesLoading: false,
   }),
+}));
+vi.mock("@/features/rentals/property/hooks/useUpdateUnit", () => ({
+  useUpdateUnit: () => ({ updateUnit: vi.fn(), isUpdatingUnit: false }),
+}));
+vi.mock("@/features/rentals/property/hooks/useCreateUnit", () => ({
+  useCreateUnit: () => ({ createUnit: vi.fn(), isCreatingUnit: false }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
 
@@ -51,7 +63,7 @@ describe("StayFormDialog", () => {
       target: { value: "unit-1" },
     });
 
-    expect(screen.getByLabelText("Nightly rate")).toHaveValue("2500");
+    expect(screen.getByText("₱2,500.00")).toBeInTheDocument();
     expect(screen.getByText("3 nights · ₱7,500.00 total")).toBeInTheDocument();
   });
 
@@ -75,5 +87,40 @@ describe("StayFormDialog", () => {
       }),
       expect.anything(),
     );
+  });
+
+  it("should show the chosen unit's rate instead of asking for one", () => {
+    renderDialog();
+    const unit = screen.getByLabelText("Unit");
+
+    expect(screen.queryByLabelText("Nightly rate")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Shows once you choose a unit."),
+    ).toBeInTheDocument();
+
+    fireEvent.change(unit, { target: { value: "unit-2" } });
+    expect(screen.getByText("₱3,000.00")).toBeInTheDocument();
+
+    fireEvent.change(unit, { target: { value: "unit-1" } });
+    expect(screen.getByText("₱2,500.00")).toBeInTheDocument();
+  });
+
+  it("should not book a unit without a nightly rate", () => {
+    renderDialog();
+    fillDates("2027-02-12", "2027-02-13");
+    fireEvent.change(screen.getByLabelText("Unit"), {
+      target: { value: "unit-3" },
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This unit has no nightly rate yet.",
+    );
+    expect(
+      screen.getByRole("button", { name: "edit the unit" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Book stay" }));
+
+    expect(createStay).not.toHaveBeenCalled();
   });
 });

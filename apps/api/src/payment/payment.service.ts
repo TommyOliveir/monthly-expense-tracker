@@ -7,8 +7,15 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AttachmentService } from '@/attachment/attachment.service';
 import { getManilaToday, toCalendarDate } from '@/common/dates/calendar-date';
-import { toPaymentResponse } from './charge-response';
+import {
+  CHARGE_INCLUDE,
+  toChargeBooking,
+  toPaymentResponse,
+} from './charge-response';
 import { CreatePaymentDto } from './dto/create-payment.dto';
+
+// How many the Payments overview lists.
+const RECENT_PAYMENTS = 10;
 
 const PESO = new Intl.NumberFormat('en-PH', {
   style: 'currency',
@@ -21,6 +28,40 @@ export class PaymentService {
     private readonly prisma: PrismaService,
     private readonly attachments: AttachmentService,
   ) {}
+
+  // The latest payments received, newest first, with what each one paid for
+  // and who paid it.
+  async findRecent(userId: string) {
+    const payments = await this.prisma.payment.findMany({
+      where: { userId },
+      orderBy: [{ paidOn: 'desc' }, { createdAt: 'desc' }],
+      take: RECENT_PAYMENTS,
+      include: {
+        charge: {
+          select: {
+            id: true,
+            kind: true,
+            description: true,
+            periodYear: true,
+            periodMonth: true,
+            lease: CHARGE_INCLUDE.lease,
+            stay: CHARGE_INCLUDE.stay,
+          },
+        },
+      },
+    });
+    return payments.map(({ charge, ...payment }) => ({
+      ...toPaymentResponse(payment),
+      charge: {
+        id: charge.id,
+        kind: charge.kind,
+        description: charge.description,
+        periodYear: charge.periodYear,
+        periodMonth: charge.periodMonth,
+        booking: toChargeBooking(charge),
+      },
+    }));
+  }
 
   async create(userId: string, chargeId: string, dto: CreatePaymentDto) {
     const paidOn = toCalendarDate(dto.paidOn);

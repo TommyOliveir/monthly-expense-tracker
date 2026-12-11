@@ -35,8 +35,8 @@ const features: IFeature[] = [
     text: "See what each tenant owes, record what they pay, and know what is late or due this week.",
   },
   {
-    title: "Electricity, water and repairs",
-    text: "Bill each unit's sub-meter readings with the rent, and keep track of repairs and what they cost.",
+    title: "Utilities and repairs",
+    text: "Bill each unit's electricity, water and internet with the rent, and keep track of repairs and what they cost.",
   },
   {
     title: "Your currency",

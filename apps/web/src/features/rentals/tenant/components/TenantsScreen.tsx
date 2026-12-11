@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PlusIcon, SearchIcon, UsersIcon } from "lucide-react";
+import { PlusIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Empty,
@@ -22,17 +22,28 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { RetryAlert } from "@/shared/components/RetryAlert";
 import { useSlowLoadHint } from "@/shared/hooks/useSlowLoadHint";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { getPersonHref } from "@/features/rentals/shared/lib/personHref";
+import type { TenantType } from "@/features/rentals/shared/types/booking";
 import { useTenants } from "../hooks/useTenants";
-import { filterTenants } from "../utils/tenantLabels";
+import { filterTenants, TENANT_TYPE_TEXT } from "../utils/tenantLabels";
 import { TenantFormDialog } from "./TenantFormDialog";
 import { TenantList } from "./TenantList";
 
-const TenantListLoading = () => {
+interface ITenantsScreenProps {
+  // The Tenants page or the Guests page.
+  type: TenantType;
+}
+
+interface ITenantListLoadingProps {
+  plural: string;
+}
+
+const TenantListLoading = ({ plural }: ITenantListLoadingProps) => {
   const hint = useSlowLoadHint();
 
   return (
     <div role="status" className="flex flex-col gap-4">
-      <span className="sr-only">Loading your tenants…</span>
+      <span className="sr-only">Loading your {plural.toLowerCase()}…</span>
       {hint && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner aria-hidden className="size-3.5 shrink-0" />
@@ -45,10 +56,11 @@ const TenantListLoading = () => {
   );
 };
 
-export const TenantsScreen = () => {
+export const TenantsScreen = ({ type }: ITenantsScreenProps) => {
   const router = useRouter();
   const { tenants, isTenantsLoading, tenantsError, refetchTenants } =
-    useTenants();
+    useTenants(type);
+  const { plural, singular, emptyDescription, Icon } = TENANT_TYPE_TEXT[type];
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -56,13 +68,13 @@ export const TenantsScreen = () => {
   const visibleTenants = filterTenants(tenants, query);
 
   const renderContent = () => {
-    if (isTenantsLoading) return <TenantListLoading />;
+    if (isTenantsLoading) return <TenantListLoading plural={plural} />;
 
     if (tenantsError && tenants.length === 0) {
       return (
         <RetryAlert
           variant="destructive"
-          title="Couldn't load your tenants"
+          title={`Couldn't load your ${plural.toLowerCase()}`}
           description={getErrorMessage(tenantsError)}
           onRetry={() => refetchTenants()}
         />
@@ -74,18 +86,15 @@ export const TenantsScreen = () => {
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <UsersIcon aria-hidden />
+              <Icon aria-hidden />
             </EmptyMedia>
-            <EmptyTitle>Add your first tenant</EmptyTitle>
-            <EmptyDescription>
-              Monthly tenants and short-stay guests both start here. You add
-              their lease or stay from their page.
-            </EmptyDescription>
+            <EmptyTitle>Add your first {singular}</EmptyTitle>
+            <EmptyDescription>{emptyDescription}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button className="h-10 px-4" onClick={openAddDialog}>
               <PlusIcon aria-hidden />
-              Add tenant
+              Add {singular}
             </Button>
           </EmptyContent>
         </Empty>
@@ -109,7 +118,7 @@ export const TenantsScreen = () => {
           </InputGroupAddon>
           <InputGroupInput
             type="search"
-            aria-label="Search tenants"
+            aria-label={`Search ${plural.toLowerCase()}`}
             placeholder="Search by name, phone or email"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -119,7 +128,7 @@ export const TenantsScreen = () => {
           <TenantList tenants={visibleTenants} />
         ) : (
           <p className="text-sm text-muted-foreground">
-            No tenant matches &ldquo;{query.trim()}&rdquo;.
+            No {singular} matches &ldquo;{query.trim()}&rdquo;.
           </p>
         )}
       </div>
@@ -132,13 +141,13 @@ export const TenantsScreen = () => {
         <div>
           <p className="text-sm text-muted-foreground">Rentals</p>
           <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">
-            Tenants
+            {plural}
           </h1>
         </div>
         {tenants.length > 0 && (
           <Button className="h-10 px-4" onClick={openAddDialog}>
             <PlusIcon aria-hidden />
-            Add tenant
+            Add {singular}
           </Button>
         )}
       </header>
@@ -148,7 +157,8 @@ export const TenantsScreen = () => {
       <TenantFormDialog
         open={isAddOpen}
         onClose={() => setIsAddOpen(false)}
-        onSaved={(tenant) => router.push(`/tenants/${tenant.id}`)}
+        type={type}
+        onSaved={(tenant) => router.push(getPersonHref(tenant.type, tenant.id))}
       />
     </main>
   );

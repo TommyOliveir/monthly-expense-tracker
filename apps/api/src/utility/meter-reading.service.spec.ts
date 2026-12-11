@@ -339,18 +339,87 @@ describe('MeterReadingService', () => {
         reading: null,
         suggestedPrevious: 1120,
         suggestedRate: 14.5,
-        lease: { id: 'lease-1', dueDay: 5, tenant },
+        lease: { id: 'lease-1', dueDay: 5, tenant, lastDay: null },
         bill: null,
       });
     });
 
     it("should suggest the property's last rate for a unit without readings", async () => {
+      prisma.lease.findMany.mockResolvedValue([
+        lease,
+        { ...lease, id: 'lease-2', unitId: 'unit-2' },
+      ]);
+
       const result = await service.findForMonth(USER_ID, 2027, 4);
 
       expect(result.rows[1]).toMatchObject({
         unit: { id: 'unit-2' },
         suggestedPrevious: null,
         suggestedRate: 14.5,
+        lease: { id: 'lease-2' },
+      });
+    });
+
+    it('should leave out a meter on a unit nobody rents that month', async () => {
+      const result = await service.findForMonth(USER_ID, 2027, 4);
+
+      expect(result.rows.map((row) => row.unit.id)).toEqual(['unit-1']);
+    });
+
+    it('should leave out a unit whose only lease starts after the month', async () => {
+      prisma.lease.findMany.mockResolvedValue([
+        { ...lease, startDate: toCalendarDate('2027-05-01') },
+      ]);
+
+      const result = await service.findForMonth(USER_ID, 2027, 4);
+
+      expect(result.rows).toEqual([]);
+    });
+
+    it('should name a tenant who left during the month and their last day', async () => {
+      prisma.lease.findMany.mockResolvedValue([
+        { ...lease, endedOn: toCalendarDate('2027-04-03') },
+      ]);
+
+      const result = await service.findForMonth(USER_ID, 2027, 4);
+
+      expect(result.rows).toHaveLength(1);
+      expect(result.rows[0].lease).toEqual({
+        id: 'lease-1',
+        dueDay: 5,
+        tenant,
+        lastDay: toCalendarDate('2027-04-03'),
+      });
+    });
+
+    it('should keep a saved reading on a unit nobody rents', async () => {
+      prisma.lease.findMany.mockResolvedValue([]);
+      prisma.meterReading.findMany.mockImplementation(
+        ({ where }: { where: { periodMonth?: number } }) =>
+          Promise.resolve(
+            where.periodMonth === 4
+              ? [
+                  {
+                    id: 'reading-1',
+                    unitId: 'unit-2',
+                    utility: MeterUtility.ELECTRICITY,
+                    readOn: toCalendarDate('2027-04-01'),
+                    previousReading: decimal('1000'),
+                    currentReading: decimal('1120'),
+                    rate: decimal('14.5'),
+                    charge: null,
+                  },
+                ]
+              : [],
+          ),
+      );
+
+      const result = await service.findForMonth(USER_ID, 2027, 4);
+
+      expect(result.rows).toHaveLength(1);
+      expect(result.rows[0]).toMatchObject({
+        unit: { id: 'unit-2' },
+        reading: { id: 'reading-1' },
         lease: null,
       });
     });

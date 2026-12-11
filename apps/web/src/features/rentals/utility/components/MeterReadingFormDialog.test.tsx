@@ -112,4 +112,45 @@ describe("MeterReadingFormDialog", () => {
     ).toBeInTheDocument();
     expect(screen.queryByLabelText("Due on")).not.toBeInTheDocument();
   });
+
+  it("should bill a departing tenant only up to their last day", () => {
+    vi.useFakeTimers({
+      now: new Date("2027-04-02T02:00:00Z"),
+      toFake: ["Date"],
+    });
+    renderDialog(
+      makeMeterRow({
+        lease: {
+          id: "lease-1",
+          dueDay: 5,
+          tenant: { id: "tenant-1", fullName: "Maria Santos" },
+          lastDay: "2027-03-15T00:00:00.000Z",
+        },
+      }),
+    );
+
+    expect(screen.getByLabelText("Read on")).toHaveValue("2027-03-15");
+    expect(screen.getByText(/Billed to Maria Santos/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Read on"), {
+      target: { value: "2027-03-31" },
+    });
+
+    expect(
+      screen.getByText(
+        "Maria Santos's lease ended on Mar 15, 2027, so a reading dated after that day isn't billed to them.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Due on")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Current (kWh)"), {
+      target: { value: "1120" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save reading" }));
+
+    expect(saveMeterReading).toHaveBeenCalledWith(
+      expect.not.objectContaining({ dueDate: expect.anything() }),
+      expect.anything(),
+    );
+  });
 });

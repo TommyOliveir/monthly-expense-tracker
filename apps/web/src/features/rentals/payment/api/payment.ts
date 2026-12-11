@@ -5,6 +5,7 @@ import type {
   IChargePayload,
   IPayment,
   IPaymentPayload,
+  IRecentPayment,
   IUpdateChargePayload,
 } from "../types/payment";
 
@@ -19,6 +20,11 @@ export function fetchMonthCharges({ year, month }: IYearMonth) {
 // Unpaid charges that are overdue or due within 7 days.
 export function fetchDueCharges() {
   return get<ICharge[]>("/charges/due");
+}
+
+// The latest payments received, newest first.
+export function fetchRecentPayments() {
+  return get<IRecentPayment[]>("/payments/recent");
 }
 
 export function fetchLeaseCharges(leaseId: string) {

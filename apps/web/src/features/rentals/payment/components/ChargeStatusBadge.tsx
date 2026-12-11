@@ -3,7 +3,8 @@ import { cn } from "@/shared/lib/utils";
 import type { ChargeStatus } from "../types/payment";
 import { CHARGE_STATUS_LABELS } from "../utils/paymentLabels";
 
-const STATUS_CLASSES: Record<ChargeStatus, string> = {
+// Also the balance pill on a lease or stay (BookingCharges).
+export const CHARGE_STATUS_CLASSES: Record<ChargeStatus, string> = {
   PAID: "bg-success/15 text-success",
   PARTIAL: "bg-mango/25 text-warning",
   UNPAID: "bg-muted text-muted-foreground",
@@ -16,7 +17,7 @@ interface IChargeStatusBadgeProps {
 
 export const ChargeStatusBadge = ({ status }: IChargeStatusBadgeProps) => {
   return (
-    <Badge variant="secondary" className={cn(STATUS_CLASSES[status])}>
+    <Badge variant="secondary" className={cn(CHARGE_STATUS_CLASSES[status])}>
       {CHARGE_STATUS_LABELS[status]}
     </Badge>
   );

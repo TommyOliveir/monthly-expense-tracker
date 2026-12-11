@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 const TenantPage = async ({ params }: PageProps<"/tenants/[tenantId]">) => {
   const { tenantId } = await params;
 
-  return <TenantDetailScreen tenantId={tenantId} />;
+  return <TenantDetailScreen tenantId={tenantId} type="TENANT" />;
 };
 
 export default TenantPage;

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MapPinIcon, PencilIcon, SearchXIcon, Trash2Icon } from "lucide-react";
+import { MapPinIcon, SearchXIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -15,7 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { buttonVariants } from "@/shared/components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -32,9 +32,12 @@ import { BackLink } from "@/shared/components/BackLink";
 import { useSlowLoadHint } from "@/shared/hooks/useSlowLoadHint";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { AttachmentSection } from "@/features/rentals/attachments/components/AttachmentSection";
+import { DetailChip } from "@/features/rentals/shared/components/DetailChip";
+import { DetailPageHeader } from "@/features/rentals/shared/components/DetailPageHeader";
 import { useProperty } from "../hooks/useProperty";
 import { useDeleteProperty } from "../hooks/useDeleteProperty";
 import { formatPropertyAddress } from "../utils/propertyLabels";
+import { PROPERTY_TYPE_STYLES } from "../utils/propertyTypeStyles";
 import { PropertyFormDialog } from "./PropertyFormDialog";
 import { PropertyTypeBadge } from "./PropertyTypeBadge";
 import { PropertyUnitsSection } from "./PropertyUnitsSection";
@@ -139,43 +142,25 @@ export const PropertyDetailScreen = ({
             onRetry={() => refetchProperty()}
           />
         )}
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">
-                {property.name}
-              </h1>
-              <PropertyTypeBadge type={property.type} />
-            </div>
-            <p className="flex items-start gap-1.5 text-muted-foreground">
-              <MapPinIcon aria-hidden className="mt-1 size-4 shrink-0" />
+        <DetailPageHeader
+          panelClass={PROPERTY_TYPE_STYLES[property.type].panelClass}
+          badge={<PropertyTypeBadge type={property.type} />}
+          title={property.name}
+          onEdit={() => setIsEditOpen(true)}
+          onDelete={() => setIsDeleteOpen(true)}
+        >
+          <ul aria-label="Address" className="flex flex-wrap gap-2">
+            <DetailChip>
+              <MapPinIcon aria-hidden />
               {formatPropertyAddress(property)}, {property.province}
+            </DetailChip>
+          </ul>
+          {property.notes && (
+            <p className="max-w-prose text-sm whitespace-pre-line">
+              {property.notes}
             </p>
-            {property.notes && (
-              <p className="max-w-prose text-sm whitespace-pre-line">
-                {property.notes}
-              </p>
-            )}
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              className="h-10 px-4"
-              onClick={() => setIsEditOpen(true)}
-            >
-              <PencilIcon aria-hidden />
-              Edit
-            </Button>
-            <Button
-              variant="outline"
-              className="h-10 px-4 text-destructive"
-              onClick={() => setIsDeleteOpen(true)}
-            >
-              <Trash2Icon aria-hidden />
-              Delete
-            </Button>
-          </div>
-        </header>
+          )}
+        </DetailPageHeader>
       </div>
 
       <PropertyUnitsSection propertyId={property.id} units={property.units} />

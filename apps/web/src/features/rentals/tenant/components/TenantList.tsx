@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import { BookingKindBadge } from "@/features/rentals/shared/components/BookingKindBadge";
 import { describeBookingDates } from "@/features/rentals/shared/lib/describeBookingDates";
+import { getPersonHref } from "@/features/rentals/shared/lib/personHref";
 import type { ITenantBooking, ITenantListItem } from "../types/tenant";
 
 interface ITenantListProps {
@@ -20,7 +21,13 @@ interface ITenantBookingLineProps {
 const TenantBookingLine = ({ tenant }: ITenantBookingLineProps) => {
   const isCurrent = tenant.currentBooking !== null;
   const booking = tenant.currentBooking ?? tenant.nextBooking;
-  if (!booking) return <span>No current lease or stay</span>;
+  if (!booking) {
+    return (
+      <span>
+        {tenant.type === "GUEST" ? "No current stay" : "No current lease"}
+      </span>
+    );
+  }
 
   return (
     <>
@@ -39,7 +46,7 @@ export const TenantList = ({ tenants }: ITenantListProps) => {
       {tenants.map((tenant) => (
         <li key={tenant.id}>
           <Link
-            href={`/tenants/${tenant.id}`}
+            href={getPersonHref(tenant.type, tenant.id)}
             className="flex items-center gap-4 px-4 py-3 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">

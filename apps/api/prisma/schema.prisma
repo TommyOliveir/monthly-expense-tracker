@@ -40,6 +40,7 @@ model User {
   maintenancePeople   MaintenancePerson[]
   maintenanceRequests MaintenanceRequest[]
   meterReadings       MeterReading[]
+  internetBills       InternetBill[]
 
   @@map("users")
 }
@@ -172,6 +173,8 @@ model Unit {
   // Its own sub-meters, read monthly on the Utilities page.
   hasElectricMeter   Boolean    @default(false)
   hasWaterMeter      Boolean    @default(false)
+  // Internet the owner provides, billed monthly on the Utilities page.
+  hasInternet        Boolean    @default(false)
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
 
@@ -187,6 +190,7 @@ model Unit {
   stays               Stay[]
   maintenanceRequests MaintenanceRequest[]
   meterReadings       MeterReading[]
+  internetBills       InternetBill[]
 
   @@unique([propertyId, label])
   @@index([userId])
@@ -265,10 +269,18 @@ enum GovIdType {
   OTHER
 }
 
-// Long-term tenants and short-stay guests alike. Only the last 4 characters
-// of a government ID are kept (Data Privacy Act): enough to match the card.
+// A tenant rents by the month (leases only); a guest books short stays only.
+enum TenantType {
+  TENANT
+  GUEST
+}
+
+// Long-term tenants and short-stay guests, told apart by `type`, which never
+// changes. Only the last 4 characters of a government ID are kept (Data
+// Privacy Act): enough to match the card.
 model Tenant {
   id         String     @id @default(uuid())
+  type       TenantType @default(TENANT)
   fullName   String
   phone      String
   email      String?
@@ -286,7 +298,7 @@ model Tenant {
   stays               Stay[]
   maintenanceRequests MaintenanceRequest[] // the ones they reported
 
-  @@index([userId, fullName])
+  @@index([userId, type, fullName])
   @@map("tenants")
 }
 
@@ -395,6 +407,7 @@ enum ChargeKind {
   STAY
   ELECTRICITY // from a sub-meter reading (MeterReading)
   WATER // from a sub-meter reading (MeterReading)
+  INTERNET // from the month's internet bill (InternetBill)
   OTHER // association dues, damages, a flat utility fee…
 }
 
@@ -443,6 +456,8 @@ model Charge {
   maintenanceRequest MaintenanceRequest?
   // The meter reading an ELECTRICITY or WATER charge comes from.
   meterReading       MeterReading?
+  // The internet bill an INTERNET charge comes from.
+  internetBill       InternetBill?
 
   @@unique([leaseId, kind, periodYear, periodMonth])
   @@unique([stayId, kind, periodYear, periodMonth])
@@ -590,4 +605,30 @@ model MeterReading {
   @@unique([unitId, utility, periodYear, periodMonth])
   @@index([userId, periodYear, periodMonth])
   @@map("meter_readings")
+}
+
+// The month's internet bill for a unit that has internet (hasInternet). The
+// lease covering billedOn gets it as an INTERNET charge; without a lease the
+// bill is kept with no charge.
+model InternetBill {
+  id          String   @id @default(uuid())
+  periodYear  Int
+  periodMonth Int
+  billedOn    DateTime @db.Date
+  amount      Decimal  @db.Decimal(12, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  unitId String
+  unit   Unit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  chargeId String? @unique
+  charge   Charge? @relation(fields: [chargeId], references: [id], onDelete: SetNull)
+
+  @@unique([unitId, periodYear, periodMonth])
+  @@index([userId, periodYear, periodMonth])
+  @@map("internet_bills")
 }

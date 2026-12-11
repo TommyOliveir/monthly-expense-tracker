@@ -25,6 +25,7 @@ export interface IUnitFormValues {
   furnished: boolean;
   hasElectricMeter: boolean;
   hasWaterMeter: boolean;
+  hasInternet: boolean;
   defaultMonthlyRent: string;
   defaultNightlyRate: string;
 }

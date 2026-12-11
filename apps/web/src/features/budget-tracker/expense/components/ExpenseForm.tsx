@@ -126,7 +126,7 @@ export const ExpenseForm = ({
               inputMode="decimal"
               autoComplete="off"
               autoFocus
-              placeholder="0.00"
+              placeholder="Enter the amount"
               value={values.amount}
               onChange={(event) => onChange("amount", event.target.value)}
               className="text-base tabular-nums"

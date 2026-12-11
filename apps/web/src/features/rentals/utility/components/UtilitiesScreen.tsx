@@ -34,12 +34,14 @@ import {
 import { RENT_CURRENCY } from "@/features/rentals/shared/constants/rentCurrency";
 import type { IMeterRow } from "../types/utility";
 import { useDeleteMeterReading } from "../hooks/useDeleteMeterReading";
+import { useInternetBills } from "../hooks/useInternetBills";
 import { useMeterReadings } from "../hooks/useMeterReadings";
 import {
   groupMeterRowsByProperty,
-  summarizeMeterRows,
+  summarizeUtilityRows,
 } from "../utils/summarizeMeterRows";
 import { UTILITY_LABELS } from "../utils/utilityLabels";
+import { InternetBillSection } from "./InternetBillSection";
 import { MeterReadingFormDialog } from "./MeterReadingFormDialog";
 import { MeterReadingList } from "./MeterReadingList";
 
@@ -52,9 +54,9 @@ function describeCollected(collected: number, billed: number) {
   return `${formatPercent(collected / billed)} of billed`;
 }
 
-function describeUnread(count: number) {
-  if (count === 0) return "Every meter is read";
-  return count === 1 ? "1 meter" : `${count} meters`;
+function describeToEnter(count: number) {
+  if (count === 0) return "All entered";
+  return count === 1 ? "1 bill" : `${count} bills`;
 }
 
 const MeterRowsLoading = () => {
@@ -74,18 +76,19 @@ const MeterRowsLoading = () => {
   );
 };
 
-const NoMetersYet = () => {
+const NothingToBill = () => {
   return (
     <p className="text-sm text-muted-foreground">
-      No unit has its own meter yet. Open a property on{" "}
+      Nothing to bill this month. A unit shows here when a tenant rents it and
+      it has its own meter or internet. To set that up, open a property on{" "}
       <Link
         href="/properties"
         className="font-medium text-foreground underline underline-offset-4"
       >
         Properties
       </Link>
-      , edit a unit and set Electricity or Water to &ldquo;Own sub-meter&rdquo;.
-      Its readings then show up here every month.
+      , edit a unit and set Electricity or Water to &ldquo;Own sub-meter&rdquo;,
+      or Internet to &ldquo;Billed monthly&rdquo;.
     </p>
   );
 };
@@ -100,15 +103,31 @@ export const UtilitiesScreen = () => {
     meterReadingsError,
     refetchMeterReadings,
   } = useMeterReadings(selectedMonth);
+  const {
+    internetMonth,
+    isInternetBillsLoading,
+    internetBillsError,
+    refetchInternetBills,
+  } = useInternetBills(selectedMonth);
   const { deleteMeterReading, isDeletingMeterReading } =
     useDeleteMeterReading();
   const [editingRow, setEditingRow] = useState<IMeterRow | null>(null);
   const [pendingDelete, setPendingDelete] = useState<IMeterRow | null>(null);
 
   const rows = meterMonth?.rows ?? [];
+  const internetRows = internetMonth?.rows ?? [];
   const monthLabel = formatMonthLabel(selectedMonth);
   const isCurrentMonth = compareYearMonth(selectedMonth, currentMonth) === 0;
-  const { billed, collected, unreadCount } = summarizeMeterRows(rows);
+  const { billed, collected, toEnterCount } = summarizeUtilityRows(
+    rows,
+    internetRows,
+  );
+  // Only once both lists are in, so it never flashes before internet loads.
+  const hasNothingToBill =
+    rows.length === 0 &&
+    !isInternetBillsLoading &&
+    internetRows.length === 0 &&
+    !internetBillsError;
 
   const handleConfirmDelete = () => {
     const reading = pendingDelete?.reading;
@@ -137,7 +156,8 @@ export const UtilitiesScreen = () => {
         />
       );
     }
-    if (rows.length === 0) return <NoMetersYet />;
+    if (hasNothingToBill) return <NothingToBill />;
+    if (rows.length === 0) return null;
     return (
       <div className="flex flex-col gap-6">
         {/* A failed refresh must not hide the saved data already on screen. */}
@@ -187,8 +207,9 @@ export const UtilitiesScreen = () => {
           />
         </div>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Read each sub-meter once a month. Usage × your rate is added to the
-          tenant&apos;s balance, due with their next rent.
+          Once a month, read each sub-meter and enter each internet bill.
+          It&apos;s added to the tenant&apos;s balance, due with their next
+          rent.
         </p>
       </header>
 
@@ -199,10 +220,21 @@ export const UtilitiesScreen = () => {
           value={money(collected)}
           hint={describeCollected(collected, billed)}
         />
-        <StatCard label="Still to read" value={describeUnread(unreadCount)} />
+        <StatCard
+          label="Still to enter"
+          value={describeToEnter(toEnterCount)}
+        />
       </div>
 
       {renderRows()}
+
+      <InternetBillSection
+        internetMonth={internetMonth}
+        isLoading={isInternetBillsLoading}
+        error={internetBillsError}
+        onRetry={() => refetchInternetBills()}
+        month={selectedMonth}
+      />
 
       <MeterReadingFormDialog
         open={editingRow !== null}

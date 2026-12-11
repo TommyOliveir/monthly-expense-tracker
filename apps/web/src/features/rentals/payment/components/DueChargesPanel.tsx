@@ -4,34 +4,19 @@ import { BellRingIcon } from "lucide-react";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { RetryAlert } from "@/shared/components/RetryAlert";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
-import type { IYearMonth } from "@/shared/lib/yearMonth";
 import { useDueCharges } from "../hooks/useDueCharges";
-import { excludeChargesDueIn } from "../utils/summarizeCharges";
 import { ChargeLedger } from "./ChargeLedger";
 
-interface IDueChargesPanelProps {
-  // The Payments page already lists the month on screen, so the panel there
-  // shows only the other months' bills, and nothing when there are none.
-  exceptMonth?: IYearMonth;
-}
-
 /** The in-app reminder: what is late, and what is due within a week. */
-export const DueChargesPanel = ({ exceptMonth }: IDueChargesPanelProps) => {
+export const DueChargesPanel = () => {
   const {
-    dueCharges: allDueCharges,
+    dueCharges,
     isDueChargesLoading,
     dueChargesError,
     refetchDueCharges,
   } = useDueCharges();
 
-  const dueCharges = exceptMonth
-    ? excludeChargesDueIn(allDueCharges, exceptMonth)
-    : allDueCharges;
-  const title = exceptMonth
-    ? "Late or due soon, from other months"
-    : "Late or due soon";
-
-  if (exceptMonth && !dueChargesError && dueCharges.length === 0) return null;
+  const title = "Late or due soon";
 
   const renderContent = () => {
     if (isDueChargesLoading) return <Skeleton className="h-24 rounded-xl" />;

@@ -14,7 +14,12 @@ import {
   validateRequestForm,
 } from "./validateRequestForm";
 
-const TENANT = { id: "tenant-1", fullName: "Ana Reyes", phone: "0917 1" };
+const TENANT = {
+  id: "tenant-1",
+  type: "TENANT" as const,
+  fullName: "Ana Reyes",
+  phone: "0917 1",
+};
 const ASSIGNEE = {
   id: "person-1",
   name: "Jun",

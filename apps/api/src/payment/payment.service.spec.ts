@@ -23,7 +23,7 @@ describe('PaymentService', () => {
     payment: { aggregate: jest.fn(), create: jest.fn() },
   };
   const prisma = {
-    payment: { findFirst: jest.fn(), delete: jest.fn() },
+    payment: { findFirst: jest.fn(), findMany: jest.fn(), delete: jest.fn() },
     $transaction: jest.fn((run: (client: typeof tx) => unknown) => run(tx)),
   };
   const attachments = {
@@ -62,6 +62,57 @@ describe('PaymentService', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('should list the latest payments with who paid them', async () => {
+    const tenant = { id: 'tenant-1', fullName: 'Maria Santos' };
+    const unit = {
+      id: 'unit-1',
+      label: '12B',
+      property: { id: 'property-1', name: 'Lafayette' },
+    };
+    prisma.payment.findMany.mockResolvedValue([
+      {
+        id: 'payment-1',
+        amount: new Prisma.Decimal('18000.00'),
+        paidOn: new Date('2027-03-05T00:00:00Z'),
+        method: PaymentMethod.GCASH,
+        charge: {
+          id: 'charge-1',
+          kind: 'RENT',
+          description: null,
+          periodYear: 2027,
+          periodMonth: 3,
+          lease: {
+            id: 'lease-1',
+            startDate: new Date('2027-01-01T00:00:00Z'),
+            endDate: null,
+            endedOn: null,
+            tenant,
+            unit,
+          },
+          stay: null,
+        },
+      },
+    ]);
+
+    const [recent] = await service.findRecent(USER_ID);
+
+    expect(prisma.payment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: USER_ID },
+        orderBy: [{ paidOn: 'desc' }, { createdAt: 'desc' }],
+        take: 10,
+      }),
+    );
+    expect(recent).toMatchObject({
+      id: 'payment-1',
+      amount: 18000,
+      charge: {
+        kind: 'RENT',
+        booking: { kind: 'LEASE', id: 'lease-1', tenant, unit },
+      },
+    });
   });
 
   it('should lock the charge before reading what is paid', async () => {

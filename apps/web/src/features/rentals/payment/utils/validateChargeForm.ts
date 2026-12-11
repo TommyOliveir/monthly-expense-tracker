@@ -22,15 +22,17 @@ export function getChargeFormValues(charge?: ICharge): IChargeFormValues {
   };
 }
 
+// `example` names a typical charge ("Electricity for March").
 export function validateChargeForm(
   values: IChargeFormValues,
+  example: string,
 ): ChargeFormValidation {
   const errors: ChargeFormErrors = {};
   const description = values.description.trim();
   const amount = parseAmount(values.amount);
 
   if (!description) {
-    errors.description = "Say what it's for, like Electricity for March.";
+    errors.description = `Say what it's for, like ${example}.`;
   } else if (description.length > MAX_DESCRIPTION_LENGTH) {
     errors.description = `Keep it under ${MAX_DESCRIPTION_LENGTH} characters.`;
   }

@@ -1,7 +1,12 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api/client";
-import type { ITenant, ITenantPayload } from "../types/tenant";
+import type { TenantType } from "@/features/rentals/shared/types/booking";
+import type {
+  ICreateTenantPayload,
+  ITenant,
+  ITenantPayload,
+} from "../types/tenant";
 import { makeTenant } from "../test-fixtures/tenantFixtures";
 import { TenantFormDialog } from "./TenantFormDialog";
 
@@ -11,7 +16,9 @@ interface IMutationCallbacks {
 }
 
 const createTenant =
-  vi.fn<(payload: ITenantPayload, callbacks: IMutationCallbacks) => void>();
+  vi.fn<
+    (payload: ICreateTenantPayload, callbacks: IMutationCallbacks) => void
+  >();
 const updateTenant =
   vi.fn<
     (
@@ -28,7 +35,7 @@ vi.mock("../hooks/useUpdateTenant", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
 
-function renderDialog(tenant?: ITenant) {
+function renderDialog(tenant?: ITenant, type: TenantType = "TENANT") {
   const onClose = vi.fn();
   const onSaved = vi.fn();
   render(
@@ -36,6 +43,7 @@ function renderDialog(tenant?: ITenant) {
       open
       onClose={onClose}
       onSaved={onSaved}
+      type={type}
       tenant={tenant}
     />,
   );
@@ -52,9 +60,7 @@ describe("TenantFormDialog", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add tenant" }));
 
-    expect(
-      screen.getByText("Enter the tenant's full name."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Enter their full name.")).toBeInTheDocument();
     expect(screen.getByText("Enter a phone number.")).toBeInTheDocument();
     expect(createTenant).not.toHaveBeenCalled();
   });
@@ -72,6 +78,7 @@ describe("TenantFormDialog", () => {
 
     expect(createTenant).toHaveBeenCalledWith(
       expect.objectContaining({
+        type: "TENANT",
         fullName: "Maria Dela Cruz",
         phone: "0917 123 4567",
         govIdType: null,
@@ -82,6 +89,26 @@ describe("TenantFormDialog", () => {
     act(() => createTenant.mock.calls[0][1].onSuccess?.(saved));
     expect(onSaved).toHaveBeenCalledWith(saved);
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("should add a guest from the Guests page", () => {
+    renderDialog(undefined, "GUEST");
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "Juan Santos" },
+    });
+    fireEvent.change(screen.getByLabelText("Phone"), {
+      target: { value: "0917 123 4567" },
+    });
+
+    expect(
+      screen.getByRole("heading", { name: "Add a guest" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add guest" }));
+
+    expect(createTenant).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "GUEST", fullName: "Juan Santos" }),
+      expect.anything(),
+    );
   });
 
   it("should keep the dialog open and show the server's error", () => {

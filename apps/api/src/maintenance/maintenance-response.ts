@@ -8,7 +8,7 @@ export const REQUEST_INCLUDE = {
       property: { select: { id: true, name: true } },
     },
   },
-  tenant: { select: { id: true, fullName: true, phone: true } },
+  tenant: { select: { id: true, type: true, fullName: true, phone: true } },
   assignee: { select: { id: true, name: true, phone: true, trade: true } },
 } satisfies Prisma.MaintenanceRequestInclude;
 

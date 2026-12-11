@@ -19,13 +19,15 @@ const booking: ITenantBooking = {
 };
 
 describe("TenantList", () => {
-  it("should mark a tenant's current lease and next stay", () => {
+  it("should mark a tenant's current lease and a guest's next stay", () => {
     render(
       <TenantList
         tenants={[
           makeTenantListItem({ id: "tenant-1", currentBooking: booking }),
           makeTenantListItem({
-            id: "tenant-2",
+            id: "guest-1",
+            type: "GUEST",
+            fullName: "Juan Santos",
             nextBooking: {
               ...booking,
               kind: "STAY",
@@ -34,7 +36,12 @@ describe("TenantList", () => {
               from: "2027-04-01T00:00:00.000Z",
             },
           }),
-          makeTenantListItem({ id: "tenant-3" }),
+          makeTenantListItem({ id: "tenant-3", fullName: "Ana Reyes" }),
+          makeTenantListItem({
+            id: "guest-2",
+            type: "GUEST",
+            fullName: "Lito Cruz",
+          }),
         ]}
       />,
     );
@@ -45,6 +52,11 @@ describe("TenantList", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Next:")).toBeInTheDocument();
     expect(screen.getByText("Short stay")).toBeInTheDocument();
-    expect(screen.getByText("No current lease or stay")).toBeInTheDocument();
+    expect(screen.getByText("No current lease")).toBeInTheDocument();
+    expect(screen.getByText("No current stay")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Juan Santos/ })).toHaveAttribute(
+      "href",
+      "/guests/guest-1",
+    );
   });
 });

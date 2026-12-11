@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeCharge } from "../test-fixtures/paymentFixtures";
+import { makeCharge, makeStayCharge } from "../test-fixtures/paymentFixtures";
 import {
   describeCharge,
   describeDueDate,
   describePayment,
 } from "./paymentLabels";
 import {
-  excludeChargesDueIn,
   filterCharges,
+  splitChargesByBooking,
   summarizeCharges,
   totalChargesByKind,
 } from "./summarizeCharges";
@@ -89,19 +89,15 @@ describe("describeDueDate", () => {
   });
 });
 
-describe("excludeChargesDueIn", () => {
-  it("should leave out the bills due in the month on screen", () => {
-    const charges = [
-      makeCharge({ id: "february", dueDate: "2027-02-05T00:00:00.000Z" }),
-      makeCharge({ id: "march", dueDate: "2027-03-05T00:00:00.000Z" }),
-      makeCharge({ id: "april", dueDate: "2027-04-01T00:00:00.000Z" }),
-    ];
+describe("splitChargesByBooking", () => {
+  it("should put lease charges with tenants and stay charges with guests", () => {
+    const rent = makeCharge({ id: "rent" });
+    const stay = makeStayCharge({ id: "stay" });
 
-    expect(
-      excludeChargesDueIn(charges, { year: 2027, month: 3 }).map(
-        ({ id }) => id,
-      ),
-    ).toEqual(["february", "april"]);
+    const { tenantCharges, guestCharges } = splitChargesByBooking([rent, stay]);
+
+    expect(tenantCharges.map(({ id }) => id)).toEqual(["rent"]);
+    expect(guestCharges.map(({ id }) => id)).toEqual(["stay"]);
   });
 });
 
@@ -191,16 +187,16 @@ describe("validatePaymentForm", () => {
 });
 
 describe("validateChargeForm", () => {
-  it("should require what the charge is for", () => {
-    const result = validateChargeForm({
-      ...getChargeFormValues(),
-      amount: "1850.50",
-    });
+  it("should require what the charge is for, with the example given", () => {
+    const result = validateChargeForm(
+      { ...getChargeFormValues(), amount: "1850.50" },
+      "Minibar drinks",
+    );
 
     expect(result).toEqual({
       ok: false,
       errors: {
-        description: "Say what it's for, like Electricity for March.",
+        description: "Say what it's for, like Minibar drinks.",
       },
     });
   });

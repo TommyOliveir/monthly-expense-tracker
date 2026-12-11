@@ -62,6 +62,7 @@ const SummaryStats = ({ summary }: ISummaryStatsProps) => {
         <StatCard
           label="Rental income"
           value={money(summary.rentalIncome)}
+          breakdown={`Tenants ${money(summary.tenantIncome)} · Guests ${money(summary.guestIncome)}`}
           hint={describeIncomeChange(
             summary.rentalIncome,
             previous,
@@ -85,7 +86,7 @@ const SummaryStats = ({ summary }: ISummaryStatsProps) => {
         <StatCard
           label="Utilities collected"
           value={money(summary.utilitiesCollected)}
-          hint="Electric and water bills paid, not counted as income"
+          hint="Electric, water and internet bills paid, not counted as income"
         />
         <StatCard
           label="Occupancy"

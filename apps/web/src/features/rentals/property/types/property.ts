@@ -20,6 +20,8 @@ export interface IUnit {
   // Its own sub-meters, read and billed on the Utilities page.
   hasElectricMeter: boolean;
   hasWaterMeter: boolean;
+  // Internet the owner provides, billed monthly on the Utilities page.
+  hasInternet: boolean;
   status: UnitStatus;
   // What the owner set; `status` shows OCCUPIED over it.
   manualStatus: ManualUnitStatus;

@@ -23,6 +23,7 @@ export function getUnitFormValues(unit?: IUnit): IUnitFormValues {
     furnished: unit?.furnished ?? false,
     hasElectricMeter: unit?.hasElectricMeter ?? false,
     hasWaterMeter: unit?.hasWaterMeter ?? false,
+    hasInternet: unit?.hasInternet ?? false,
     defaultMonthlyRent: toInput(unit?.defaultMonthlyRent ?? null),
     defaultNightlyRate: toInput(unit?.defaultNightlyRate ?? null),
   };
@@ -79,6 +80,7 @@ export function validateUnitForm(values: IUnitFormValues): UnitFormValidation {
       furnished: values.furnished,
       hasElectricMeter: values.hasElectricMeter,
       hasWaterMeter: values.hasWaterMeter,
+      hasInternet: values.hasInternet,
       defaultMonthlyRent: defaultMonthlyRent.value,
       defaultNightlyRate: defaultNightlyRate.value,
     },

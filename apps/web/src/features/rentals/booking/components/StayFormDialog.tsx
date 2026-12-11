@@ -30,7 +30,9 @@ import {
 import { InputField } from "@/features/rentals/shared/components/InputField";
 import { OfflineSaveNotice } from "@/features/core/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/core/pwa/hooks/useOnlineStatus";
+import { UnitFormDialog } from "@/features/rentals/property/components/UnitFormDialog";
 import { UnitSelect } from "@/features/rentals/property/components/UnitSelect";
+import { useProperties } from "@/features/rentals/property/hooks/useProperties";
 import type { IUnit } from "@/features/rentals/property/types/property";
 import type { IStayWithUnit, StaySource } from "../types/booking";
 import type { IStayFormValues, StayFormErrors } from "../types/bookingForm";
@@ -42,6 +44,8 @@ import {
   getStayTotal,
   validateStayForm,
 } from "../utils/validateStayForm";
+import { toPriceInput } from "../utils/toPriceInput";
+import { BookingPrice } from "./BookingPrice";
 
 interface IStayFormDialogProps {
   open: boolean;
@@ -59,12 +63,6 @@ interface IStayFormProps extends Omit<
 }
 
 const STAY_SOURCES = Object.keys(STAY_SOURCE_LABELS) as StaySource[];
-
-// Picking a unit fills in its usual nightly rate if none is typed yet.
-function prefillRate(typedRate: string, unit: IUnit | undefined) {
-  if (typedRate || !unit || unit.defaultNightlyRate === null) return typedRate;
-  return String(unit.defaultNightlyRate);
-}
 
 function describeStayTotal(stayTotal: ReturnType<typeof getStayTotal>) {
   if (!stayTotal) return "Enter the dates and nightly rate to see the total.";
@@ -100,8 +98,21 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
   const [values, setValues] = useState(() => getStayFormValues(stay));
   const [errors, setErrors] = useState<StayFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isUnitEditOpen, setIsUnitEditOpen] = useState(false);
+  const { properties } = useProperties();
 
   const isEditing = stay !== undefined;
+  // Read from the list, so a price changed in the unit dialog shows at once.
+  const selectedUnit = properties
+    .flatMap((property) => property.units)
+    .find((unit) => unit.id === values.unitId);
+  // A new stay takes the unit's rate; a booked one keeps its own.
+  const formValues = isEditing
+    ? values
+    : {
+        ...values,
+        nightlyRate: toPriceInput(selectedUnit?.defaultNightlyRate ?? null),
+      };
   const isSaving = isCreatingStay || isUpdatingStay;
 
   const setField = <K extends keyof IStayFormValues>(
@@ -113,19 +124,14 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
   };
 
   const handleUnitChange = (unit: IUnit | undefined) => {
-    setValues((current) => ({
-      ...current,
-      unitId: unit?.id ?? "",
-      nightlyRate: prefillRate(current.nightlyRate, unit),
-    }));
-    setErrors((current) => ({ ...current, unitId: undefined }));
+    setField("unitId", unit?.id ?? "");
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitError(null);
 
-    const result = validateStayForm(values);
+    const result = validateStayForm(formValues);
     if (!result.ok) {
       setErrors(result.errors);
       return;
@@ -152,148 +158,173 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      <DialogHeader>
-        <DialogTitle className="font-display text-xl">
-          {isEditing ? "Edit stay" : "Book a short stay"}
-        </DialogTitle>
-        <DialogDescription>
-          Paid by the night. The unit is free again on check-out day.
-        </DialogDescription>
-      </DialogHeader>
+    <>
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <DialogHeader>
+          <DialogTitle className="font-display text-xl">
+            {isEditing ? "Edit stay" : "Book a short stay"}
+          </DialogTitle>
+          <DialogDescription>
+            Paid by the night. The unit is free again on check-out day.
+          </DialogDescription>
+        </DialogHeader>
 
-      {isEditing ? (
-        <p className="text-sm">
-          <span className="text-muted-foreground">Unit: </span>
-          {stay.unit.property.name} · Unit {stay.unit.label}
-        </p>
-      ) : (
-        <Field data-invalid={errors.unitId ? true : undefined}>
-          <FieldLabel htmlFor="stay-unit">Unit</FieldLabel>
-          <UnitSelect
-            id="stay-unit"
-            value={values.unitId}
-            invalid={Boolean(errors.unitId)}
-            onChange={handleUnitChange}
+        {isEditing ? (
+          <p className="text-sm">
+            <span className="text-muted-foreground">Unit: </span>
+            {stay.unit.property.name} · Unit {stay.unit.label}
+          </p>
+        ) : (
+          <Field data-invalid={errors.unitId ? true : undefined}>
+            <FieldLabel htmlFor="stay-unit">Unit</FieldLabel>
+            <UnitSelect
+              id="stay-unit"
+              value={values.unitId}
+              invalid={Boolean(errors.unitId)}
+              onChange={handleUnitChange}
+            />
+            {errors.unitId && <FieldError>{errors.unitId}</FieldError>}
+          </Field>
+        )}
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <InputField
+            id="stay-check-in"
+            label="Check-in"
+            type="date"
+            value={values.checkIn}
+            error={errors.checkIn}
+            onChange={(value) => setField("checkIn", value)}
           />
-          {errors.unitId && <FieldError>{errors.unitId}</FieldError>}
+          <InputField
+            id="stay-check-out"
+            label="Check-out"
+            type="date"
+            value={values.checkOut}
+            error={errors.checkOut}
+            onChange={(value) => setField("checkOut", value)}
+          />
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-3">
+          {/* A new stay takes the unit's rate; a booked one keeps its own,
+            which editing can change. */}
+          {isEditing ? (
+            <InputField
+              id="stay-rate"
+              label="Nightly rate"
+              prefix={PESO}
+              inputMode="decimal"
+              placeholder="Enter the rate"
+              value={values.nightlyRate}
+              error={errors.nightlyRate}
+              onChange={(value) => setField("nightlyRate", value)}
+            />
+          ) : (
+            <BookingPrice
+              label="Nightly rate"
+              per="a night"
+              hasUnit={selectedUnit !== undefined}
+              amount={selectedUnit?.defaultNightlyRate ?? null}
+              onEditUnit={() => setIsUnitEditOpen(true)}
+            />
+          )}
+          <InputField
+            id="stay-cleaning"
+            label="Cleaning fee"
+            prefix={PESO}
+            inputMode="decimal"
+            placeholder="None"
+            value={values.cleaningFee}
+            error={errors.cleaningFee}
+            onChange={(value) => setField("cleaningFee", value)}
+          />
+          <InputField
+            id="stay-guests"
+            label="Guests"
+            inputMode="numeric"
+            value={values.guests}
+            error={errors.guests}
+            onChange={(value) => setField("guests", value)}
+          />
+        </div>
+
+        <Field>
+          <FieldLabel htmlFor="stay-source">Booked through</FieldLabel>
+          <NativeSelect
+            id="stay-source"
+            className="w-full [&_select]:h-10"
+            value={values.source}
+            onChange={(event) =>
+              setField("source", event.target.value as StaySource)
+            }
+          >
+            {STAY_SOURCES.map((source) => (
+              <NativeSelectOption key={source} value={source}>
+                {STAY_SOURCE_LABELS[source]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
         </Field>
+
+        <p
+          aria-live="polite"
+          className="rounded-lg bg-muted px-3 py-2 text-sm tabular-nums"
+        >
+          {describeStayTotal(getStayTotal(formValues))}
+        </p>
+
+        <Field data-invalid={errors.notes ? true : undefined}>
+          <FieldLabel htmlFor="stay-notes">Notes</FieldLabel>
+          <Textarea
+            id="stay-notes"
+            placeholder="Arrival time, booking code…"
+            value={values.notes}
+            onChange={(event) => setField("notes", event.target.value)}
+            aria-invalid={errors.notes ? true : undefined}
+          />
+          {errors.notes && <FieldError>{errors.notes}</FieldError>}
+        </Field>
+
+        {!isOnline && <OfflineSaveNotice actionLabel="save the stay" />}
+
+        {submitError && (
+          <Alert variant="destructive">
+            <CircleAlertIcon aria-hidden />
+            <AlertDescription>
+              Couldn&apos;t save the stay. {submitError}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <DialogFooter className="-mx-6 -mb-6 px-6">
+          <DialogClose
+            render={<Button variant="outline" className="h-10 px-4" />}
+            disabled={isSaving}
+          >
+            Cancel
+          </DialogClose>
+          <Button
+            type="submit"
+            className="h-10 px-4"
+            disabled={isSaving || !isOnline}
+          >
+            {isSaving && <Spinner aria-hidden />}
+            {getSubmitLabel(isSaving, isEditing)}
+          </Button>
+        </DialogFooter>
+      </form>
+
+      {/* Beside the form, not inside: the unit form's submit must not
+          bubble into this one. */}
+      {selectedUnit && (
+        <UnitFormDialog
+          open={isUnitEditOpen}
+          onClose={() => setIsUnitEditOpen(false)}
+          propertyId={selectedUnit.propertyId}
+          unit={selectedUnit}
+        />
       )}
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <InputField
-          id="stay-check-in"
-          label="Check-in"
-          type="date"
-          value={values.checkIn}
-          error={errors.checkIn}
-          onChange={(value) => setField("checkIn", value)}
-        />
-        <InputField
-          id="stay-check-out"
-          label="Check-out"
-          type="date"
-          value={values.checkOut}
-          error={errors.checkOut}
-          onChange={(value) => setField("checkOut", value)}
-        />
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-3">
-        <InputField
-          id="stay-rate"
-          label="Nightly rate"
-          prefix={PESO}
-          inputMode="decimal"
-          placeholder="2,500"
-          value={values.nightlyRate}
-          error={errors.nightlyRate}
-          onChange={(value) => setField("nightlyRate", value)}
-        />
-        <InputField
-          id="stay-cleaning"
-          label="Cleaning fee"
-          prefix={PESO}
-          inputMode="decimal"
-          placeholder="0"
-          value={values.cleaningFee}
-          error={errors.cleaningFee}
-          onChange={(value) => setField("cleaningFee", value)}
-        />
-        <InputField
-          id="stay-guests"
-          label="Guests"
-          inputMode="numeric"
-          value={values.guests}
-          error={errors.guests}
-          onChange={(value) => setField("guests", value)}
-        />
-      </div>
-
-      <Field>
-        <FieldLabel htmlFor="stay-source">Booked through</FieldLabel>
-        <NativeSelect
-          id="stay-source"
-          className="w-full [&_select]:h-10"
-          value={values.source}
-          onChange={(event) =>
-            setField("source", event.target.value as StaySource)
-          }
-        >
-          {STAY_SOURCES.map((source) => (
-            <NativeSelectOption key={source} value={source}>
-              {STAY_SOURCE_LABELS[source]}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
-
-      <p
-        aria-live="polite"
-        className="rounded-lg bg-muted px-3 py-2 text-sm tabular-nums"
-      >
-        {describeStayTotal(getStayTotal(values))}
-      </p>
-
-      <Field data-invalid={errors.notes ? true : undefined}>
-        <FieldLabel htmlFor="stay-notes">Notes</FieldLabel>
-        <Textarea
-          id="stay-notes"
-          placeholder="Arrival time, booking code…"
-          value={values.notes}
-          onChange={(event) => setField("notes", event.target.value)}
-          aria-invalid={errors.notes ? true : undefined}
-        />
-        {errors.notes && <FieldError>{errors.notes}</FieldError>}
-      </Field>
-
-      {!isOnline && <OfflineSaveNotice actionLabel="save the stay" />}
-
-      {submitError && (
-        <Alert variant="destructive">
-          <CircleAlertIcon aria-hidden />
-          <AlertDescription>
-            Couldn&apos;t save the stay. {submitError}
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <DialogFooter className="-mx-6 -mb-6 px-6">
-        <DialogClose
-          render={<Button variant="outline" className="h-10 px-4" />}
-          disabled={isSaving}
-        >
-          Cancel
-        </DialogClose>
-        <Button
-          type="submit"
-          className="h-10 px-4"
-          disabled={isSaving || !isOnline}
-        >
-          {isSaving && <Spinner aria-hidden />}
-          {getSubmitLabel(isSaving, isEditing)}
-        </Button>
-      </DialogFooter>
-    </form>
+    </>
   );
 };

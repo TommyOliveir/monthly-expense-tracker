@@ -1,4 +1,7 @@
-import type { IBookingSummary } from "@/features/rentals/shared/types/booking";
+import type {
+  IBookingSummary,
+  TenantType,
+} from "@/features/rentals/shared/types/booking";
 import type {
   IBookingUnit,
   ILeaseWithUnit,
@@ -18,6 +21,8 @@ export type GovIdType =
 
 export interface ITenant {
   id: string;
+  // Fixed once added: a tenant has leases, a guest short stays.
+  type: TenantType;
   fullName: string;
   phone: string;
   email: string | null;
@@ -49,6 +54,11 @@ export interface ITenantDetail extends ITenant {
   stays: IStayWithUnit[];
 }
 
-export type ITenantPayload = Omit<ITenant, "id">;
+// What an edit sends; the type can't change.
+export type ITenantPayload = Omit<ITenant, "id" | "type">;
+
+export interface ICreateTenantPayload extends ITenantPayload {
+  type: TenantType;
+}
 
 export type IEmergencyContactPayload = Omit<IEmergencyContact, "id">;

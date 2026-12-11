@@ -1,5 +1,7 @@
 import { del, get, patch, post } from "@/shared/api/client";
+import type { TenantType } from "@/features/rentals/shared/types/booking";
 import type {
+  ICreateTenantPayload,
   IEmergencyContact,
   IEmergencyContactPayload,
   ITenant,
@@ -8,16 +10,17 @@ import type {
   ITenantPayload,
 } from "../types/tenant";
 
-export function fetchTenants() {
-  return get<ITenantListItem[]>("/tenants");
+/** Tenants or guests; everyone when no type is given. */
+export function fetchTenants(type?: TenantType) {
+  return get<ITenantListItem[]>(type ? `/tenants?type=${type}` : "/tenants");
 }
 
 export function fetchTenant(id: string) {
   return get<ITenantDetail>(`/tenants/${id}`);
 }
 
-export function createTenant(payload: ITenantPayload) {
-  return post<ITenant, ITenantPayload>("/tenants", payload);
+export function createTenant(payload: ICreateTenantPayload) {
+  return post<ITenant, ICreateTenantPayload>("/tenants", payload);
 }
 
 export function updateTenant(id: string, payload: ITenantPayload) {

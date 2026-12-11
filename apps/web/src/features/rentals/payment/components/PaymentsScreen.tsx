@@ -1,54 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/shared/components/ui/button";
+import type { ReactNode } from "react";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/shared/components/ui/tabs";
 import { MonthSwitcher } from "@/shared/components/MonthSwitcher";
 import { RetryAlert } from "@/shared/components/RetryAlert";
-import { StatCard } from "@/shared/components/StatCard";
 import { useSelectedMonth } from "@/shared/hooks/useSelectedMonth";
 import { useSlowLoadHint } from "@/shared/hooks/useSlowLoadHint";
-import {
-  formatCurrency,
-  formatMonthLabel,
-  formatPercent,
-} from "@/shared/lib/format";
+import { formatMonthLabel } from "@/shared/lib/format";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import {
   compareYearMonth,
   getManilaYearMonth,
   shiftYearMonth,
 } from "@/shared/lib/yearMonth";
-import { RENT_CURRENCY } from "@/features/rentals/shared/constants/rentCurrency";
-import type { ChargeFilter } from "../types/paymentForm";
 import { useMonthCharges } from "../hooks/useMonthCharges";
-import { filterCharges, summarizeCharges } from "../utils/summarizeCharges";
-import { ChargeLedger } from "./ChargeLedger";
+import { splitChargesByBooking } from "../utils/summarizeCharges";
 import { DueChargesPanel } from "./DueChargesPanel";
-
-const FILTERS: { value: ChargeFilter; label: string }[] = [
-  { value: "ALL", label: "All" },
-  { value: "UNPAID", label: "Not paid" },
-  { value: "OVERDUE", label: "Late" },
-  { value: "PAID", label: "Paid" },
-];
-
-const EMPTY_FILTER_TEXT: Record<ChargeFilter, string> = {
-  ALL: "",
-  UNPAID: "Everything due this month is paid.",
-  OVERDUE: "Nothing due this month is late.",
-  PAID: "Nothing due this month is paid yet.",
-};
-
-function money(amount: number) {
-  return formatCurrency(amount, RENT_CURRENCY);
-}
-
-function describeCollected(collected: number, expected: number) {
-  if (expected === 0) return undefined;
-  return `${formatPercent(collected / expected)} of expected`;
-}
+import { MonthChargesTab } from "./MonthChargesTab";
+import { OverviewTotals } from "./OverviewTotals";
+import { RecentPayments } from "./RecentPayments";
 
 const MonthChargesLoading = () => {
   const hint = useSlowLoadHint();
@@ -73,15 +50,13 @@ export const PaymentsScreen = () => {
     useSelectedMonth(getManilaYearMonth);
   const { charges, isChargesLoading, chargesError, refetchCharges } =
     useMonthCharges(selectedMonth);
-  const [filter, setFilter] = useState<ChargeFilter>("ALL");
 
   const monthLabel = formatMonthLabel(selectedMonth);
   const isCurrentMonth = compareYearMonth(selectedMonth, currentMonth) === 0;
-  const { expected, collected, outstanding, overdueCount } =
-    summarizeCharges(charges);
-  const visibleCharges = filterCharges(charges, filter);
+  const { tenantCharges, guestCharges } = splitChargesByBooking(charges);
 
-  const renderCharges = () => {
+  // Loading and errors for the month's charges, the same on every tab.
+  const renderMonth = (content: ReactNode) => {
     if (isChargesLoading) return <MonthChargesLoading />;
     if (chargesError && charges.length === 0) {
       return (
@@ -91,14 +66,6 @@ export const PaymentsScreen = () => {
           description={getErrorMessage(chargesError)}
           onRetry={() => refetchCharges()}
         />
-      );
-    }
-    if (charges.length === 0) {
-      return (
-        <p className="text-sm text-muted-foreground">
-          Nothing is due in {monthLabel}. Rent shows up here once a tenant has a
-          lease.
-        </p>
       );
     }
     return (
@@ -112,31 +79,7 @@ export const PaymentsScreen = () => {
             onRetry={() => refetchCharges()}
           />
         )}
-        <div
-          role="group"
-          aria-label="Show charges"
-          className="flex flex-wrap gap-1"
-        >
-          {FILTERS.map((option) => (
-            <Button
-              key={option.value}
-              size="sm"
-              variant={filter === option.value ? "secondary" : "ghost"}
-              className="h-8"
-              aria-pressed={filter === option.value}
-              onClick={() => setFilter(option.value)}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
-        {visibleCharges.length > 0 ? (
-          <ChargeLedger charges={visibleCharges} showBooking />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {EMPTY_FILTER_TEXT[filter]}
-          </p>
-        )}
+        {content}
       </div>
     );
   };
@@ -160,31 +103,42 @@ export const PaymentsScreen = () => {
         </div>
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Expected" value={money(expected)} />
-        <StatCard
-          label="Collected"
-          value={money(collected)}
-          hint={describeCollected(collected, expected)}
-        />
-        <StatCard
-          label="To collect"
-          value={money(outstanding)}
-          hint={overdueCount > 0 ? `${overdueCount} late` : undefined}
-        />
-      </div>
+      <Tabs defaultValue="OVERVIEW" className="gap-6">
+        <TabsList className="w-full sm:w-fit">
+          <TabsTrigger value="OVERVIEW">Overview</TabsTrigger>
+          <TabsTrigger value="TENANTS">Tenant payments</TabsTrigger>
+          <TabsTrigger value="GUESTS">Guest payments</TabsTrigger>
+        </TabsList>
 
-      <DueChargesPanel exceptMonth={selectedMonth} />
+        <TabsContent value="OVERVIEW" className="flex flex-col gap-8">
+          {renderMonth(
+            <OverviewTotals
+              tenantCharges={tenantCharges}
+              guestCharges={guestCharges}
+            />,
+          )}
+          <DueChargesPanel />
+          <RecentPayments />
+        </TabsContent>
 
-      <section
-        aria-label={`Due in ${monthLabel}`}
-        className="flex flex-col gap-3"
-      >
-        <h2 className="font-display text-xl font-medium">
-          Due in {monthLabel}
-        </h2>
-        {renderCharges()}
-      </section>
+        <TabsContent value="TENANTS">
+          {renderMonth(
+            <MonthChargesTab
+              charges={tenantCharges}
+              emptyText={`Nothing is due from tenants in ${monthLabel}. Rent shows up here once a tenant has a lease.`}
+            />,
+          )}
+        </TabsContent>
+
+        <TabsContent value="GUESTS">
+          {renderMonth(
+            <MonthChargesTab
+              charges={guestCharges}
+              emptyText={`Nothing is due from guests in ${monthLabel}. A stay is due on its check-in day.`}
+            />,
+          )}
+        </TabsContent>
+      </Tabs>
     </main>
   );
 };

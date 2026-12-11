@@ -1,4 +1,9 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+import { TenantType } from '@prisma/client';
 import { Test, TestingModule } from '@nestjs/testing';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -11,8 +16,12 @@ const USER_ID = 'user-1';
 describe('TenantService', () => {
   let service: TenantService;
   const prisma = {
-    tenant: { findFirst: jest.fn(), delete: jest.fn() },
-    emergencyContact: { findFirst: jest.fn(), update: jest.fn() },
+    tenant: { findFirst: jest.fn(), findMany: jest.fn(), delete: jest.fn() },
+    emergencyContact: {
+      findFirst: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+    },
     lease: { count: jest.fn() },
     stay: { count: jest.fn() },
   };
@@ -36,6 +45,44 @@ describe('TenantService', () => {
       ConflictException,
     );
     expect(prisma.tenant.delete).not.toHaveBeenCalled();
+  });
+
+  it('should list only the asked type', async () => {
+    prisma.tenant.findMany.mockResolvedValue([]);
+
+    await service.findAllForUser(USER_ID, TenantType.GUEST);
+
+    expect(prisma.tenant.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: USER_ID, type: TenantType.GUEST },
+      }),
+    );
+  });
+
+  it('should list everyone without a type', async () => {
+    prisma.tenant.findMany.mockResolvedValue([]);
+
+    await service.findAllForUser(USER_ID);
+
+    expect(prisma.tenant.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: USER_ID } }),
+    );
+  });
+
+  it('should refuse emergency contacts for a guest', async () => {
+    prisma.tenant.findFirst.mockResolvedValue({
+      id: 'guest-1',
+      type: TenantType.GUEST,
+    });
+
+    await expect(
+      service.addEmergencyContact(USER_ID, 'guest-1', {
+        name: 'Ana',
+        relationship: 'Mother',
+        phone: '0917 123 4567',
+      }),
+    ).rejects.toThrow(BadRequestException);
+    expect(prisma.emergencyContact.create).not.toHaveBeenCalled();
   });
 
   it("should not edit another user's emergency contact", async () => {

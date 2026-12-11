@@ -23,23 +23,23 @@ describe('DashboardService', () => {
       {
         amount: new Prisma.Decimal('18000'),
         paidOn: toCalendarDate('2027-03-05'),
-        charge: { kind: ChargeKind.RENT },
+        charge: { kind: ChargeKind.RENT, stayId: null },
       },
       {
         amount: new Prisma.Decimal('1740'),
         paidOn: toCalendarDate('2027-03-06'),
-        charge: { kind: ChargeKind.ELECTRICITY },
+        charge: { kind: ChargeKind.ELECTRICITY, stayId: null },
       },
       {
         amount: new Prisma.Decimal('350'),
         paidOn: toCalendarDate('2027-03-06'),
-        charge: { kind: ChargeKind.WATER },
+        charge: { kind: ChargeKind.WATER, stayId: null },
       },
       // An earlier month's bill: in the chart, not in this month's total.
       {
         amount: new Prisma.Decimal('900'),
         paidOn: toCalendarDate('2027-02-06'),
-        charge: { kind: ChargeKind.WATER },
+        charge: { kind: ChargeKind.WATER, stayId: null },
       },
     ]);
     prisma.maintenanceRequest.findMany.mockResolvedValue([
@@ -109,9 +109,35 @@ describe('DashboardService', () => {
       select: {
         amount: true,
         paidOn: true,
-        charge: { select: { kind: true } },
+        charge: { select: { kind: true, stayId: true } },
       },
     });
+  });
+
+  it('should split rental income into tenants and guests', async () => {
+    prisma.payment.findMany.mockResolvedValue([
+      {
+        amount: new Prisma.Decimal('18000'),
+        paidOn: toCalendarDate('2027-03-05'),
+        charge: { kind: ChargeKind.RENT, stayId: null },
+      },
+      {
+        amount: new Prisma.Decimal('7500'),
+        paidOn: toCalendarDate('2027-03-12'),
+        charge: { kind: ChargeKind.STAY, stayId: 'stay-1' },
+      },
+      {
+        amount: new Prisma.Decimal('1299'),
+        paidOn: toCalendarDate('2027-03-06'),
+        charge: { kind: ChargeKind.INTERNET, stayId: null },
+      },
+    ]);
+
+    const summary = await service.getSummary(USER_ID, 2027, 3);
+
+    expect(summary.rentalIncome).toBe(25500);
+    expect(summary.tenantIncome).toBe(18000);
+    expect(summary.guestIncome).toBe(7500);
   });
 
   it('should show utility payments on their own, not as income', async () => {
@@ -120,6 +146,26 @@ describe('DashboardService', () => {
     expect(summary.rentalIncome).toBe(18000);
     expect(summary.utilitiesCollected).toBe(2090);
     expect(summary.months[4].rentalIncome).toBe(0);
+  });
+
+  it('should count internet bills with the utilities, not as income', async () => {
+    prisma.payment.findMany.mockResolvedValue([
+      {
+        amount: new Prisma.Decimal('18000'),
+        paidOn: toCalendarDate('2027-03-05'),
+        charge: { kind: ChargeKind.RENT, stayId: null },
+      },
+      {
+        amount: new Prisma.Decimal('1299'),
+        paidOn: toCalendarDate('2027-03-06'),
+        charge: { kind: ChargeKind.INTERNET, stayId: null },
+      },
+    ]);
+
+    const summary = await service.getSummary(USER_ID, 2027, 3);
+
+    expect(summary.rentalIncome).toBe(18000);
+    expect(summary.utilitiesCollected).toBe(1299);
   });
 
   it('should return the month in numbers', async () => {

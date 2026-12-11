@@ -16,11 +16,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { isCalendarDate } from "@/shared/lib/calendarDate";
-import {
-  formatCurrency,
-  formatManilaDate,
-  formatMonthLabel,
-} from "@/shared/lib/format";
+import { formatCurrency, formatManilaDate } from "@/shared/lib/format";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import type { IYearMonth } from "@/shared/lib/yearMonth";
 import { InputField } from "@/features/rentals/shared/components/InputField";
@@ -30,12 +26,16 @@ import {
 } from "@/features/rentals/shared/constants/rentCurrency";
 import { OfflineSaveNotice } from "@/features/core/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/core/pwa/hooks/useOnlineStatus";
-import type { IMeterRow } from "../types/utility";
+import type { IMeterRow, IUtilityLease } from "../types/utility";
 import type {
   IMeterReadingFormValues,
   MeterReadingFormErrors,
 } from "../types/utilityForm";
 import { useSaveMeterReading } from "../hooks/useSaveMeterReading";
+import {
+  describeDueDate,
+  describePaymentsMonth,
+} from "../utils/describeBillDue";
 import { describeUnbilled, describeUsage } from "../utils/describeMeterRow";
 import {
   getMeterReadingFormValues,
@@ -44,6 +44,7 @@ import {
   validateMeterReadingForm,
 } from "../utils/meterReadingForm";
 import { USAGE_UNITS, UTILITY_LABELS } from "../utils/utilityLabels";
+import { getLeaseOnDay } from "../utils/utilityLease";
 
 interface IMeterReadingFormDialogProps {
   open: boolean;
@@ -69,18 +70,11 @@ function money(amount: number) {
   return formatCurrency(amount, RENT_CURRENCY);
 }
 
-function describeDueDate(values: IMeterReadingFormValues, rentDay: number) {
-  if (!isCalendarDate(values.dueDate)) return undefined;
-  const where = describePaymentsMonth(values.dueDate);
-  return values.dueDate === getNextRentDate(values.readOn, rentDay)
-    ? `With the next rent. ${where}`
-    : where;
-}
-
-// "Shows on Payments under January 2027." for a "YYYY-MM-DD" due date.
-function describePaymentsMonth(dueDate: string) {
-  const [year, month] = dueDate.split("-").map(Number);
-  return `Shows on Payments under ${formatMonthLabel({ year, month })}.`;
+function describeNotBilled(lease: IUtilityLease | null) {
+  if (lease?.lastDay) {
+    return `${lease.tenant.fullName}'s lease ended on ${formatManilaDate(lease.lastDay)}, so a reading dated after that day isn't billed to them.`;
+  }
+  return "No lease covers this unit on that day, so the reading is saved without a bill.";
 }
 
 function getSubmitLabel(isSaving: boolean, hasLease: boolean) {
@@ -126,6 +120,8 @@ const MeterReadingForm = ({
   const [errors, setErrors] = useState<MeterReadingFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const rentDay = row.lease?.dueDay ?? null;
+  // A tenant who moved out is billed only up to their last day.
+  const billedLease = getLeaseOnDay(row.lease, values.readOn);
   // Until the owner picks a due date, it follows the reading day.
   const [isDueDatePicked, setIsDueDatePicked] = useState(
     () =>
@@ -180,7 +176,11 @@ const MeterReadingForm = ({
     event.preventDefault();
     setSubmitError(null);
 
-    const result = validateMeterReadingForm(values, month);
+    // The due date is hidden, and not sent, when nobody is billed.
+    const result = validateMeterReadingForm(
+      billedLease ? values : { ...values, dueDate: "" },
+      month,
+    );
     if (!result.ok) {
       setErrors(result.errors);
       return;
@@ -209,17 +209,14 @@ const MeterReadingForm = ({
         </DialogTitle>
         <DialogDescription>
           Unit {row.unit.label} · {row.unit.property.name}
-          {row.lease && `. Billed to ${row.lease.tenant.fullName}.`}
+          {billedLease && `. Billed to ${billedLease.tenant.fullName}.`}
         </DialogDescription>
       </DialogHeader>
 
-      {!row.lease && (
+      {!billedLease && (
         <Alert>
           <InfoIcon aria-hidden />
-          <AlertDescription>
-            No lease covers this unit on that day, so the reading is saved
-            without a bill.
-          </AlertDescription>
+          <AlertDescription>{describeNotBilled(row.lease)}</AlertDescription>
         </Alert>
       )}
 
@@ -232,14 +229,18 @@ const MeterReadingForm = ({
           error={errors.readOn}
           onChange={handleReadOnChange}
         />
-        {rentDay !== null && (
+        {billedLease && (
           <InputField
             id="meter-due-date"
             label="Due on"
             type="date"
             value={values.dueDate}
             error={errors.dueDate}
-            hint={describeDueDate(values, rentDay)}
+            hint={describeDueDate(
+              values.dueDate,
+              values.readOn,
+              billedLease.dueDay,
+            )}
             onChange={handleDueDateChange}
           />
         )}
@@ -274,7 +275,7 @@ const MeterReadingForm = ({
         label={`Rate per ${unit}`}
         prefix={PESO}
         inputMode="decimal"
-        placeholder="14.50"
+        placeholder="Enter the rate"
         value={values.rate}
         error={errors.rate}
         hint={RATE_HINTS[row.utility]}
@@ -321,7 +322,7 @@ const MeterReadingForm = ({
           disabled={isSavingMeterReading || !isOnline}
         >
           {isSavingMeterReading && <Spinner aria-hidden />}
-          {getSubmitLabel(isSavingMeterReading, row.lease !== null)}
+          {getSubmitLabel(isSavingMeterReading, billedLease !== null)}
         </Button>
       </DialogFooter>
     </form>

@@ -26,6 +26,7 @@ import type {
 import { PRIORITY_LABELS, TRADE_LABELS } from "../utils/maintenanceLabels";
 import { canBillTenant, getStatusActions } from "../utils/maintenanceRequests";
 import { MaintenanceStatusBadge } from "./MaintenanceStatusBadge";
+import { getPersonHref } from "@/features/rentals/shared/lib/personHref";
 
 export interface IRequestCardActions {
   onStatusChange: (
@@ -181,7 +182,7 @@ export const RequestCard = ({
         <p className="text-sm text-muted-foreground">
           Reported by{" "}
           <Link
-            href={`/tenants/${tenant.id}`}
+            href={getPersonHref(tenant.type, tenant.id)}
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
             {tenant.fullName}

@@ -50,7 +50,7 @@ export function validateTenantForm(
   const notes = values.notes.trim();
 
   if (!fullName) {
-    errors.fullName = "Enter the tenant's full name.";
+    errors.fullName = "Enter their full name.";
   } else if (fullName.length > MAX_NAME_LENGTH) {
     errors.fullName = `Keep it under ${MAX_NAME_LENGTH} characters.`;
   }

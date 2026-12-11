@@ -30,11 +30,16 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { OfflineSaveNotice } from "@/features/core/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/core/pwa/hooks/useOnlineStatus";
+import type { TenantType } from "@/features/rentals/shared/types/booking";
 import type { GovIdType, ITenant } from "../types/tenant";
 import type { ITenantFormValues, TenantFormErrors } from "../types/tenantForm";
 import { useCreateTenant } from "../hooks/useCreateTenant";
 import { useUpdateTenant } from "../hooks/useUpdateTenant";
-import { GOV_ID_TYPE_LABELS, GOV_ID_TYPES } from "../utils/tenantLabels";
+import {
+  GOV_ID_TYPE_LABELS,
+  GOV_ID_TYPES,
+  TENANT_TYPE_TEXT,
+} from "../utils/tenantLabels";
 import {
   getTenantFormValues,
   validateTenantForm,
@@ -43,7 +48,9 @@ import {
 interface ITenantFormDialogProps {
   open: boolean;
   onClose: () => void;
-  // Edits this tenant; adds a new one when left out.
+  // A tenant or a guest; an edited one keeps its own type.
+  type: TenantType;
+  // Edits this tenant or guest; adds a new one when left out.
   tenant?: ITenant;
   onSaved?: (tenant: ITenant) => void;
 }
@@ -55,9 +62,17 @@ interface ITenantFormProps extends Omit<
   onClose: () => void;
 }
 
-function getSubmitLabel(isSaving: boolean, isEditing: boolean) {
+function getSubmitLabel(
+  isSaving: boolean,
+  isEditing: boolean,
+  singular: string,
+) {
   if (isSaving) return "Saving…";
-  return isEditing ? "Save changes" : "Add tenant";
+  return isEditing ? "Save changes" : `Add ${singular}`;
+}
+
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export const TenantFormDialog = ({
@@ -75,7 +90,7 @@ export const TenantFormDialog = ({
   );
 };
 
-const TenantForm = ({ tenant, onSaved, onClose }: ITenantFormProps) => {
+const TenantForm = ({ type, tenant, onSaved, onClose }: ITenantFormProps) => {
   const { createTenant, isCreatingTenant } = useCreateTenant();
   const { updateTenant, isUpdatingTenant } = useUpdateTenant();
   const isOnline = useOnlineStatus();
@@ -85,6 +100,7 @@ const TenantForm = ({ tenant, onSaved, onClose }: ITenantFormProps) => {
 
   const isEditing = tenant !== undefined;
   const isSaving = isCreatingTenant || isUpdatingTenant;
+  const { singular, formDescription } = TENANT_TYPE_TEXT[tenant?.type ?? type];
 
   const setField = <K extends keyof ITenantFormValues>(
     field: K,
@@ -107,9 +123,12 @@ const TenantForm = ({ tenant, onSaved, onClose }: ITenantFormProps) => {
 
     const callbacks = {
       onSuccess: (saved: ITenant) => {
-        toast.success(isEditing ? "Tenant updated" : "Tenant added", {
-          description: saved.fullName,
-        });
+        toast.success(
+          `${capitalize(singular)} ${isEditing ? "updated" : "added"}`,
+          {
+            description: saved.fullName,
+          },
+        );
         onSaved?.(saved);
         onClose();
       },
@@ -119,7 +138,7 @@ const TenantForm = ({ tenant, onSaved, onClose }: ITenantFormProps) => {
     if (isEditing) {
       updateTenant({ id: tenant.id, payload: result.payload }, callbacks);
     } else {
-      createTenant(result.payload, callbacks);
+      createTenant({ ...result.payload, type }, callbacks);
     }
   };
 
@@ -127,12 +146,9 @@ const TenantForm = ({ tenant, onSaved, onClose }: ITenantFormProps) => {
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       <DialogHeader>
         <DialogTitle className="font-display text-xl">
-          {isEditing ? "Edit tenant" : "Add a tenant"}
+          {isEditing ? `Edit ${singular}` : `Add a ${singular}`}
         </DialogTitle>
-        <DialogDescription>
-          A monthly tenant or a short-stay guest. You add their lease or stay
-          next.
-        </DialogDescription>
+        {!isEditing && <DialogDescription>{formDescription}</DialogDescription>}
       </DialogHeader>
 
       <Field data-invalid={errors.fullName ? true : undefined}>
@@ -235,13 +251,13 @@ const TenantForm = ({ tenant, onSaved, onClose }: ITenantFormProps) => {
         {errors.notes && <FieldError>{errors.notes}</FieldError>}
       </Field>
 
-      {!isOnline && <OfflineSaveNotice actionLabel="save the tenant" />}
+      {!isOnline && <OfflineSaveNotice actionLabel={`save the ${singular}`} />}
 
       {submitError && (
         <Alert variant="destructive">
           <CircleAlertIcon aria-hidden />
           <AlertDescription>
-            Couldn&apos;t save the tenant. {submitError}
+            Couldn&apos;t save the {singular}. {submitError}
           </AlertDescription>
         </Alert>
       )}
@@ -259,7 +275,7 @@ const TenantForm = ({ tenant, onSaved, onClose }: ITenantFormProps) => {
           disabled={isSaving || !isOnline}
         >
           {isSaving && <Spinner aria-hidden />}
-          {getSubmitLabel(isSaving, isEditing)}
+          {getSubmitLabel(isSaving, isEditing, singular)}
         </Button>
       </DialogFooter>
     </form>

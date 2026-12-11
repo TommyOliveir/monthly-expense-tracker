@@ -1,4 +1,5 @@
 import type { IBookingUnit } from "@/features/rentals/booking/types/booking";
+import type { TenantType } from "@/features/rentals/shared/types/booking";
 
 export type MaintenanceTrade =
   | "PLUMBER"
@@ -41,8 +42,13 @@ export interface IMaintenanceRequest {
   // The charge that bills it to the tenant, once billed.
   chargeId: string | null;
   unit: IBookingUnit;
-  // The tenant who reported it.
-  tenant: { id: string; fullName: string; phone: string } | null;
+  // The tenant or guest who reported it.
+  tenant: {
+    id: string;
+    type: TenantType;
+    fullName: string;
+    phone: string;
+  } | null;
   assignee: Pick<IMaintenancePerson, "id" | "name" | "phone" | "trade"> | null;
 }
 

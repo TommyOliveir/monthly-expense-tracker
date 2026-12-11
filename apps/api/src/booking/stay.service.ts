@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { TenantType } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { toCalendarDate } from '@/common/dates/calendar-date';
 import { ChargeService } from '@/payment/charge.service';
@@ -40,6 +41,7 @@ export class StayService {
       userId,
       dto.unitId,
       dto.tenantId,
+      TenantType.GUEST,
     );
 
     const checkIn = toCalendarDate(dto.checkIn);

@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { LeaseStatus } from '@prisma/client';
+import { LeaseStatus, TenantType } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AttachmentService } from '@/attachment/attachment.service';
 import {
@@ -55,6 +55,7 @@ export class LeaseService {
       userId,
       dto.unitId,
       dto.tenantId,
+      TenantType.TENANT,
     );
 
     const startDate = toCalendarDate(dto.startDate);

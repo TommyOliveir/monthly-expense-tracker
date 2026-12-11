@@ -19,6 +19,7 @@ import {
   describePayment,
 } from "../utils/paymentLabels";
 import { ChargeStatusBadge } from "./ChargeStatusBadge";
+import { getBookerHref } from "@/features/rentals/shared/lib/personHref";
 
 interface IChargeListProps {
   charges: ICharge[];
@@ -77,7 +78,7 @@ export const ChargeList = ({
                     <BookingKindBadge kind={kind} />
                     <span>
                       <Link
-                        href={`/tenants/${tenant.id}`}
+                        href={getBookerHref(kind, tenant.id)}
                         className="font-medium text-foreground underline-offset-4 hover:underline"
                       >
                         {tenant.fullName}

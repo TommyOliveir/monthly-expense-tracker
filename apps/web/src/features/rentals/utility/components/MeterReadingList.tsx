@@ -13,6 +13,7 @@ import { ChargeStatusBadge } from "@/features/rentals/payment/components/ChargeS
 import type { IMeterRow } from "../types/utility";
 import { describeReading, describeUnbilled } from "../utils/describeMeterRow";
 import { UTILITY_LABELS } from "../utils/utilityLabels";
+import { describeLeaseEnded } from "../utils/utilityLease";
 
 interface IMeterReadingListProps {
   rows: IMeterRow[];
@@ -37,6 +38,7 @@ export const MeterReadingList = ({
         const Icon = UTILITY_ICONS[row.utility];
         const name = `${UTILITY_LABELS[row.utility]}, unit ${row.unit.label}`;
         const unbilled = describeUnbilled(row);
+        const leaseEnded = row.lease ? describeLeaseEnded(row.lease) : null;
         return (
           <li
             key={`${row.unit.id}-${row.utility}`}
@@ -65,6 +67,7 @@ export const MeterReadingList = ({
                 ) : (
                   "No lease on this unit"
                 )}
+                {leaseEnded && ` · ${leaseEnded}`}
                 {row.bill && ` · due ${formatManilaDate(row.bill.dueDate)}`}
               </span>
               {row.reading && (

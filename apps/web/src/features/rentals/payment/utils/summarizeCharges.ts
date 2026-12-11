@@ -1,5 +1,3 @@
-import { toDateInput } from "@/shared/lib/calendarDate";
-import { type IYearMonth, isDateInYearMonth } from "@/shared/lib/yearMonth";
 import type { ChargeKind, ICharge } from "../types/payment";
 import type { ChargeFilter } from "../types/paymentForm";
 
@@ -69,9 +67,10 @@ export function filterCharges(charges: ICharge[], filter: ChargeFilter) {
   }
 }
 
-/** Leaves out the charges due in `month`. */
-export function excludeChargesDueIn(charges: ICharge[], month: IYearMonth) {
-  return charges.filter(
-    (charge) => !isDateInYearMonth(toDateInput(charge.dueDate), month),
-  );
+/** Tenants' charges (on leases) apart from guests' (on stays). */
+export function splitChargesByBooking(charges: ICharge[]) {
+  return {
+    tenantCharges: charges.filter((charge) => charge.booking.kind === "LEASE"),
+    guestCharges: charges.filter((charge) => charge.booking.kind === "STAY"),
+  };
 }

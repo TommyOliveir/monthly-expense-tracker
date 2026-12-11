@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  makeInternetEntry,
+  makeInternetRow,
   makeMeterReading,
   makeMeterRow,
 } from "../test-fixtures/utilityFixtures";
 import { describeReading, describeUnbilled } from "./describeMeterRow";
+import {
+  describeInternetUnbilled,
+  getInternetBillFormValues,
+  validateInternetBillForm,
+} from "./internetBillForm";
 import {
   getMeterReadingFormValues,
   getNextRentDate,
@@ -12,8 +19,13 @@ import {
 } from "./meterReadingForm";
 import {
   groupMeterRowsByProperty,
-  summarizeMeterRows,
+  summarizeUtilityRows,
 } from "./summarizeMeterRows";
+import {
+  describeLeaseEnded,
+  getLeaseOnDay,
+  getSuggestedEntryDay,
+} from "./utilityLease";
 
 const march = { year: 2027, month: 3 };
 const values = {
@@ -184,8 +196,8 @@ describe("validateMeterReadingForm", () => {
   });
 });
 
-describe("summarizeMeterRows", () => {
-  it("should add up bills and count meters not read yet", () => {
+describe("summarizeUtilityRows", () => {
+  it("should add up meter and internet bills and count what isn't entered", () => {
     const bill = {
       id: "charge-1",
       dueDate: "2027-04-05T00:00:00.000Z",
@@ -202,11 +214,18 @@ describe("summarizeMeterRows", () => {
       }),
       makeMeterRow(),
     ];
+    const internetRows = [
+      makeInternetRow({
+        entry: makeInternetEntry(),
+        bill: { ...bill, amountDue: 0.4, amountPaid: 0.2 },
+      }),
+      makeInternetRow(),
+    ];
 
-    expect(summarizeMeterRows(rows)).toEqual({
-      billed: 0.3,
-      collected: 0.1,
-      unreadCount: 1,
+    expect(summarizeUtilityRows(rows, internetRows)).toEqual({
+      billed: 0.7,
+      collected: 0.3,
+      toEnterCount: 2,
     });
   });
 });
@@ -251,5 +270,191 @@ describe("describeMeterRow", () => {
       ),
     ).toBe("No usage, so nothing to bill.");
     expect(describeUnbilled(makeMeterRow())).toBeNull();
+  });
+});
+
+describe("getInternetBillFormValues", () => {
+  it("should start from last month's amount and the next rent day", () => {
+    expect(
+      getInternetBillFormValues(makeInternetRow(), "2027-03-31T00:00:00.000Z"),
+    ).toEqual({
+      billedOn: "2027-03-31",
+      amount: "1299",
+      dueDate: "2027-04-05",
+    });
+  });
+
+  it("should show the saved bill when there is one", () => {
+    expect(
+      getInternetBillFormValues(
+        makeInternetRow({
+          entry: makeInternetEntry({
+            billedOn: "2027-03-15T00:00:00.000Z",
+            amount: 1500,
+          }),
+          bill: {
+            id: "charge-1",
+            dueDate: "2027-03-20T00:00:00.000Z",
+            amountDue: 1500,
+            amountPaid: 0,
+            balance: 1500,
+            status: "UNPAID",
+          },
+        }),
+        "2027-03-31T00:00:00.000Z",
+      ),
+    ).toEqual({
+      billedOn: "2027-03-15",
+      amount: "1500",
+      dueDate: "2027-03-20",
+    });
+  });
+
+  it("should leave the amount and due date empty without history or lease", () => {
+    expect(
+      getInternetBillFormValues(
+        makeInternetRow({ suggestedAmount: null, lease: null }),
+        "2027-03-31T00:00:00.000Z",
+      ),
+    ).toEqual({ billedOn: "2027-03-31", amount: "", dueDate: "" });
+  });
+});
+
+describe("validateInternetBillForm", () => {
+  const internetValues = {
+    billedOn: "2027-03-31",
+    amount: "1,299.50",
+    dueDate: "",
+  };
+
+  it("should build the payload without a due date when none is picked", () => {
+    expect(
+      validateInternetBillForm(internetValues, march, "2027-04-02"),
+    ).toEqual({
+      ok: true,
+      payload: { billedOn: "2027-03-31", amount: 1299.5 },
+    });
+  });
+
+  it("should send the picked due date", () => {
+    expect(
+      validateInternetBillForm(
+        { ...internetValues, dueDate: "2027-04-05" },
+        march,
+        "2027-04-02",
+      ),
+    ).toEqual({
+      ok: true,
+      payload: {
+        billedOn: "2027-03-31",
+        amount: 1299.5,
+        dueDate: "2027-04-05",
+      },
+    });
+  });
+
+  it("should reject a bill day outside the month's range", () => {
+    expect(
+      validateInternetBillForm(
+        { ...internetValues, billedOn: "2027-02-28" },
+        march,
+        "2027-04-02",
+      ),
+    ).toEqual({
+      ok: false,
+      errors: { billedOn: "Bill it on or after the 1st of this month." },
+    });
+    expect(
+      validateInternetBillForm(internetValues, march, "2027-03-30"),
+    ).toEqual({
+      ok: false,
+      errors: { billedOn: "The bill date can't be in the future." },
+    });
+  });
+
+  it("should reject a missing amount and a due date before the bill day", () => {
+    const result = validateInternetBillForm(
+      { billedOn: "2027-03-31", amount: "", dueDate: "2027-03-30" },
+      march,
+      "2027-04-02",
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.amount).toBeDefined();
+    expect(result.errors.dueDate).toBe(
+      "It can't be due before the day you bill it.",
+    );
+  });
+});
+
+describe("describeInternetUnbilled", () => {
+  it("should say why a saved bill has no charge", () => {
+    expect(
+      describeInternetUnbilled(
+        makeInternetRow({ entry: makeInternetEntry(), lease: null }),
+      ),
+    ).toBe("Not billed: no lease on Mar 31, 2027.");
+    expect(
+      describeInternetUnbilled(
+        makeInternetRow({ entry: makeInternetEntry({ amount: 0 }) }),
+      ),
+    ).toBe("Nothing to bill for this month.");
+    expect(describeInternetUnbilled(makeInternetRow())).toBeNull();
+  });
+});
+
+describe("utilityLease", () => {
+  const departed = {
+    id: "lease-1",
+    dueDay: 5,
+    tenant: { id: "tenant-1", fullName: "Maria Santos" },
+    lastDay: "2027-03-15T00:00:00.000Z",
+  };
+
+  it("should suggest the departing tenant's last day when it comes first", () => {
+    expect(getSuggestedEntryDay(departed, "2027-03-31T00:00:00.000Z")).toBe(
+      "2027-03-15",
+    );
+    expect(getSuggestedEntryDay(departed, "2027-03-10T00:00:00.000Z")).toBe(
+      "2027-03-10",
+    );
+    expect(getSuggestedEntryDay(null, "2027-03-31T00:00:00.000Z")).toBe(
+      "2027-03-31",
+    );
+  });
+
+  it("should bill the lease only up to its last day", () => {
+    expect(getLeaseOnDay(departed, "2027-03-15")).toBe(departed);
+    expect(getLeaseOnDay(departed, "2027-03-16")).toBeNull();
+    expect(getLeaseOnDay(null, "2027-03-15")).toBeNull();
+    expect(
+      getLeaseOnDay({ ...departed, lastDay: null }, "2027-03-31"),
+    ).not.toBeNull();
+  });
+
+  it("should say when the lease ended once it is over", () => {
+    expect(describeLeaseEnded(departed, "2027-03-31")).toBe(
+      "lease ended Mar 15, 2027",
+    );
+    expect(describeLeaseEnded(departed, "2027-03-15")).toBeNull();
+    expect(describeLeaseEnded({ ...departed, lastDay: null })).toBeNull();
+  });
+
+  it("should start a departing tenant's reading on their last day", () => {
+    expect(
+      getMeterReadingFormValues(
+        makeMeterRow({
+          lease: { ...departed },
+        }),
+        "2027-03-31T00:00:00.000Z",
+      ),
+    ).toMatchObject({ readOn: "2027-03-15", dueDate: "2027-04-05" });
+    expect(
+      getInternetBillFormValues(
+        makeInternetRow({ lease: { ...departed } }),
+        "2027-03-31T00:00:00.000Z",
+      ),
+    ).toMatchObject({ billedOn: "2027-03-15", dueDate: "2027-04-05" });
   });
 });

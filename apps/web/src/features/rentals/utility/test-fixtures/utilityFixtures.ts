@@ -1,4 +1,9 @@
-import type { IMeterReading, IMeterRow } from "../types/utility";
+import type {
+  IInternetEntry,
+  IInternetRow,
+  IMeterReading,
+  IMeterRow,
+} from "../types/utility";
 
 export function makeMeterReading(overrides: Partial<IMeterReading> = {}) {
   return {
@@ -28,8 +33,38 @@ export function makeMeterRow(overrides: Partial<IMeterRow> = {}) {
       id: "lease-1",
       dueDay: 5,
       tenant: { id: "tenant-1", fullName: "Maria Santos" },
+      lastDay: null,
     },
     bill: null,
     ...overrides,
   } satisfies IMeterRow;
+}
+
+export function makeInternetEntry(overrides: Partial<IInternetEntry> = {}) {
+  return {
+    id: "internet-1",
+    billedOn: "2027-03-31T00:00:00.000Z",
+    amount: 1299,
+    ...overrides,
+  } satisfies IInternetEntry;
+}
+
+export function makeInternetRow(overrides: Partial<IInternetRow> = {}) {
+  return {
+    unit: {
+      id: "unit-1",
+      label: "Room 1",
+      property: { id: "property-1", name: "Jaro Boarding House" },
+    },
+    entry: null,
+    suggestedAmount: 1299,
+    lease: {
+      id: "lease-1",
+      dueDay: 5,
+      tenant: { id: "tenant-1", fullName: "Maria Santos" },
+      lastDay: null,
+    },
+    bill: null,
+    ...overrides,
+  } satisfies IInternetRow;
 }

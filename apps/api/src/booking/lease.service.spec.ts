@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { LeaseStatus, Prisma } from '@prisma/client';
+import { LeaseStatus, Prisma, TenantType } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AttachmentService } from '@/attachment/attachment.service';
 import { toCalendarDate } from '@/common/dates/calendar-date';
@@ -55,7 +55,10 @@ describe('LeaseService', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     prisma.unit.findFirst.mockResolvedValue({ id: 'unit-1' });
-    prisma.tenant.findFirst.mockResolvedValue({ id: 'tenant-1' });
+    prisma.tenant.findFirst.mockResolvedValue({
+      id: 'tenant-1',
+      type: TenantType.TENANT,
+    });
     tx.lease.findFirst.mockResolvedValue(null);
     tx.stay.findFirst.mockResolvedValue(null);
     tx.lease.create.mockResolvedValue(savedLease);
@@ -128,6 +131,15 @@ describe('LeaseService', () => {
       await expect(service.create(USER_ID, newLease)).rejects.toThrow(
         NotFoundException,
       );
+    });
+
+    it('should refuse a lease for a guest', async () => {
+      prisma.tenant.findFirst.mockResolvedValue({ type: TenantType.GUEST });
+
+      await expect(service.create(USER_ID, newLease)).rejects.toThrow(
+        'Only tenants can have a lease. This person is a guest: book a short stay instead.',
+      );
+      expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('should reject an end date before the start', async () => {

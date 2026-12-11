@@ -16,7 +16,7 @@ export interface IMeterReading {
   amount: number;
 }
 
-// The ELECTRICITY or WATER charge a reading put on the lease.
+// The ELECTRICITY, WATER or INTERNET charge a reading or bill put on the lease.
 interface IUtilityBill {
   id: string;
   dueDate: string;
@@ -24,6 +24,17 @@ interface IUtilityBill {
   amountPaid: number;
   balance: number;
   status: ChargeStatus;
+}
+
+// The lease that gets (or got) a utility bill.
+export interface IUtilityLease {
+  id: string;
+  // The day rent is due each month; a utility bill is due with it.
+  dueDay: number;
+  tenant: { id: string; fullName: string };
+  // The last day the lease covers, null while open-ended. Before the month's
+  // default day, the tenant moved out during the month.
+  lastDay: string | null;
 }
 
 // One metered unit and utility in the month.
@@ -35,12 +46,7 @@ export interface IMeterRow {
   suggestedPrevious: number | null;
   suggestedRate: number | null;
   // The lease that gets (or got) the bill; null when the unit has none.
-  lease: {
-    id: string;
-    // The day rent is due each month; a utility bill is due with it.
-    dueDay: number;
-    tenant: { id: string; fullName: string };
-  } | null;
+  lease: IUtilityLease | null;
   bill: IUtilityBill | null;
 }
 
@@ -58,6 +64,39 @@ export interface IMeterReadingPayload extends IYearMonth {
   previousReading: number;
   currentReading: number;
   rate: number;
+  // Left out: due with the lease's next rent.
+  dueDate?: string;
+}
+
+// The month's internet bill for a unit, as the owner entered it.
+export interface IInternetEntry {
+  id: string;
+  billedOn: string;
+  amount: number;
+}
+
+// One unit with internet in the month.
+export interface IInternetRow {
+  unit: IBookingUnit;
+  entry: IInternetEntry | null;
+  // The last amount entered for the unit, to pre-fill.
+  suggestedAmount: number | null;
+  // The lease that gets (or got) the bill; null when the unit has none.
+  lease: IUtilityLease | null;
+  bill: IUtilityBill | null;
+}
+
+export interface IInternetMonth extends IYearMonth {
+  // Today, or the month's last day for a past month.
+  suggestedBilledOn: string;
+  rows: IInternetRow[];
+}
+
+// Dates in payloads are "YYYY-MM-DD".
+export interface IInternetBillPayload extends IYearMonth {
+  unitId: string;
+  billedOn: string;
+  amount: number;
   // Left out: due with the lease's next rent.
   dueDate?: string;
 }

@@ -175,5 +175,17 @@ describe('ChargeService', () => {
         ConflictException,
       );
     });
+
+    it('should send internet bills back to the Utilities page', async () => {
+      prisma.charge.findFirst.mockResolvedValue({
+        id: 'internet-3',
+        kind: ChargeKind.INTERNET,
+        payments: [],
+      });
+
+      await expect(service.remove(USER_ID, 'internet-3')).rejects.toThrow(
+        'Internet bills follow the month you entered. Change it on the Utilities page instead.',
+      );
+    });
   });
 });

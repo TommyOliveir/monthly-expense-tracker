@@ -26,7 +26,9 @@ import {
 import { InputField } from "@/features/rentals/shared/components/InputField";
 import { OfflineSaveNotice } from "@/features/core/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/core/pwa/hooks/useOnlineStatus";
+import { UnitFormDialog } from "@/features/rentals/property/components/UnitFormDialog";
 import { UnitSelect } from "@/features/rentals/property/components/UnitSelect";
+import { useProperties } from "@/features/rentals/property/hooks/useProperties";
 import type { IUnit } from "@/features/rentals/property/types/property";
 import type { ILeaseWithUnit } from "../types/booking";
 import type { ILeaseFormValues, LeaseFormErrors } from "../types/bookingForm";
@@ -37,6 +39,8 @@ import {
   getSuggestedDeposit,
   validateLeaseForm,
 } from "../utils/validateLeaseForm";
+import { toPriceInput } from "../utils/toPriceInput";
+import { BookingPrice } from "./BookingPrice";
 
 interface ILeaseFormDialogProps {
   open: boolean;
@@ -51,12 +55,6 @@ interface ILeaseFormProps extends Omit<
   "open" | "onClose"
 > {
   onClose: () => void;
-}
-
-// Picking a unit fills in its usual rent if none is typed yet.
-function prefillRent(typedRent: string, unit: IUnit | undefined) {
-  if (typedRent || !unit || unit.defaultMonthlyRent === null) return typedRent;
-  return String(unit.defaultMonthlyRent);
 }
 
 function getSubmitLabel(isSaving: boolean, isEditing: boolean) {
@@ -86,10 +84,23 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
   const [values, setValues] = useState(() => getLeaseFormValues(lease));
   const [errors, setErrors] = useState<LeaseFormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isUnitEditOpen, setIsUnitEditOpen] = useState(false);
+  const { properties } = useProperties();
 
   const isEditing = lease !== undefined;
   const isSaving = isCreatingLease || isUpdatingLease;
-  const suggestedDeposit = getSuggestedDeposit(values);
+  // Read from the list, so a price changed in the unit dialog shows at once.
+  const selectedUnit = properties
+    .flatMap((property) => property.units)
+    .find((unit) => unit.id === values.unitId);
+  // A new lease takes the unit's rent; a running one keeps its own.
+  const formValues = isEditing
+    ? values
+    : {
+        ...values,
+        monthlyRent: toPriceInput(selectedUnit?.defaultMonthlyRent ?? null),
+      };
+  const suggestedDeposit = getSuggestedDeposit(formValues);
 
   const setField = (field: keyof ILeaseFormValues, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -97,19 +108,14 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
   };
 
   const handleUnitChange = (unit: IUnit | undefined) => {
-    setValues((current) => ({
-      ...current,
-      unitId: unit?.id ?? "",
-      monthlyRent: prefillRent(current.monthlyRent, unit),
-    }));
-    setErrors((current) => ({ ...current, unitId: undefined }));
+    setField("unitId", unit?.id ?? "");
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitError(null);
 
-    const result = validateLeaseForm(values);
+    const result = validateLeaseForm(formValues);
     if (!result.ok) {
       setErrors(result.errors);
       return;
@@ -136,152 +142,177 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      <DialogHeader>
-        <DialogTitle className="font-display text-xl">
-          {isEditing ? "Edit lease" : "Add a long-term lease"}
-        </DialogTitle>
-        <DialogDescription>
-          Monthly rent for a unit. It can&apos;t overlap another lease or stay
-          on the same unit.
-        </DialogDescription>
-      </DialogHeader>
+    <>
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <DialogHeader>
+          <DialogTitle className="font-display text-xl">
+            {isEditing ? "Edit lease" : "Add a long-term lease"}
+          </DialogTitle>
+          <DialogDescription>
+            Monthly rent for a unit. It can&apos;t overlap another lease or stay
+            on the same unit.
+          </DialogDescription>
+        </DialogHeader>
 
-      {isEditing ? (
-        <p className="text-sm">
-          <span className="text-muted-foreground">Unit: </span>
-          {lease.unit.property.name} · Unit {lease.unit.label}
-        </p>
-      ) : (
-        <Field data-invalid={errors.unitId ? true : undefined}>
-          <FieldLabel htmlFor="lease-unit">Unit</FieldLabel>
-          <UnitSelect
-            id="lease-unit"
-            value={values.unitId}
-            invalid={Boolean(errors.unitId)}
-            onChange={handleUnitChange}
+        {isEditing ? (
+          <p className="text-sm">
+            <span className="text-muted-foreground">Unit: </span>
+            {lease.unit.property.name} · Unit {lease.unit.label}
+          </p>
+        ) : (
+          <Field data-invalid={errors.unitId ? true : undefined}>
+            <FieldLabel htmlFor="lease-unit">Unit</FieldLabel>
+            <UnitSelect
+              id="lease-unit"
+              value={values.unitId}
+              invalid={Boolean(errors.unitId)}
+              onChange={handleUnitChange}
+            />
+            {errors.unitId && <FieldError>{errors.unitId}</FieldError>}
+          </Field>
+        )}
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <InputField
+            id="lease-start"
+            label="First day"
+            type="date"
+            value={values.startDate}
+            error={errors.startDate}
+            onChange={(value) => setField("startDate", value)}
           />
-          {errors.unitId && <FieldError>{errors.unitId}</FieldError>}
+          <InputField
+            id="lease-end"
+            label="Last day"
+            type="date"
+            value={values.endDate}
+            error={errors.endDate}
+            hint="Leave empty for month-to-month."
+            onChange={(value) => setField("endDate", value)}
+          />
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          {/* A new lease takes the unit's rent; a running one can change it
+            (a raise), so editing keeps the box. */}
+          {isEditing ? (
+            <InputField
+              id="lease-rent"
+              label="Monthly rent"
+              prefix={PESO}
+              inputMode="decimal"
+              placeholder="Enter the rent"
+              value={values.monthlyRent}
+              error={errors.monthlyRent}
+              onChange={(value) => setField("monthlyRent", value)}
+            />
+          ) : (
+            <BookingPrice
+              label="Monthly rent"
+              per="a month"
+              hasUnit={selectedUnit !== undefined}
+              amount={selectedUnit?.defaultMonthlyRent ?? null}
+              onEditUnit={() => setIsUnitEditOpen(true)}
+            />
+          )}
+          <InputField
+            id="lease-due-day"
+            label="Due every month on day"
+            inputMode="numeric"
+            value={values.dueDay}
+            error={errors.dueDay}
+            hint="1 to 28, so every month has it."
+            onChange={(value) => setField("dueDay", value)}
+          />
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-3">
+          <InputField
+            id="lease-advance"
+            label="Months advance"
+            inputMode="numeric"
+            value={values.advanceMonths}
+            error={errors.advanceMonths}
+            onChange={(value) => setField("advanceMonths", value)}
+          />
+          <InputField
+            id="lease-deposit-months"
+            label="Months deposit"
+            inputMode="numeric"
+            value={values.depositMonths}
+            error={errors.depositMonths}
+            onChange={(value) => setField("depositMonths", value)}
+          />
+          <InputField
+            id="lease-deposit"
+            label="Deposit"
+            prefix={PESO}
+            inputMode="decimal"
+            placeholder={
+              suggestedDeposit === null ? "" : String(suggestedDeposit)
+            }
+            value={values.depositAmount}
+            error={errors.depositAmount}
+            hint={
+              suggestedDeposit === null
+                ? undefined
+                : `Empty: ${formatCurrency(suggestedDeposit, RENT_CURRENCY)}`
+            }
+            onChange={(value) => setField("depositAmount", value)}
+          />
+        </div>
+
+        <Field data-invalid={errors.notes ? true : undefined}>
+          <FieldLabel htmlFor="lease-notes">Notes</FieldLabel>
+          <Textarea
+            id="lease-notes"
+            placeholder="Parking slot, inclusions, utilities…"
+            value={values.notes}
+            onChange={(event) => setField("notes", event.target.value)}
+            aria-invalid={errors.notes ? true : undefined}
+          />
+          {errors.notes && <FieldError>{errors.notes}</FieldError>}
         </Field>
+
+        {!isOnline && <OfflineSaveNotice actionLabel="save the lease" />}
+
+        {submitError && (
+          <Alert variant="destructive">
+            <CircleAlertIcon aria-hidden />
+            <AlertDescription>
+              Couldn&apos;t save the lease. {submitError}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <DialogFooter className="-mx-6 -mb-6 px-6">
+          <DialogClose
+            render={<Button variant="outline" className="h-10 px-4" />}
+            disabled={isSaving}
+          >
+            Cancel
+          </DialogClose>
+          <Button
+            type="submit"
+            className="h-10 px-4"
+            disabled={isSaving || !isOnline}
+          >
+            {isSaving && <Spinner aria-hidden />}
+            {getSubmitLabel(isSaving, isEditing)}
+          </Button>
+        </DialogFooter>
+      </form>
+
+      {/* Beside the form, not inside: the unit form's submit must not
+          bubble into this one. */}
+      {selectedUnit && (
+        <UnitFormDialog
+          open={isUnitEditOpen}
+          onClose={() => setIsUnitEditOpen(false)}
+          propertyId={selectedUnit.propertyId}
+          unit={selectedUnit}
+        />
       )}
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <InputField
-          id="lease-start"
-          label="First day"
-          type="date"
-          value={values.startDate}
-          error={errors.startDate}
-          onChange={(value) => setField("startDate", value)}
-        />
-        <InputField
-          id="lease-end"
-          label="Last day"
-          type="date"
-          value={values.endDate}
-          error={errors.endDate}
-          hint="Leave empty for month-to-month."
-          onChange={(value) => setField("endDate", value)}
-        />
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <InputField
-          id="lease-rent"
-          label="Monthly rent"
-          prefix={PESO}
-          inputMode="decimal"
-          placeholder="18,000"
-          value={values.monthlyRent}
-          error={errors.monthlyRent}
-          onChange={(value) => setField("monthlyRent", value)}
-        />
-        <InputField
-          id="lease-due-day"
-          label="Due every month on day"
-          inputMode="numeric"
-          value={values.dueDay}
-          error={errors.dueDay}
-          hint="1 to 28, so every month has it."
-          onChange={(value) => setField("dueDay", value)}
-        />
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-3">
-        <InputField
-          id="lease-advance"
-          label="Months advance"
-          inputMode="numeric"
-          value={values.advanceMonths}
-          error={errors.advanceMonths}
-          onChange={(value) => setField("advanceMonths", value)}
-        />
-        <InputField
-          id="lease-deposit-months"
-          label="Months deposit"
-          inputMode="numeric"
-          value={values.depositMonths}
-          error={errors.depositMonths}
-          onChange={(value) => setField("depositMonths", value)}
-        />
-        <InputField
-          id="lease-deposit"
-          label="Deposit"
-          prefix={PESO}
-          inputMode="decimal"
-          placeholder={
-            suggestedDeposit === null ? "" : String(suggestedDeposit)
-          }
-          value={values.depositAmount}
-          error={errors.depositAmount}
-          hint={
-            suggestedDeposit === null
-              ? undefined
-              : `Empty: ${formatCurrency(suggestedDeposit, RENT_CURRENCY)}`
-          }
-          onChange={(value) => setField("depositAmount", value)}
-        />
-      </div>
-
-      <Field data-invalid={errors.notes ? true : undefined}>
-        <FieldLabel htmlFor="lease-notes">Notes</FieldLabel>
-        <Textarea
-          id="lease-notes"
-          placeholder="Parking slot, inclusions, utilities…"
-          value={values.notes}
-          onChange={(event) => setField("notes", event.target.value)}
-          aria-invalid={errors.notes ? true : undefined}
-        />
-        {errors.notes && <FieldError>{errors.notes}</FieldError>}
-      </Field>
-
-      {!isOnline && <OfflineSaveNotice actionLabel="save the lease" />}
-
-      {submitError && (
-        <Alert variant="destructive">
-          <CircleAlertIcon aria-hidden />
-          <AlertDescription>
-            Couldn&apos;t save the lease. {submitError}
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <DialogFooter className="-mx-6 -mb-6 px-6">
-        <DialogClose
-          render={<Button variant="outline" className="h-10 px-4" />}
-          disabled={isSaving}
-        >
-          Cancel
-        </DialogClose>
-        <Button
-          type="submit"
-          className="h-10 px-4"
-          disabled={isSaving || !isOnline}
-        >
-          {isSaving && <Spinner aria-hidden />}
-          {getSubmitLabel(isSaving, isEditing)}
-        </Button>
-      </DialogFooter>
-    </form>
+    </>
   );
 };

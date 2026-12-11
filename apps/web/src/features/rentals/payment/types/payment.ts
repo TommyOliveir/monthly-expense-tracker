@@ -1,9 +1,10 @@
 import type { IBookingUnit } from "@/features/rentals/booking/types/booking";
 import type { BookingKind } from "@/features/rentals/shared/types/booking";
 
-// ELECTRICITY and WATER come from sub-meter readings (Utilities page).
+// ELECTRICITY and WATER come from sub-meter readings, INTERNET from the
+// month's internet bill (all on the Utilities page).
 export type ChargeKind =
-  "RENT" | "DEPOSIT" | "STAY" | "ELECTRICITY" | "WATER" | "OTHER";
+  "RENT" | "DEPOSIT" | "STAY" | "ELECTRICITY" | "WATER" | "INTERNET" | "OTHER";
 
 // OVERDUE: not fully paid after its due date (Manila time).
 export type ChargeStatus = "PAID" | "PARTIAL" | "UNPAID" | "OVERDUE";
@@ -23,7 +24,7 @@ export interface IPayment {
 }
 
 // The lease or stay a charge belongs to, with who owes it and where.
-interface IChargeBooking {
+export interface IChargeBooking {
   kind: BookingKind;
   id: string;
   from: string;
@@ -38,7 +39,7 @@ export interface ICharge {
   // What an OTHER charge is for, or a utility bill's readings; null for
   // rent, deposits and stays.
   description: string | null;
-  // The month a RENT, ELECTRICITY or WATER charge pays for.
+  // The month a RENT, ELECTRICITY, WATER or INTERNET charge pays for.
   periodYear: number | null;
   periodMonth: number | null;
   dueDate: string;
@@ -50,6 +51,15 @@ export interface ICharge {
   status: ChargeStatus;
   booking: IChargeBooking;
   payments: IPayment[];
+}
+
+// One of the latest payments received (GET /payments/recent), with what it
+// paid for and who paid it.
+export interface IRecentPayment extends IPayment {
+  charge: Pick<
+    ICharge,
+    "id" | "kind" | "description" | "periodYear" | "periodMonth" | "booking"
+  >;
 }
 
 // A bill added by hand belongs to one lease or one stay.

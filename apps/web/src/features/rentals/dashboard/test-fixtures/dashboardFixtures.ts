@@ -24,6 +24,8 @@ export function makeDashboardSummary(
   );
   return {
     ...makeDashboardMonth(),
+    tenantIncome: 33000,
+    guestIncome: 3000,
     netIncome: 34500,
     outstanding: 5000,
     utilitiesCollected: 2090,

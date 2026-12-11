@@ -3,14 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  IdCardIcon,
-  MailIcon,
-  PencilIcon,
-  PhoneIcon,
-  SearchXIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { SearchXIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -22,7 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { buttonVariants } from "@/shared/components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -38,26 +31,35 @@ import { RetryAlert } from "@/shared/components/RetryAlert";
 import { BackLink } from "@/shared/components/BackLink";
 import { useSlowLoadHint } from "@/shared/hooks/useSlowLoadHint";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import type { TenantType } from "@/features/rentals/shared/types/booking";
 import { TenantBookingsSection } from "@/features/rentals/booking/components/TenantBookingsSection";
 import { useTenant } from "../hooks/useTenant";
 import { useDeleteTenant } from "../hooks/useDeleteTenant";
-import { describeGovId } from "../utils/tenantLabels";
+import { TENANT_TYPE_TEXT } from "../utils/tenantLabels";
 import { EmergencyContactsSection } from "./EmergencyContactsSection";
 import { TenantFormDialog } from "./TenantFormDialog";
+import { TenantProfileHeader } from "./TenantProfileHeader";
 
 interface ITenantDetailScreenProps {
   tenantId: string;
+  // The page it was opened from, for the text shown until it loads; then the
+  // person's own type is used.
+  type: TenantType;
+}
+
+interface ITenantDetailLoadingProps {
+  singular: string;
 }
 
 const PAGE_CLASSES =
   "mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-6 pb-12 sm:px-6 sm:pt-8 lg:px-8";
 
-const TenantDetailLoading = () => {
+const TenantDetailLoading = ({ singular }: ITenantDetailLoadingProps) => {
   const hint = useSlowLoadHint();
 
   return (
     <main role="status" className={PAGE_CLASSES}>
-      <span className="sr-only">Loading the tenant…</span>
+      <span className="sr-only">Loading the {singular}…</span>
       {hint && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner aria-hidden className="size-3.5 shrink-0" />
@@ -78,7 +80,10 @@ function isNotFound(error: unknown) {
   return error instanceof ApiError && error.status === HTTP_STATUS.NOT_FOUND;
 }
 
-export const TenantDetailScreen = ({ tenantId }: ITenantDetailScreenProps) => {
+export const TenantDetailScreen = ({
+  tenantId,
+  type,
+}: ITenantDetailScreenProps) => {
   const router = useRouter();
   const { tenant, isTenantLoading, tenantError, refetchTenant } =
     useTenant(tenantId);
@@ -86,30 +91,38 @@ export const TenantDetailScreen = ({ tenantId }: ITenantDetailScreenProps) => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  if (isTenantLoading) return <TenantDetailLoading />;
+  const pageText = TENANT_TYPE_TEXT[type];
+  if (isTenantLoading) {
+    return <TenantDetailLoading singular={pageText.singular} />;
+  }
 
   if (!tenant) {
     return (
       <main className={PAGE_CLASSES}>
-        <BackLink href="/tenants" label="Back to tenants" />
+        <BackLink
+          href={pageText.listPath}
+          label={`Back to ${pageText.plural.toLowerCase()}`}
+        />
         {isNotFound(tenantError) ? (
           <Empty className="border">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <SearchXIcon aria-hidden />
               </EmptyMedia>
-              <EmptyTitle>This tenant doesn&apos;t exist</EmptyTitle>
+              <EmptyTitle>
+                This {pageText.singular} doesn&apos;t exist
+              </EmptyTitle>
             </EmptyHeader>
             <EmptyContent>
-              <Link href="/tenants" className={buttonVariants()}>
-                See all tenants
+              <Link href={pageText.listPath} className={buttonVariants()}>
+                See all {pageText.plural.toLowerCase()}
               </Link>
             </EmptyContent>
           </Empty>
         ) : (
           <RetryAlert
             variant="destructive"
-            title="Couldn't load the tenant"
+            title={`Couldn't load the ${pageText.singular}`}
             description={getErrorMessage(tenantError)}
             onRetry={() => refetchTenant()}
           />
@@ -118,17 +131,18 @@ export const TenantDetailScreen = ({ tenantId }: ITenantDetailScreenProps) => {
     );
   }
 
-  const govId = describeGovId(tenant);
+  const { singular, plural, listPath } = TENANT_TYPE_TEXT[tenant.type];
+  const isGuest = tenant.type === "GUEST";
   const hasBookings = tenant.leases.length > 0 || tenant.stays.length > 0;
 
   const handleConfirmDelete = () => {
     deleteTenant(tenant.id, {
       onSuccess: () => {
         toast.success(`Deleted ${tenant.fullName}`);
-        router.push("/tenants");
+        router.push(listPath);
       },
       onError: (error) =>
-        toast.error("Couldn't delete the tenant.", {
+        toast.error(`Couldn't delete the ${singular}.`, {
           description: getErrorMessage(error),
         }),
     });
@@ -137,7 +151,7 @@ export const TenantDetailScreen = ({ tenantId }: ITenantDetailScreenProps) => {
   return (
     <main className={PAGE_CLASSES}>
       <div className="flex flex-col gap-3">
-        <BackLink href="/tenants" label="Back to tenants" />
+        <BackLink href={listPath} label={`Back to ${plural.toLowerCase()}`} />
         {tenantError && (
           <RetryAlert
             variant="default"
@@ -146,80 +160,32 @@ export const TenantDetailScreen = ({ tenantId }: ITenantDetailScreenProps) => {
             onRetry={() => refetchTenant()}
           />
         )}
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">
-              {tenant.fullName}
-            </h1>
-            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
-              <li>
-                <a
-                  href={`tel:${tenant.phone}`}
-                  className="flex items-center gap-1.5 underline-offset-4 hover:underline"
-                >
-                  <PhoneIcon aria-hidden className="size-4" />
-                  {tenant.phone}
-                </a>
-              </li>
-              {tenant.email && (
-                <li>
-                  <a
-                    href={`mailto:${tenant.email}`}
-                    className="flex items-center gap-1.5 underline-offset-4 hover:underline"
-                  >
-                    <MailIcon aria-hidden className="size-4" />
-                    {tenant.email}
-                  </a>
-                </li>
-              )}
-              {govId && (
-                <li className="flex items-center gap-1.5">
-                  <IdCardIcon aria-hidden className="size-4" />
-                  {govId}
-                </li>
-              )}
-            </ul>
-            {tenant.notes && (
-              <p className="max-w-prose text-sm whitespace-pre-line">
-                {tenant.notes}
-              </p>
-            )}
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              className="h-10 px-4"
-              onClick={() => setIsEditOpen(true)}
-            >
-              <PencilIcon aria-hidden />
-              Edit
-            </Button>
-            <Button
-              variant="outline"
-              className="h-10 px-4 text-destructive"
-              onClick={() => setIsDeleteOpen(true)}
-            >
-              <Trash2Icon aria-hidden />
-              Delete
-            </Button>
-          </div>
-        </header>
+        <TenantProfileHeader
+          tenant={tenant}
+          onEdit={() => setIsEditOpen(true)}
+          onDelete={() => setIsDeleteOpen(true)}
+        />
       </div>
 
       <TenantBookingsSection
         tenantId={tenant.id}
+        type={tenant.type}
         leases={tenant.leases}
         stays={tenant.stays}
       />
 
-      <EmergencyContactsSection
-        tenantId={tenant.id}
-        contacts={tenant.emergencyContacts}
-      />
+      {/* Short stays don't keep emergency contacts. */}
+      {!isGuest && (
+        <EmergencyContactsSection
+          tenantId={tenant.id}
+          contacts={tenant.emergencyContacts}
+        />
+      )}
 
       <TenantFormDialog
         open={isEditOpen}
         onClose={() => setIsEditOpen(false)}
+        type={tenant.type}
         tenant={tenant}
       />
 
@@ -231,9 +197,12 @@ export const TenantDetailScreen = ({ tenantId }: ITenantDetailScreenProps) => {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {tenant.fullName}?</AlertDialogTitle>
             <AlertDialogDescription>
-              {hasBookings
-                ? "Delete their leases and stays first: a tenant with rental history can't be deleted."
-                : "Their emergency contacts are deleted too. This can't be undone."}
+              {hasBookings &&
+                `Delete their ${isGuest ? "stays" : "leases"} first: a ${singular} with rental history can't be deleted.`}
+              {!hasBookings &&
+                (isGuest
+                  ? "This can't be undone."
+                  : "Their emergency contacts are deleted too. This can't be undone.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -245,7 +214,7 @@ export const TenantDetailScreen = ({ tenantId }: ITenantDetailScreenProps) => {
               onClick={handleConfirmDelete}
               disabled={isDeletingTenant || hasBookings}
             >
-              {isDeletingTenant ? "Deleting…" : "Delete tenant"}
+              {isDeletingTenant ? "Deleting…" : `Delete ${singular}`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

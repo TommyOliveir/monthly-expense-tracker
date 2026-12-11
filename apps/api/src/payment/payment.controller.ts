@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Param,
   Post,
   UseGuards,
@@ -15,6 +16,12 @@ import { CreatePaymentDto } from './dto/create-payment.dto';
 @Controller()
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
+
+  // GET /payments/recent -> the last payments received, for the overview
+  @Get('payments/recent')
+  findRecent(@GetUser('id') userId: string) {
+    return this.paymentService.findRecent(userId);
+  }
 
   // POST /charges/:chargeId/payments -> 400 when it is more than the balance
   @Post('charges/:chargeId/payments')

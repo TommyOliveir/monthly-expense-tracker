@@ -12,6 +12,7 @@ export function makeUnit(overrides: Partial<IUnit> = {}) {
     furnished: true,
     hasElectricMeter: false,
     hasWaterMeter: false,
+    hasInternet: false,
     status: "OCCUPIED",
     manualStatus: "VACANT",
     defaultMonthlyRent: 18000,

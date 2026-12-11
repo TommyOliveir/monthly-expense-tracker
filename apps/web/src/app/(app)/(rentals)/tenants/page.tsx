@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 const TenantsPage = () => {
-  return <TenantsScreen />;
+  return <TenantsScreen type="TENANT" />;
 };
 
 export default TenantsPage;

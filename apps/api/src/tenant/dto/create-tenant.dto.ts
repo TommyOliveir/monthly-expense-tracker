@@ -1,4 +1,4 @@
-import { GovIdType } from '@prisma/client';
+import { GovIdType, TenantType } from '@prisma/client';
 import {
   IsEmail,
   IsEnum,
@@ -11,6 +11,11 @@ import {
 import { PHONE_PATTERN } from '@/common/validators/phone';
 
 export class CreateTenantDto {
+  // TENANT (leases) or GUEST (short stays); fixed once created.
+  @IsOptional()
+  @IsEnum(TenantType)
+  type?: TenantType;
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)

@@ -17,6 +17,7 @@ import {
 import { Spinner } from "@/shared/components/ui/spinner";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { InputField } from "@/features/rentals/shared/components/InputField";
+import type { BookingKind } from "@/features/rentals/shared/types/booking";
 import { PESO } from "@/features/rentals/shared/constants/rentCurrency";
 import { OfflineSaveNotice } from "@/features/core/pwa/components/OfflineSaveNotice";
 import { useOnlineStatus } from "@/features/core/pwa/hooks/useOnlineStatus";
@@ -44,6 +45,29 @@ interface IChargeFormProps extends Omit<
 > {
   onClose: () => void;
 }
+
+interface IChargeFormText {
+  description: string;
+  placeholder: string;
+  example: string;
+}
+
+// Tenants are billed for things around the rent; guests for what they used
+// or broke during their stay.
+const CHARGE_FORM_TEXT: Record<BookingKind, IChargeFormText> = {
+  LEASE: {
+    description:
+      "A bill the tenant pays besides rent: electricity, water, association dues, repairs.",
+    placeholder: "Electricity, March",
+    example: "Electricity for March",
+  },
+  STAY: {
+    description:
+      "Something the guest used besides the stay: drinks, snacks, laundry, damage.",
+    placeholder: "Minibar drinks",
+    example: "Minibar drinks",
+  },
+};
 
 function getSubmitLabel(isSaving: boolean, isEditing: boolean) {
   if (isSaving) return "Saving…";
@@ -74,6 +98,7 @@ const ChargeForm = ({ parent, charge, onClose }: IChargeFormProps) => {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const isEditing = charge !== undefined;
+  const text = CHARGE_FORM_TEXT["stayId" in parent ? "STAY" : "LEASE"];
   const isSaving = isCreatingCharge || isUpdatingCharge;
 
   const setField = (field: keyof IChargeFormValues, value: string) => {
@@ -85,7 +110,7 @@ const ChargeForm = ({ parent, charge, onClose }: IChargeFormProps) => {
     event.preventDefault();
     setSubmitError(null);
 
-    const result = validateChargeForm(values);
+    const result = validateChargeForm(values, text.example);
     if (!result.ok) {
       setErrors(result.errors);
       return;
@@ -115,16 +140,13 @@ const ChargeForm = ({ parent, charge, onClose }: IChargeFormProps) => {
         <DialogTitle className="font-display text-xl">
           {isEditing ? "Edit charge" : "Add a charge"}
         </DialogTitle>
-        <DialogDescription>
-          A bill the tenant pays besides rent: electricity, water, association
-          dues, repairs.
-        </DialogDescription>
+        <DialogDescription>{text.description}</DialogDescription>
       </DialogHeader>
 
       <InputField
         id="charge-description"
         label="What it's for"
-        placeholder="Electricity, March"
+        placeholder={text.placeholder}
         value={values.description}
         error={errors.description}
         onChange={(value) => setField("description", value)}

@@ -50,7 +50,7 @@ function describePendingDelete(pending: PendingDelete | null) {
   }
   return {
     title: `Delete “${describeCharge(pending.charge)}”?`,
-    description: "The tenant no longer owes it. This can't be undone.",
+    description: `The ${pending.charge.booking.kind === "STAY" ? "guest" : "tenant"} no longer owes it. This can't be undone.`,
   };
 }
 

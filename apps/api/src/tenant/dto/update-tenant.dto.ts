@@ -1,4 +1,7 @@
-import { PartialType } from '@nestjs/swagger';
+import { OmitType, PartialType } from '@nestjs/swagger';
 import { CreateTenantDto } from './create-tenant.dto';
 
-export class UpdateTenantDto extends PartialType(CreateTenantDto) {}
+// The type never changes: bookings and charges depend on it.
+export class UpdateTenantDto extends PartialType(
+  OmitType(CreateTenantDto, ['type'] as const),
+) {}

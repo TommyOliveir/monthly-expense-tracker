@@ -63,6 +63,11 @@ export class CreateUnitDto {
   @IsBoolean()
   hasWaterMeter?: boolean;
 
+  // Internet the owner provides, billed monthly (Utilities page).
+  @IsOptional()
+  @IsBoolean()
+  hasInternet?: boolean;
+
   // OCCUPIED comes from leases and stays, so it can't be set by hand.
   @IsOptional()
   @IsIn(MANUAL_UNIT_STATUSES)

@@ -22,6 +22,7 @@ import {
 } from "@/shared/components/ui/field";
 import {
   NativeSelect,
+  NativeSelectOptGroup,
   NativeSelectOption,
 } from "@/shared/components/ui/native-select";
 import { Spinner } from "@/shared/components/ui/spinner";
@@ -55,7 +56,13 @@ import {
   getRequestFormValues,
   validateRequestForm,
 } from "../utils/validateRequestForm";
+import type { TenantType } from "@/features/rentals/shared/types/booking";
 
+// Repairs can be reported by tenants and guests alike.
+const REPORTER_GROUPS: { type: TenantType; label: string }[] = [
+  { type: "TENANT", label: "Tenants" },
+  { type: "GUEST", label: "Guests" },
+];
 interface IRequestFormDialogProps {
   open: boolean;
   onClose: () => void;
@@ -230,12 +237,22 @@ const RequestForm = ({ request, unitId, onClose }: IRequestFormProps) => {
               disabled={isTenantsLoading}
               onChange={(event) => setField("tenantId", event.target.value)}
             >
-              <NativeSelectOption value="">Not a tenant</NativeSelectOption>
-              {tenants.map((tenant) => (
-                <NativeSelectOption key={tenant.id} value={tenant.id}>
-                  {tenant.fullName}
-                </NativeSelectOption>
-              ))}
+              <NativeSelectOption value="">
+                Not a tenant or guest
+              </NativeSelectOption>
+              {REPORTER_GROUPS.map(({ type, label }) => {
+                const people = tenants.filter((tenant) => tenant.type === type);
+                if (people.length === 0) return null;
+                return (
+                  <NativeSelectOptGroup key={type} label={label}>
+                    {people.map((tenant) => (
+                      <NativeSelectOption key={tenant.id} value={tenant.id}>
+                        {tenant.fullName}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelectOptGroup>
+                );
+              })}
             </NativeSelect>
           </Field>
         </div>

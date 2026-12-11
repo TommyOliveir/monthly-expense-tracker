@@ -14,6 +14,7 @@ const unit = {
   furnished: true,
   hasElectricMeter: false,
   hasWaterMeter: false,
+  hasInternet: false,
   status: UnitStatus.VACANT,
   defaultMonthlyRent: new Prisma.Decimal('18000.00'),
   defaultNightlyRate: null,

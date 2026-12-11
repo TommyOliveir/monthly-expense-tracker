@@ -25,8 +25,6 @@ vi.mock("./ChargeLedger", () => ({
   ),
 }));
 
-const MARCH = { year: 2027, month: 3 };
-
 describe("DueChargesPanel", () => {
   beforeEach(() => {
     dueState.dueCharges = [
@@ -35,7 +33,7 @@ describe("DueChargesPanel", () => {
     ];
   });
 
-  it("should show every late or due-soon bill on the dashboard", () => {
+  it("should show every late or due-soon bill", () => {
     render(<DueChargesPanel />);
 
     expect(
@@ -43,25 +41,5 @@ describe("DueChargesPanel", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("late-february")).toBeInTheDocument();
     expect(screen.getByText("march-rent")).toBeInTheDocument();
-  });
-
-  it("should not repeat the bills of the month on screen", () => {
-    render(<DueChargesPanel exceptMonth={MARCH} />);
-
-    expect(
-      screen.getByRole("region", {
-        name: "Late or due soon, from other months",
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("late-february")).toBeInTheDocument();
-    expect(screen.queryByText("march-rent")).not.toBeInTheDocument();
-  });
-
-  it("should hide itself when every due bill is in the month on screen", () => {
-    dueState.dueCharges = [makeCharge({ id: "march-rent" })];
-
-    const { container } = render(<DueChargesPanel exceptMonth={MARCH} />);
-
-    expect(container).toBeEmptyDOMElement();
   });
 });

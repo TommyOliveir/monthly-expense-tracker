@@ -97,6 +97,7 @@ Avoid modifying files outside the scope of the requested feature unless necessar
 - Follow the existing state management solution.
 - Our dialog components take `open: boolean` and `onClose: () => void`; the parent keeps the state (`open={isOpen} onClose={() => setIsOpen(false)}`). Inside, the base-ui primitive keeps its own API: `<Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>`.
 - Do not introduce new libraries or architectural patterns without a good reason.
+- Amount and rate fields never use a sample number as their placeholder (`"18,000"`, `"0.00"`): it looks like a value already filled in. Use words that say what to enter (`"Enter the amount"`, `"Enter the rent"`), `"Optional"` when it can stay empty, or `"None"` when empty means zero. A field whose empty value really uses a computed amount may show that amount, with a hint that says so (the lease deposit: `Empty: ₱36,000.00`).
 
 ## 6. Backend Rules
 

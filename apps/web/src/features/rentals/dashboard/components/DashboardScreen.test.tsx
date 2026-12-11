@@ -46,6 +46,9 @@ describe("DashboardScreen", () => {
     expect(
       screen.getByText("+₱18,000.00 vs. February 2027"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText("Tenants ₱33,000.00 · Guests ₱3,000.00"),
+    ).toBeInTheDocument();
     expect(screen.getByText("74%")).toBeInTheDocument();
     expect(screen.getByText("₱2,090.00")).toBeInTheDocument();
     expect(screen.getByText("46 of 62 nights booked")).toBeInTheDocument();

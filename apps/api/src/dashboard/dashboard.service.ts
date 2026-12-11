@@ -14,11 +14,12 @@ import {
 // The chart shows the selected month and the five before it.
 const SERIES_MONTHS = 6;
 
-// Sub-meter bills pass the owner's own utility bill on to tenants, so they
-// are shown on their own instead of as income.
+// Utility bills (sub-meters and internet) pass the owner's own bill on to
+// tenants, so they are shown on their own instead of as income.
 const UTILITY_KINDS = new Set<ChargeKind>([
   ChargeKind.ELECTRICITY,
   ChargeKind.WATER,
+  ChargeKind.INTERNET,
 ]);
 
 @Injectable()
@@ -51,7 +52,7 @@ export class DashboardService {
         select: {
           amount: true,
           paidOn: true,
-          charge: { select: { kind: true } },
+          charge: { select: { kind: true, stayId: true } },
         },
       }),
       this.prisma.maintenanceRequest.findMany({
@@ -64,10 +65,11 @@ export class DashboardService {
 
     const isUtility = (payment: (typeof payments)[number]) =>
       UTILITY_KINDS.has(payment.charge.kind);
+    const rentPayments = payments.filter((payment) => !isUtility(payment));
     const months = buildMonthTotals(
       window,
       SERIES_MONTHS,
-      payments.filter((payment) => !isUtility(payment)),
+      rentPayments,
       repairs,
     );
     const { rentalIncome, maintenanceExpenses } = months[months.length - 1];
@@ -75,6 +77,15 @@ export class DashboardService {
       year,
       month,
       rentalIncome,
+      // The same income split by who paid it: leases or short stays.
+      tenantIncome: sumPaidInMonth(
+        rentPayments.filter((payment) => payment.charge.stayId === null),
+        window,
+      ),
+      guestIncome: sumPaidInMonth(
+        rentPayments.filter((payment) => payment.charge.stayId !== null),
+        window,
+      ),
       maintenanceExpenses,
       netIncome: Math.round((rentalIncome - maintenanceExpenses) * 100) / 100,
       outstanding,

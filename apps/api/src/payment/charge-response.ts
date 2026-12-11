@@ -67,7 +67,11 @@ export function toPaymentResponse(payment: Payment) {
   return { ...payment, amount: Number(payment.amount) };
 }
 
-function toChargeBooking({ lease, stay }: ChargeWithDetails) {
+// Who owes a charge and for which unit: its lease or its stay.
+export function toChargeBooking({
+  lease,
+  stay,
+}: Pick<ChargeWithDetails, 'lease' | 'stay'>) {
   if (lease) {
     return {
       kind: 'LEASE' as const,

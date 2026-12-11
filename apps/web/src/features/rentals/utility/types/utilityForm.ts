@@ -11,3 +11,15 @@ export interface IMeterReadingFormValues {
 export type MeterReadingFormErrors = Partial<
   Record<keyof IMeterReadingFormValues, string>
 >;
+
+// Every field stays a string while typing.
+export interface IInternetBillFormValues {
+  billedOn: string;
+  amount: string;
+  // Empty without a lease to charge.
+  dueDate: string;
+}
+
+export type InternetBillFormErrors = Partial<
+  Record<keyof IInternetBillFormValues, string>
+>;

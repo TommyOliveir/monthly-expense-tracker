@@ -260,12 +260,17 @@ export class ChargeService {
   }
 
   // Rent, deposit and stay charges follow their lease or stay, and utility
-  // bills their meter reading; only bills added by hand can be edited or
-  // deleted.
+  // bills their meter reading or internet bill; only bills added by hand can
+  // be edited or deleted.
   private assertIsOther(kind: ChargeKind) {
     if (kind === ChargeKind.ELECTRICITY || kind === ChargeKind.WATER) {
       throw new ConflictException(
         'Electricity and water bills follow their meter reading. Change the reading on the Utilities page instead.',
+      );
+    }
+    if (kind === ChargeKind.INTERNET) {
+      throw new ConflictException(
+        'Internet bills follow the month you entered. Change it on the Utilities page instead.',
       );
     }
     if (kind !== ChargeKind.OTHER) {

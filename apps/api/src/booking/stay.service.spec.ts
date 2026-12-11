@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Prisma } from '@prisma/client';
+import { Prisma, TenantType } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { toCalendarDate } from '@/common/dates/calendar-date';
 import { ChargeService } from '@/payment/charge.service';
@@ -36,7 +36,10 @@ describe('StayService', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     prisma.unit.findFirst.mockResolvedValue({ id: 'unit-1' });
-    prisma.tenant.findFirst.mockResolvedValue({ id: 'tenant-2' });
+    prisma.tenant.findFirst.mockResolvedValue({
+      id: 'tenant-2',
+      type: TenantType.GUEST,
+    });
     tx.lease.findFirst.mockResolvedValue(null);
     tx.stay.findFirst.mockResolvedValue(null);
     tx.stay.create.mockResolvedValue({
@@ -80,6 +83,15 @@ describe('StayService', () => {
         }) as unknown,
       }),
     );
+  });
+
+  it('should refuse a stay for a tenant', async () => {
+    prisma.tenant.findFirst.mockResolvedValue({ type: TenantType.TENANT });
+
+    await expect(service.create(USER_ID, newStay)).rejects.toThrow(
+      'Only guests can book a short stay. This person is a tenant: add a lease instead.',
+    );
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
   it('should require at least one night', async () => {

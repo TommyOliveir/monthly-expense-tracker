@@ -216,8 +216,8 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
         </NativeSelect>
       </Field>
 
-      {/* Units with their own meter are read and billed on Utilities. */}
-      <div className="grid gap-5 sm:grid-cols-2">
+      {/* Units with their own meter or internet are billed on Utilities. */}
+      <div className="grid gap-5 sm:grid-cols-3">
         <Field>
           <FieldLabel htmlFor="unit-electric-meter">Electricity</FieldLabel>
           <NativeSelect
@@ -246,6 +246,20 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
             <NativeSelectOption value="yes">Own sub-meter</NativeSelectOption>
           </NativeSelect>
         </Field>
+        <Field>
+          <FieldLabel htmlFor="unit-internet">Internet</FieldLabel>
+          <NativeSelect
+            id="unit-internet"
+            className="w-full [&_select]:h-10"
+            value={values.hasInternet ? "yes" : "no"}
+            onChange={(event) =>
+              setField("hasInternet", event.target.value === "yes")
+            }
+          >
+            <NativeSelectOption value="no">Not provided</NativeSelectOption>
+            <NativeSelectOption value="yes">Billed monthly</NativeSelectOption>
+          </NativeSelect>
+        </Field>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -254,7 +268,7 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
           id="unit-monthly-rent"
           label="Monthly rent"
           prefix={PESO}
-          placeholder="18,000"
+          placeholder="Optional"
           value={values.defaultMonthlyRent}
           error={errors.defaultMonthlyRent}
           onChange={(value) => setField("defaultMonthlyRent", value)}
@@ -264,7 +278,7 @@ const UnitForm = ({ propertyId, unit, onClose }: IUnitFormProps) => {
           id="unit-nightly-rate"
           label="Nightly rate"
           prefix={PESO}
-          placeholder="2,500"
+          placeholder="Optional"
           value={values.defaultNightlyRate}
           error={errors.defaultNightlyRate}
           onChange={(value) => setField("defaultNightlyRate", value)}
