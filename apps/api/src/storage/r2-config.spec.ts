@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { loadR2Config } from './r2-config';
 
 const completeEnv = {
@@ -8,6 +9,10 @@ const completeEnv = {
 };
 
 describe('loadR2Config', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('should return the trimmed config when every value is set', () => {
     expect(loadR2Config({ ...completeEnv, R2_BUCKET: ' ipon-files ' })).toEqual(
       {
@@ -19,9 +24,20 @@ describe('loadR2Config', () => {
     );
   });
 
-  it('should stop startup when R2_BUCKET is missing', () => {
-    expect(() => loadR2Config({ ...completeEnv, R2_BUCKET: '' })).toThrow(
-      'Missing R2_BUCKET.',
+  it('should turn storage off and say which value is missing', () => {
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+
+    expect(loadR2Config({ ...completeEnv, R2_BUCKET: '' })).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('R2_BUCKET not set'),
     );
+  });
+
+  it('should let the API start without any R2 settings', () => {
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+
+    expect(loadR2Config({})).toBeNull();
   });
 });

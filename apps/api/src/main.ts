@@ -31,8 +31,8 @@ async function bootstrap() {
 
   // Swagger
   const config = new DocumentBuilder()
-    .setTitle('My API')
-    .setDescription('API documentation')
+    .setTitle('KwartaKo API')
+    .setDescription('Budget tracker and rental management API')
     .setVersion('1.0')
     .addBearerAuth() // 👈 Adds JWT Authorization button in Swagger UI
     .build();

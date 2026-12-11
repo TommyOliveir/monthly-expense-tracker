@@ -54,6 +54,15 @@ export class CreateUnitDto {
   @IsBoolean()
   furnished?: boolean;
 
+  // Its own sub-meters, billed from monthly readings (Utilities page).
+  @IsOptional()
+  @IsBoolean()
+  hasElectricMeter?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  hasWaterMeter?: boolean;
+
   // OCCUPIED comes from leases and stays, so it can't be set by hand.
   @IsOptional()
   @IsIn(MANUAL_UNIT_STATUSES)

@@ -1,47 +1,65 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { buttonVariants } from "@/shared/components/ui/button";
+import {
+  APP_NAME,
+  APP_SERVICES,
+  APP_TAGLINE_ENGLISH,
+} from "@/shared/constants/appMetadata";
 import { cn } from "@/shared/lib/utils";
 
+const PAGE_TITLE = `${APP_NAME} — Budget, property and rental management`;
+
 export const metadata: Metadata = {
-  title: "IPON Ledger — Rentals and money for your Iloilo condo",
+  title: { absolute: PAGE_TITLE },
   description:
-    "Keep your condo units, tenants, rent and repairs in one place. IPON Ledger is a simple rental ledger for property owners in Iloilo, with a personal expense tracker built in.",
+    "Two tools in one app: a monthly budget and expense tracker for your own money, and rental management for houses, apartments, rooms and condos, with tenants, rent, repairs and a dashboard.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "IPON Ledger — Rentals and money for your Iloilo condo",
+    title: PAGE_TITLE,
     description:
-      "Units, tenants, rent and repairs in one place, plus a personal expense tracker. Made for owners in Iloilo.",
+      "Track your monthly budget and expenses, and manage any rental property: tenants, rent, repairs and income in one place.",
     type: "website",
     url: "/",
   },
   twitter: { card: "summary_large_image" },
 };
 
-const services = [
+// The two halves of the app. Either works on its own.
+const pillars = [
   {
-    number: "01",
-    title: "Every unit in one list",
-    text: "Your condos in Mandurriao, Jaro or Molo: unit numbers, rent, photos and papers, and which ones are occupied or vacant.",
+    label: "Personal budget",
+    title: "Know where your money goes",
+    text: "Set a budget for the month, log what you spend by category, and see what is left before payday.",
+    points: [
+      "A monthly budget with what's left to spend",
+      "Expenses by category, in your currency",
+      "Month by month history",
+    ],
+    href: "/tracker",
+    cta: "Track my budget",
   },
   {
-    number: "02",
-    title: "Tenants and stays",
-    text: "Long-term leases with a monthly due date, or short stays by the night. Contacts and agreements are kept with each tenant.",
-  },
-  {
-    number: "03",
-    title: "Rent you can see",
-    text: "Paid, partial or overdue at a glance, whether they paid by cash, GCash, Maya or bank transfer.",
+    label: "Rental management",
+    title: "Run any rental property",
+    text: "Houses, apartments, boarding rooms or condo units: long-term tenants or short stays, all in one place.",
+    points: [
+      "Properties, units, tenants and leases or stays",
+      "Rent due, paid and late, with reminders",
+      "Repair requests, costs and your repair contacts",
+      "A dashboard with income, occupancy and expenses",
+    ],
+    href: "/dashboard",
+    cta: "Manage my rentals",
   },
 ];
 
 const habits = [
+  "Set a budget at the start of every month",
+  "Log each expense the day you spend it",
   "Record rent the day it arrives",
-  "Keep a photo of every unit before move-in",
-  "Store the signed lease with the tenant",
   "Log each repair and what it cost",
-  "Track your own spending next to your rentals",
+  "Check the dashboard before the month ends",
 ];
 
 const LandingPage = () => {
@@ -56,52 +74,82 @@ const LandingPage = () => {
       <div className="relative z-10 mx-auto flex max-w-4xl flex-col gap-16 px-6 py-12 sm:py-16">
         <header className="text-center">
           <p className="text-[11px] font-semibold tracking-[0.28em] text-brand-foreground uppercase">
-            Made in Iloilo, for Iloilo owners
+            {APP_SERVICES}
           </p>
-          <h1 className="mx-auto mt-5 max-w-2xl font-display text-5xl leading-[1.08] font-medium tracking-tight sm:text-6xl">
-            Your condo rentals,
-            <br />
-            <em className="text-brand">all in one ledger.</em>
+          {/* APP_TAGLINE, with the last line in the brand color. */}
+          <h1 className="mx-auto mt-5 max-w-2xl font-display text-4xl leading-[1.08] font-medium tracking-tight sm:text-6xl">
+            Kwarta Mo, Condo Mo, Apartment Mo,{" "}
+            <em className="text-brand">Kontrolado Mo.</em>
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Units, tenants, rent and repairs in one place, plus the expense
-            tracker that started it all. Less guessing, more ipon.
+          <p className="mt-5 font-display text-xl text-brand-foreground">
+            {APP_TAGLINE_ENGLISH}
           </p>
-          <div className="mt-8">
+          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            {APP_NAME} is two tools in one app: a personal budget tracker for
+            your own spending, and rental management for any property you rent
+            out. Use one, or both.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              href="/properties"
+              href="/tracker"
               className={cn(
                 buttonVariants(),
                 "h-auto rounded-full px-8 py-4 shadow-lg shadow-brand/25",
               )}
             >
-              Open your properties
+              Track my budget
+            </Link>
+            <Link
+              href="/dashboard"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-auto rounded-full px-8 py-4",
+              )}
+            >
+              Manage my rentals
             </Link>
           </div>
         </header>
 
-        <section aria-labelledby="services">
+        <section aria-labelledby="pillars">
           <h2
-            id="services"
+            id="pillars"
             className="text-center font-display text-3xl font-medium tracking-tight sm:text-4xl"
           >
-            What IPON Ledger keeps track of
+            What {APP_NAME} does
           </h2>
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
-            {services.map((service) => (
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {pillars.map((pillar) => (
               <article
-                key={service.number}
-                className="rounded-2xl border bg-card/80 p-6 shadow-[0_18px_40px_-24px_rgb(29_43_46/0.35)]"
+                key={pillar.label}
+                className="flex flex-col rounded-2xl border bg-card/80 p-6 shadow-[0_18px_40px_-24px_rgb(29_43_46/0.35)]"
               >
-                <div className="font-display text-sm font-semibold text-brand">
-                  {service.number}
-                </div>
-                <h3 className="mt-3 font-display text-xl font-medium">
-                  {service.title}
+                <p className="text-[11px] font-semibold tracking-[0.2em] text-brand uppercase">
+                  {pillar.label}
+                </p>
+                <h3 className="mt-3 font-display text-2xl font-medium">
+                  {pillar.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {service.text}
+                  {pillar.text}
                 </p>
+                <ul className="mt-4 flex flex-1 flex-col gap-2 text-sm">
+                  {pillar.points.map((point) => (
+                    <li key={point} className="flex items-start gap-3">
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={pillar.href}
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "mt-6 h-10 self-start rounded-full px-5",
+                  )}
+                >
+                  {pillar.cta}
+                </Link>
               </article>
             ))}
           </div>
@@ -115,7 +163,7 @@ const LandingPage = () => {
             id="habits"
             className="font-display text-2xl font-medium tracking-tight sm:text-3xl"
           >
-            Five habits of calm landlords
+            Five habits for calmer money
           </h2>
           <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {habits.map((habit) => (
@@ -129,33 +177,33 @@ const LandingPage = () => {
 
         <section className="text-center">
           <h2 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">
-            Start with one unit today.
+            Start with what you need today.
           </h2>
           <p className="mx-auto mt-4 max-w-md text-muted-foreground">
-            Add a property, list its units and upload a few photos. The rest
-            follows as you use it.
+            Set this month&apos;s budget, or add your first property. You can
+            add the other one any time.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              href="/properties"
+              href="/tracker"
               className={cn(buttonVariants(), "h-auto rounded-full px-8 py-4")}
             >
-              Add a property
+              Set my budget
             </Link>
             <Link
-              href="/tracker"
+              href="/properties"
               className={cn(
                 buttonVariants({ variant: "outline" }),
                 "h-auto rounded-full px-8 py-4",
               )}
             >
-              Track my expenses
+              Add a property
             </Link>
           </div>
         </section>
 
         <footer className="flex items-center justify-between border-t pt-6 text-[11px] tracking-[0.2em] text-muted-foreground uppercase">
-          <span>IPON Ledger</span>
+          <span>{APP_NAME}</span>
           <Link href="/privacy" className="hover:text-foreground">
             Privacy
           </Link>

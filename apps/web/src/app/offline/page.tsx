@@ -10,10 +10,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/shared/components/ui/empty";
-import { APP_NAME, APP_START_URL } from "@/shared/constants/appMetadata";
+import { APP_START_URL } from "@/shared/constants/appMetadata";
 
 export const metadata: Metadata = {
-  title: `Offline · ${APP_NAME}`,
+  title: "Offline",
 };
 
 /** Served by the service worker when a page isn't cached and there is no connection. */
@@ -27,8 +27,8 @@ const OfflinePage = () => {
           </EmptyMedia>
           <EmptyTitle>You&apos;re offline</EmptyTitle>
           <EmptyDescription>
-            Your ledger needs a connection to load. Check your Wi-Fi or mobile
-            data and try again.
+            Your budget and rentals need a connection to load. Check your Wi-Fi
+            or mobile data and try again.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>

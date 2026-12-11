@@ -1,3 +1,4 @@
+import type { IAuthTokens } from "@/shared/types/auth";
 import { API_BASE_URL } from "./config";
 import { HTTP_STATUS } from "./httpCode";
 import {
@@ -6,12 +7,14 @@ import {
   setTokens,
   syncTokensFromStorage,
 } from "./tokenStore";
-import type { IAuthTokens } from "@/shared/types/auth";
 import { isAccessTokenExpired } from "./isAccessTokenExpired";
 
 type RequestOptions = RequestInit & {
   requiresAuth?: boolean;
 };
+
+// What an error says when its response carried no message of its own.
+export const UNKNOWN_ERROR_MESSAGE = "Request failed";
 
 function normalizeErrorMessage(message: unknown): string {
   if (Array.isArray(message)) {
@@ -22,13 +25,13 @@ function normalizeErrorMessage(message: unknown): string {
     return message;
   }
 
-  return "Request failed";
+  return UNKNOWN_ERROR_MESSAGE;
 }
 
 export class ApiError extends Error {
   constructor(
     public status: number,
-    message = "Request failed",
+    message = UNKNOWN_ERROR_MESSAGE,
     public accessToken: string | null = null,
   ) {
     super(message);

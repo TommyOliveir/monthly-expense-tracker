@@ -23,7 +23,7 @@ const ErrorPage = ({ error, retry }: IErrorPageProps) => {
     <StatusScreen
       icon={<TriangleAlertIcon aria-hidden />}
       title="Something went wrong"
-      description="This page ran into a problem. Your saved expenses aren't affected. Try again, or go back to your ledger."
+      description="This page ran into a problem. Your saved data isn't affected. Try again, or go back to the dashboard."
       actions={
         <>
           <Button className="h-10 px-4" onClick={() => retry()}>
@@ -36,7 +36,7 @@ const ErrorPage = ({ error, retry }: IErrorPageProps) => {
               className: "h-10 px-4",
             })}
           >
-            Back to your ledger
+            Back to the dashboard
           </Link>
         </>
       }

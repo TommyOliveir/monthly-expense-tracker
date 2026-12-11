@@ -6,8 +6,8 @@ describe("web app manifest", () => {
     const appManifest = manifest();
 
     expect(appManifest).toMatchObject({
-      name: "IPON Ledger",
-      short_name: "IPON",
+      name: "KwartaKo",
+      short_name: "KwartaKo",
       id: "/tracker",
       start_url: "/dashboard",
       scope: "/",

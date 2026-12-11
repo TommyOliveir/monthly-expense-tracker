@@ -106,6 +106,8 @@ export class AttachmentService {
   // Step 1 of an upload: checks the file, saves a PENDING row and returns a
   // URL the browser PUTs the file to.
   async presign(userId: string, dto: PresignAttachmentDto) {
+    // Before the row is saved, so a missing bucket leaves nothing PENDING.
+    this.storage.assertEnabled();
     const rule = ATTACHMENT_RULES[dto.kind];
 
     if (!rule.parentTypes.includes(dto.parentType)) {

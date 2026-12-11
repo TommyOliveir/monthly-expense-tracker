@@ -5,7 +5,7 @@ import { StorageService } from './storage.service';
 @Module({
   providers: [
     StorageService,
-    // Throws during startup when an R2 value is missing.
+    // null when an R2 value is missing: the API runs with file storage off.
     { provide: R2_CONFIG, useFactory: () => loadR2Config() },
   ],
   exports: [StorageService],

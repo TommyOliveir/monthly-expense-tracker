@@ -18,14 +18,14 @@ import {
   KeyRound,
   Check,
 } from "lucide-react";
-import { useLogin } from "@/features/auth/hooks/useLogin";
-import { useSignup } from "@/features/auth/hooks/useSignup";
-import { useGoogleLogin } from "@/features/auth/hooks/useGoogleLogin";
-import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { GOOGLE_CLIENT_ID } from "@/shared/api/config";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { runAsyncAction } from "@/shared/lib/runAsyncAction";
-import { APP_START_URL } from "@/shared/constants/appMetadata";
+import { APP_NAME, APP_START_URL } from "@/shared/constants/appMetadata";
+import { useLogin } from "@/features/core/auth/hooks/useLogin";
+import { useSignup } from "@/features/core/auth/hooks/useSignup";
+import { useGoogleLogin } from "@/features/core/auth/hooks/useGoogleLogin";
+import { GoogleSignInButton } from "@/features/core/auth/components/GoogleSignInButton";
 
 export const AuthPageContent = () => {
   const router = useRouter();
@@ -205,15 +205,17 @@ export const AuthPageContent = () => {
           </div>
           <div>
             <span className="font-serif text-lg font-bold text-[#2c2115] tracking-tight block leading-none">
-              Ipon
+              {APP_NAME}
             </span>
-            <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-[#8a7a63]">
-              Finances
+            {/* APP_SERVICES, shortened to fit beside the badge on phones. */}
+            <span className="text-[10px] tracking-[0.12em] uppercase font-semibold text-[#8a7a63]">
+              Budget • Property • Rental
             </span>
           </div>
         </div>
 
-        <div className="rounded-full border border-[#2c2115]/15 bg-[#fffdf7] px-3.5 py-1.5 text-xs font-semibold text-[#8a7a63] shadow-sm flex items-center gap-1.5">
+        {/* Hidden on phones, where it squeezes the brand onto two lines. */}
+        <div className="hidden rounded-full border border-[#2c2115]/15 bg-[#fffdf7] px-3.5 py-1.5 text-xs font-semibold text-[#8a7a63] shadow-sm sm:flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           Encrypted Auth
         </div>

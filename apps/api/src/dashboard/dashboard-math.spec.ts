@@ -4,6 +4,7 @@ import {
   buildMonthTotals,
   countBookedNights,
   getMonthWindow,
+  sumPaidInMonth,
 } from './dashboard-math';
 
 // March 2027 has 31 nights.
@@ -107,5 +108,30 @@ describe('buildMonthTotals', () => {
       [2026, 12],
       [2027, 1],
     ]);
+  });
+});
+
+describe('sumPaidInMonth', () => {
+  it('should add up only the payments made in the month', () => {
+    const payments = [
+      {
+        amount: new Prisma.Decimal('0.10'),
+        paidOn: toCalendarDate('2027-03-01'),
+      },
+      {
+        amount: new Prisma.Decimal('0.20'),
+        paidOn: toCalendarDate('2027-03-31'),
+      },
+      {
+        amount: new Prisma.Decimal('500'),
+        paidOn: toCalendarDate('2027-02-28'),
+      },
+      {
+        amount: new Prisma.Decimal('500'),
+        paidOn: toCalendarDate('2027-04-01'),
+      },
+    ];
+
+    expect(sumPaidInMonth(payments, march)).toBe(0.3);
   });
 });

@@ -122,3 +122,17 @@ export function buildMonthTotals(
     };
   });
 }
+
+/** Payments received in the month, e.g. utility bills kept out of income. */
+export function sumPaidInMonth(
+  payments: { amount: Prisma.Decimal; paidOn: Date }[],
+  window: IMonthWindow,
+) {
+  const total = payments
+    .filter(
+      (payment) =>
+        payment.paidOn >= window.from && payment.paidOn < window.until,
+    )
+    .reduce((sum, payment) => sum.add(payment.amount), new Prisma.Decimal(0));
+  return Number(total);
+}

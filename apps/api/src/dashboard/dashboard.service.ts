@@ -7,11 +7,19 @@ import {
   buildMonthTotals,
   countBookedNights,
   getMonthWindow,
+  sumPaidInMonth,
   type IMonthWindow,
 } from './dashboard-math';
 
 // The chart shows the selected month and the five before it.
 const SERIES_MONTHS = 6;
+
+// Sub-meter bills pass the owner's own utility bill on to tenants, so they
+// are shown on their own instead of as income.
+const UTILITY_KINDS = new Set<ChargeKind>([
+  ChargeKind.ELECTRICITY,
+  ChargeKind.WATER,
+]);
 
 @Injectable()
 export class DashboardService {
@@ -22,8 +30,9 @@ export class DashboardService {
 
   /**
    * One month of the rentals at a glance. Income is cash received that month
-   * (deposits excluded: they are held, not earned), expenses are repair costs
-   * paid that month, and occupancy counts booked nights.
+   * (deposits excluded: they are held, not earned; utility bills are shown as
+   * utilitiesCollected instead), expenses are repair costs paid that month,
+   * and occupancy counts booked nights.
    */
   async getSummary(userId: string, year: number, month: number) {
     const window = getMonthWindow(year, month);
@@ -39,7 +48,11 @@ export class DashboardService {
           paidOn: { gte: seriesFrom, lte: lastDay },
           charge: { kind: { not: ChargeKind.DEPOSIT } },
         },
-        select: { amount: true, paidOn: true },
+        select: {
+          amount: true,
+          paidOn: true,
+          charge: { select: { kind: true } },
+        },
       }),
       this.prisma.maintenanceRequest.findMany({
         where: { userId, costPaidOn: { gte: seriesFrom, lte: lastDay } },
@@ -49,7 +62,14 @@ export class DashboardService {
       this.getOccupancy(userId, window),
     ]);
 
-    const months = buildMonthTotals(window, SERIES_MONTHS, payments, repairs);
+    const isUtility = (payment: (typeof payments)[number]) =>
+      UTILITY_KINDS.has(payment.charge.kind);
+    const months = buildMonthTotals(
+      window,
+      SERIES_MONTHS,
+      payments.filter((payment) => !isUtility(payment)),
+      repairs,
+    );
     const { rentalIncome, maintenanceExpenses } = months[months.length - 1];
     return {
       year,
@@ -58,6 +78,7 @@ export class DashboardService {
       maintenanceExpenses,
       netIncome: Math.round((rentalIncome - maintenanceExpenses) * 100) / 100,
       outstanding,
+      utilitiesCollected: sumPaidInMonth(payments.filter(isUtility), window),
       occupancy,
       months,
     };

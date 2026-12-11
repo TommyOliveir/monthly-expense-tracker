@@ -17,7 +17,7 @@ describe("ErrorPage", () => {
     // Internal details stay in the console, not on screen.
     expect(screen.queryByText("boom")).toBeNull();
     expect(
-      screen.getByRole("link", { name: "Back to your ledger" }),
+      screen.getByRole("link", { name: "Back to the dashboard" }),
     ).toHaveAttribute("href", "/dashboard");
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -31,7 +31,7 @@ describe("NotFound", () => {
 
     expect(screen.getByText("Page not found")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Go to your ledger" }),
+      screen.getByRole("link", { name: "Go to the dashboard" }),
     ).toHaveAttribute("href", "/dashboard");
   });
 });

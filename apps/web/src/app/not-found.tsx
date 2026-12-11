@@ -3,10 +3,10 @@ import Link from "next/link";
 import { CompassIcon } from "lucide-react";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { StatusScreen } from "@/shared/components/StatusScreen";
-import { APP_NAME, APP_START_URL } from "@/shared/constants/appMetadata";
+import { APP_START_URL } from "@/shared/constants/appMetadata";
 
 export const metadata: Metadata = {
-  title: `Page not found · ${APP_NAME}`,
+  title: "Page not found",
 };
 
 const NotFound = () => {
@@ -21,7 +21,7 @@ const NotFound = () => {
             href={APP_START_URL}
             className={buttonVariants({ className: "h-10 px-4" })}
           >
-            Go to your ledger
+            Go to the dashboard
           </Link>
           <Link
             href="/"

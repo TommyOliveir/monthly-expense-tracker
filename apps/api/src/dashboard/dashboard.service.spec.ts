@@ -23,6 +23,23 @@ describe('DashboardService', () => {
       {
         amount: new Prisma.Decimal('18000'),
         paidOn: toCalendarDate('2027-03-05'),
+        charge: { kind: ChargeKind.RENT },
+      },
+      {
+        amount: new Prisma.Decimal('1740'),
+        paidOn: toCalendarDate('2027-03-06'),
+        charge: { kind: ChargeKind.ELECTRICITY },
+      },
+      {
+        amount: new Prisma.Decimal('350'),
+        paidOn: toCalendarDate('2027-03-06'),
+        charge: { kind: ChargeKind.WATER },
+      },
+      // An earlier month's bill: in the chart, not in this month's total.
+      {
+        amount: new Prisma.Decimal('900'),
+        paidOn: toCalendarDate('2027-02-06'),
+        charge: { kind: ChargeKind.WATER },
       },
     ]);
     prisma.maintenanceRequest.findMany.mockResolvedValue([
@@ -89,8 +106,20 @@ describe('DashboardService', () => {
         },
         charge: { kind: { not: ChargeKind.DEPOSIT } },
       },
-      select: { amount: true, paidOn: true },
+      select: {
+        amount: true,
+        paidOn: true,
+        charge: { select: { kind: true } },
+      },
     });
+  });
+
+  it('should show utility payments on their own, not as income', async () => {
+    const summary = await service.getSummary(USER_ID, 2027, 3);
+
+    expect(summary.rentalIncome).toBe(18000);
+    expect(summary.utilitiesCollected).toBe(2090);
+    expect(summary.months[4].rentalIncome).toBe(0);
   });
 
   it('should return the month in numbers', async () => {

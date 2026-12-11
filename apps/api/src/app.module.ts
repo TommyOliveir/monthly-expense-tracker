@@ -15,6 +15,7 @@ import { BookingModule } from './booking/booking.module';
 import { PaymentModule } from './payment/payment.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { UtilityModule } from './utility/utility.module';
 import { ConfigModule } from '@nestjs/config';
 
 // Feature controllers and services belong to their own modules, and
@@ -37,6 +38,7 @@ import { ConfigModule } from '@nestjs/config';
     PaymentModule,
     MaintenanceModule,
     DashboardModule,
+    UtilityModule,
     ConfigModule.forRoot({
       isGlobal: true, // Makes ConfigModule available across all modules without re-importing
     }),

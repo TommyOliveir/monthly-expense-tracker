@@ -14,7 +14,7 @@ import {
 } from "./queryCacheStorage";
 
 // Bump when a cached response shape changes, so old caches are dropped.
-const QUERY_CACHE_VERSION = "4";
+const QUERY_CACHE_VERSION = "5";
 // How long saved data is shown on open. Matches the refresh token's 30-day
 // sliding lifetime (REFRESH_TOKEN_TTL_DAYS in the API): after that long away
 // you have to log in again anyway. A shorter window meant anyone who skipped

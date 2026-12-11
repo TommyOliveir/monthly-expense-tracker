@@ -2,6 +2,7 @@ import {
   BadRequestException,
   NotFoundException,
   PayloadTooLargeException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -34,6 +35,7 @@ describe('AttachmentService', () => {
     },
   };
   const storage = {
+    assertEnabled: jest.fn(),
     presignPut: jest.fn(),
     presignGet: jest.fn(),
     head: jest.fn(),
@@ -61,6 +63,17 @@ describe('AttachmentService', () => {
   });
 
   describe('presign', () => {
+    it('should save nothing while file storage is off', async () => {
+      storage.assertEnabled.mockImplementation(() => {
+        throw new ServiceUnavailableException();
+      });
+
+      await expect(service.presign(USER_ID, photo)).rejects.toThrow(
+        ServiceUnavailableException,
+      );
+      expect(prisma.attachment.create).not.toHaveBeenCalled();
+    });
+
     it('should reject a file over the size limit', async () => {
       await expect(
         service.presign(USER_ID, { ...photo, sizeBytes: 11 * 1024 * 1024 }),

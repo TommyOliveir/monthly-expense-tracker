@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { Navbar } from "@/features/navigation/components/Navbar";
 import { QueryProvider } from "@/shared/providers/QueryProvider";
-import { AuthProvider } from "@/features/auth/AuthProvider";
 import { Toaster } from "@/shared/components/ui/sonner";
 import {
   APP_DESCRIPTION,
@@ -11,9 +8,12 @@ import {
   APP_SHORT_NAME,
 } from "@/shared/constants/appMetadata";
 import { APP_COLORS } from "@/shared/theme/colors";
-import { InstallHintBanner } from "@/features/pwa/components/InstallHintBanner";
-import { OfflineBanner } from "@/features/pwa/components/OfflineBanner";
-import { ServiceWorkerRegistrar } from "@/features/pwa/components/ServiceWorkerRegistrar";
+import { Navbar } from "@/features/core/navigation/components/Navbar";
+import { AuthProvider } from "@/features/core/auth/AuthProvider";
+import { InstallHintBanner } from "@/features/core/pwa/components/InstallHintBanner";
+import { OfflineBanner } from "@/features/core/pwa/components/OfflineBanner";
+import { ServiceWorkerRegistrar } from "@/features/core/pwa/components/ServiceWorkerRegistrar";
+import "./globals.css";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -31,7 +31,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: APP_NAME,
+  // Pages set only their own name: "Payments" becomes "Payments · KwartaKo".
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
   // iOS reads these when the app is added to the home screen.
@@ -59,7 +60,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => {
           <AuthProvider>
             <Navbar />
             <OfflineBanner />
-            <InstallHintBanner />
+            <InstallHintBanner hiddenInSegment="(app)" />
             {children}
             <Toaster position="top-center" />
             <ServiceWorkerRegistrar />

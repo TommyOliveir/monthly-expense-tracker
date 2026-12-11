@@ -1,7 +1,8 @@
-// IPON Ledger service worker: offline app shell.
+// KwartaKo service worker: offline app shell. The "ipon-" cache prefix is the
+// old name, kept so existing caches are still found and cleaned up.
 // Bump CACHE_VERSION when this file's caching rules change; old caches are
 // deleted on activate. Hashed /_next/static files never need a bump.
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_PREFIX = "ipon-shell-";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -51,8 +52,7 @@ function isCacheFirstAsset(url) {
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/sounds/") ||
     url.pathname.startsWith("/icon/") ||
-    url.pathname === "/apple-icon" ||
-    url.pathname === "/favicon.ico"
+    url.pathname === "/apple-icon"
   );
 }
 

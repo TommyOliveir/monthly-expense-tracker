@@ -16,6 +16,11 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-mango: var(--mango);
+  --color-stay: var(--stay);
+  --color-condo: var(--condo);
+  --color-apartment: var(--apartment);
+  --color-house: var(--house);
+  --color-room: var(--room);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -55,7 +60,7 @@
 }
 
 :root {
-  /* IPON, Iloilo edition: cream paper, Guimaras Strait teal, mango gold,
+  /* KwartaKo, Iloilo edition: cream paper, Guimaras Strait teal, mango gold,
      Dinagyang festival red, sampaguita green and clay. */
   --background: #faf6ee;
   --foreground: #1d2b2e;
@@ -78,6 +83,15 @@
   --brand: #1f6f78;
   --brand-foreground: #17565d;
   --mango: #e8a93b;
+  /* Short stays, so they never look like a monthly lease (brand teal). */
+  --stay: #6b4fa0;
+  /* Property types (PROPERTY_TYPE_STYLES). Only blue and pink were unused, so
+     House sits near Vacant (mango) and Room near short stays (--stay); each
+     type's icon is what tells them apart. */
+  --condo: #2b62b0;
+  --apartment: #a8327a;
+  --house: #a94e00;
+  --room: #3d39a6;
   --success: #3f6b35;
   --warning: #8a5a12;
   --chart-1: #1f6f78;
@@ -118,6 +132,11 @@
   --brand: #5fb3b9;
   --brand-foreground: #8fd0d4;
   --mango: #f0bd5c;
+  --stay: #b9a1e6;
+  --condo: #8db4ee;
+  --apartment: #e99ac6;
+  --house: #ff9555;
+  --room: #b3b6fd;
   --success: #a9c98f;
   --warning: #e5b866;
   --chart-1: #5fb3b9;

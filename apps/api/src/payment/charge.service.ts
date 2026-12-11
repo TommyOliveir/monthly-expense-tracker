@@ -259,9 +259,15 @@ export class ChargeService {
     return charge;
   }
 
-  // Rent, deposit and stay charges follow their lease or stay; only bills
-  // added by hand can be edited or deleted.
+  // Rent, deposit and stay charges follow their lease or stay, and utility
+  // bills their meter reading; only bills added by hand can be edited or
+  // deleted.
   private assertIsOther(kind: ChargeKind) {
+    if (kind === ChargeKind.ELECTRICITY || kind === ChargeKind.WATER) {
+      throw new ConflictException(
+        'Electricity and water bills follow their meter reading. Change the reading on the Utilities page instead.',
+      );
+    }
     if (kind !== ChargeKind.OTHER) {
       throw new ConflictException(
         'Rent, deposit and stay charges follow their lease or stay. Edit that instead.',

@@ -13,18 +13,18 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
   useSearchParams: () => searchParams,
 }));
-vi.mock("@/features/auth/hooks/useLogin", () => ({
+vi.mock("@/features/core/auth/hooks/useLogin", () => ({
   useLogin: () => ({ login }),
 }));
-vi.mock("@/features/auth/hooks/useSignup", () => ({
+vi.mock("@/features/core/auth/hooks/useSignup", () => ({
   useSignup: () => ({ signup }),
 }));
-vi.mock("@/features/auth/hooks/useGoogleLogin", () => ({
+vi.mock("@/features/core/auth/hooks/useGoogleLogin", () => ({
   useGoogleLogin: () => ({ loginWithGoogle }),
 }));
 vi.mock("@/shared/api/config", () => ({ GOOGLE_CLIENT_ID: "test-client-id" }));
 // Stands in for Google's iframe button: clicking it "returns" a credential.
-vi.mock("@/features/auth/components/GoogleSignInButton", () => ({
+vi.mock("@/features/core/auth/components/GoogleSignInButton", () => ({
   GoogleSignInButton: ({
     onCredential,
   }: {

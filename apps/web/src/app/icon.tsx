@@ -2,7 +2,7 @@ import {
   MANIFEST_ICON_SIZES,
   type ManifestIconSize,
 } from "@/shared/constants/appMetadata";
-import { renderAppIcon } from "@/features/pwa/utils/renderAppIcon";
+import { renderAppIcon } from "@/features/core/pwa/utils/renderAppIcon";
 
 interface IIconProps {
   id: Promise<string | number>;
