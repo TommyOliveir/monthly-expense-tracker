@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   // useMemo/useCallback. "all_errors" fails the build when a component can't
   // be compiled, instead of silently shipping it without memoization.
   reactCompiler: { panicThreshold: "all_errors" },
+  // Stamped into the build so an open app can tell a newer deploy is live
+  // (GET /version, NewVersionBanner). Vercel sets the commit during builds;
+  // local builds leave it empty, which turns the check off.
+  env: { APP_VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? "" },
   async headers() {
     return [
       {

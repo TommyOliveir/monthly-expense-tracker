@@ -13,6 +13,8 @@ export const APP_START_URL = "/dashboard";
 // The installed app's identity. It stays "/tracker", the first start URL:
 // changing it would make browsers treat the app as a different one.
 export const APP_ID = "/tracker";
+// This build's version (the deploy's commit), or undefined in local builds.
+export const APP_VERSION = process.env.APP_VERSION || undefined;
 
 export const MANIFEST_ICON_SIZES = [192, 512] as const;
 export type ManifestIconSize = (typeof MANIFEST_ICON_SIZES)[number];

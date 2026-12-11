@@ -11,6 +11,7 @@ import { APP_COLORS } from "@/shared/theme/colors";
 import { Navbar } from "@/features/core/navigation/components/Navbar";
 import { AuthProvider } from "@/features/core/auth/AuthProvider";
 import { InstallHintBanner } from "@/features/core/pwa/components/InstallHintBanner";
+import { NewVersionBanner } from "@/features/core/pwa/components/NewVersionBanner";
 import { OfflineBanner } from "@/features/core/pwa/components/OfflineBanner";
 import { ServiceWorkerRegistrar } from "@/features/core/pwa/components/ServiceWorkerRegistrar";
 import "./globals.css";
@@ -60,6 +61,7 @@ const RootLayout = ({ children }: LayoutProps<"/">) => {
           <AuthProvider>
             <Navbar />
             <OfflineBanner />
+            <NewVersionBanner />
             <InstallHintBanner hiddenInSegment="(app)" />
             {children}
             <Toaster position="top-center" />
