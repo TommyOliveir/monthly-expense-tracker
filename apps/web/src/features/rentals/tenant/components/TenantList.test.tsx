@@ -1,0 +1,50 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type { ITenantBooking } from "../types/tenant";
+import { makeTenantListItem } from "../test-fixtures/tenantFixtures";
+import { TenantList } from "./TenantList";
+
+const booking: ITenantBooking = {
+  kind: "LEASE",
+  id: "lease-1",
+  tenantId: "tenant-1",
+  tenantName: "Maria Dela Cruz",
+  from: "2027-01-01T00:00:00.000Z",
+  to: null,
+  unit: {
+    id: "unit-1",
+    label: "12B",
+    property: { id: "property-1", name: "Lafayette Park Square" },
+  },
+};
+
+describe("TenantList", () => {
+  it("should mark a tenant's current lease and next stay", () => {
+    render(
+      <TenantList
+        tenants={[
+          makeTenantListItem({ id: "tenant-1", currentBooking: booking }),
+          makeTenantListItem({
+            id: "tenant-2",
+            nextBooking: {
+              ...booking,
+              kind: "STAY",
+              id: "stay-1",
+              to: "2027-04-04T00:00:00.000Z",
+              from: "2027-04-01T00:00:00.000Z",
+            },
+          }),
+          makeTenantListItem({ id: "tenant-3" }),
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Monthly lease")).toBeInTheDocument();
+    expect(
+      screen.getByText("Unit 12B · Lafayette Park Square, no end date"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Next:")).toBeInTheDocument();
+    expect(screen.getByText("Short stay")).toBeInTheDocument();
+    expect(screen.getByText("No current lease or stay")).toBeInTheDocument();
+  });
+});

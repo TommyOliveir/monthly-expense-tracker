@@ -1,19 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import Navbar from "@/components/Navbar";
-import QueryProvider from "@/providers/query-provider";
-import { AuthProvider } from "@/features/auth/AuthProvider";
-import { Toaster } from "@/components/ui/sonner";
+import { QueryProvider } from "@/shared/providers/QueryProvider";
+import { Toaster } from "@/shared/components/ui/sonner";
 import {
-  APP_COLORS,
   APP_DESCRIPTION,
   APP_NAME,
   APP_SHORT_NAME,
-} from "@/features/pwa/appMetadata";
-import { InstallHintBanner } from "@/features/pwa/components/InstallHintBanner";
-import { OfflineBanner } from "@/features/pwa/components/OfflineBanner";
-import { ServiceWorkerRegistrar } from "@/features/pwa/components/ServiceWorkerRegistrar";
+} from "@/shared/constants/appMetadata";
+import { APP_COLORS } from "@/shared/theme/colors";
+import { Navbar } from "@/features/core/navigation/components/Navbar";
+import { AuthProvider } from "@/features/core/auth/AuthProvider";
+import { InstallHintBanner } from "@/features/core/pwa/components/InstallHintBanner";
+import { OfflineBanner } from "@/features/core/pwa/components/OfflineBanner";
+import { ServiceWorkerRegistrar } from "@/features/core/pwa/components/ServiceWorkerRegistrar";
+import "./globals.css";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -31,7 +31,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: APP_NAME,
+  // Pages set only their own name: "Payments" becomes "Payments · KwartaKo".
+  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
   // iOS reads these when the app is added to the home screen.
@@ -48,10 +49,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+const RootLayout = ({ children }: LayoutProps<"/">) => {
   return (
     <html
-      lang="en"
+      lang="en-PH"
       className={`${inter.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
@@ -59,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AuthProvider>
             <Navbar />
             <OfflineBanner />
-            <InstallHintBanner />
+            <InstallHintBanner hiddenInSegment="(app)" />
             {children}
             <Toaster position="top-center" />
             <ServiceWorkerRegistrar />
@@ -68,4 +69,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

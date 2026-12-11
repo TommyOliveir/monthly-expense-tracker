@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "@/api/client";
-import { AuthPageContent } from "@/app/login/page";
+import { ApiError } from "@/shared/api/client";
+import { AuthPageContent } from "./page";
 
 const push = vi.fn();
 const login = vi.fn();
@@ -13,18 +13,18 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
   useSearchParams: () => searchParams,
 }));
-vi.mock("@/features/auth/hooks/useLogin", () => ({
+vi.mock("@/features/core/auth/hooks/useLogin", () => ({
   useLogin: () => ({ login }),
 }));
-vi.mock("@/features/auth/hooks/useSignup", () => ({
+vi.mock("@/features/core/auth/hooks/useSignup", () => ({
   useSignup: () => ({ signup }),
 }));
-vi.mock("@/features/auth/hooks/useGoogleLogin", () => ({
+vi.mock("@/features/core/auth/hooks/useGoogleLogin", () => ({
   useGoogleLogin: () => ({ loginWithGoogle }),
 }));
-vi.mock("@/config", () => ({ GOOGLE_CLIENT_ID: "test-client-id" }));
+vi.mock("@/shared/api/config", () => ({ GOOGLE_CLIENT_ID: "test-client-id" }));
 // Stands in for Google's iframe button: clicking it "returns" a credential.
-vi.mock("@/features/auth/components/GoogleSignInButton", () => ({
+vi.mock("@/features/core/auth/components/GoogleSignInButton", () => ({
   GoogleSignInButton: ({
     onCredential,
   }: {
@@ -57,7 +57,7 @@ describe("AuthPageContent", () => {
     searchParams = new URLSearchParams();
   });
 
-  it("should redirect to the tracker only after login succeeds", async () => {
+  it("should redirect to the dashboard only after login succeeds", async () => {
     let resolveLogin: () => void = () => {};
     login.mockReturnValue(
       new Promise<void>((resolve) => {
@@ -75,7 +75,7 @@ describe("AuthPageContent", () => {
     expect(push).not.toHaveBeenCalled();
 
     resolveLogin();
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/tracker"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
   });
 
   it("should show the API error and stay on the page when login fails", async () => {
@@ -154,7 +154,7 @@ describe("AuthPageContent", () => {
     expect(password).toHaveAttribute("autocorrect", "off");
   });
 
-  it("should sign in with Google and redirect to the tracker", async () => {
+  it("should sign in with Google and redirect to the dashboard", async () => {
     loginWithGoogle.mockResolvedValue({
       user: { id: "user-1", email: "tommy@gmail.com", name: "Tommy" },
       accessToken: "access",
@@ -166,7 +166,7 @@ describe("AuthPageContent", () => {
       screen.getByRole("button", { name: /sign in with google/i }),
     );
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/tracker"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
     expect(loginWithGoogle).toHaveBeenCalledWith({
       credential: "google-id-token",
     });

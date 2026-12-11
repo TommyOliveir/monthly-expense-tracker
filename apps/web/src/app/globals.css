@@ -15,6 +15,12 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-mango: var(--mango);
+  --color-stay: var(--stay);
+  --color-condo: var(--condo);
+  --color-apartment: var(--apartment);
+  --color-house: var(--house);
+  --color-room: var(--room);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -54,81 +60,105 @@
 }
 
 :root {
-  /* IPON Ledger brand: warm cream paper, ink, terracotta accent. */
-  --background: #faf5ec;
-  --foreground: #2c2115;
-  --card: #fffdf7;
-  --card-foreground: #2c2115;
-  --popover: #fffdf7;
-  --popover-foreground: #2c2115;
-  --primary: #2c2115;
-  --primary-foreground: #faf5ec;
-  --secondary: #f1e9da;
-  --secondary-foreground: #2c2115;
-  --muted: #f1e9da;
-  --muted-foreground: #6b5c47;
-  --accent: #f4e4d6;
-  --accent-foreground: #2c2115;
-  --destructive: #b03a22;
-  --border: #e6dccb;
-  --input: #ddd1bd;
-  --ring: #c96f4a;
-  --brand: #c96f4a;
-  --brand-foreground: #a4522f;
-  --success: #4f6131;
+  /* KwartaKo, Iloilo edition: cream paper, Guimaras Strait teal, mango gold,
+     Dinagyang festival red, sampaguita green and clay. */
+  --background: #faf6ee;
+  --foreground: #1d2b2e;
+  --card: #fffdf8;
+  --card-foreground: #1d2b2e;
+  --popover: #fffdf8;
+  --popover-foreground: #1d2b2e;
+  --primary: #1f6f78;
+  --primary-foreground: #f7f3ea;
+  --secondary: #efe8d9;
+  --secondary-foreground: #1d2b2e;
+  --muted: #efe8d9;
+  --muted-foreground: #5b6865;
+  --accent: #f6e9c8;
+  --accent-foreground: #1d2b2e;
+  --destructive: #b8322a;
+  --border: #e4dccb;
+  --input: #d8cdb8;
+  --ring: #1f6f78;
+  --brand: #1f6f78;
+  --brand-foreground: #17565d;
+  --mango: #e8a93b;
+  /* Short stays, so they never look like a monthly lease (brand teal). */
+  --stay: #6b4fa0;
+  /* Property types (PROPERTY_TYPE_STYLES). Only blue and pink were unused, so
+     House sits near Vacant (mango) and Room near short stays (--stay); each
+     type's icon is what tells them apart. */
+  --condo: #2b62b0;
+  --apartment: #a8327a;
+  --house: #a94e00;
+  --room: #3d39a6;
+  --success: #3f6b35;
   --warning: #8a5a12;
-  --chart-1: #c96f4a;
-  --chart-2: #d99a3d;
-  --chart-3: #7d8c5c;
-  --chart-4: #8c6a54;
-  --chart-5: #5b7a8c;
+  --chart-1: #1f6f78;
+  --chart-2: #e8a93b;
+  --chart-3: #c8402f;
+  --chart-4: #6b8f4e;
+  --chart-5: #b0704a;
   --radius: 0.75rem;
-  --sidebar: #fffdf7;
-  --sidebar-foreground: #2c2115;
-  --sidebar-primary: #2c2115;
-  --sidebar-primary-foreground: #faf5ec;
-  --sidebar-accent: #f1e9da;
-  --sidebar-accent-foreground: #2c2115;
-  --sidebar-border: #e6dccb;
-  --sidebar-ring: #c96f4a;
+  --sidebar: #fffdf8;
+  --sidebar-foreground: #1d2b2e;
+  --sidebar-primary: #1f6f78;
+  --sidebar-primary-foreground: #f7f3ea;
+  --sidebar-accent: #e3efee;
+  --sidebar-accent-foreground: #17565d;
+  --sidebar-border: #e4dccb;
+  --sidebar-ring: #1f6f78;
 }
 
 .dark {
-  --background: #1c1610;
-  --foreground: #f5ede0;
-  --card: #241d15;
-  --card-foreground: #f5ede0;
-  --popover: #241d15;
-  --popover-foreground: #f5ede0;
-  --primary: #f5ede0;
-  --primary-foreground: #2c2115;
-  --secondary: #2f271d;
-  --secondary-foreground: #f5ede0;
-  --muted: #2f271d;
-  --muted-foreground: #b5a58c;
-  --accent: #3a2a20;
-  --accent-foreground: #f5ede0;
-  --destructive: #ef8a72;
-  --border: rgb(245 237 224 / 12%);
-  --input: rgb(245 237 224 / 18%);
-  --ring: #d98a66;
-  --brand: #d98a66;
-  --brand-foreground: #e3a07f;
-  --success: #b3c48f;
+  --background: #10191b;
+  --foreground: #eef3ef;
+  --card: #172225;
+  --card-foreground: #eef3ef;
+  --popover: #172225;
+  --popover-foreground: #eef3ef;
+  --primary: #5fb3b9;
+  --primary-foreground: #0e1a1c;
+  --secondary: #1f2d30;
+  --secondary-foreground: #eef3ef;
+  --muted: #1f2d30;
+  --muted-foreground: #9fb0ab;
+  --accent: #33301f;
+  --accent-foreground: #eef3ef;
+  --destructive: #f08a7a;
+  --border: rgb(238 243 239 / 12%);
+  --input: rgb(238 243 239 / 18%);
+  --ring: #5fb3b9;
+  --brand: #5fb3b9;
+  --brand-foreground: #8fd0d4;
+  --mango: #f0bd5c;
+  --stay: #b9a1e6;
+  --condo: #8db4ee;
+  --apartment: #e99ac6;
+  --house: #ff9555;
+  --room: #b3b6fd;
+  --success: #a9c98f;
   --warning: #e5b866;
-  --chart-1: #d98a66;
-  --chart-2: #e5b866;
-  --chart-3: #a3b37f;
-  --chart-4: #b59078;
-  --chart-5: #8fb0c2;
-  --sidebar: #241d15;
-  --sidebar-foreground: #f5ede0;
-  --sidebar-primary: #f5ede0;
-  --sidebar-primary-foreground: #2c2115;
-  --sidebar-accent: #2f271d;
-  --sidebar-accent-foreground: #f5ede0;
-  --sidebar-border: rgb(245 237 224 / 12%);
-  --sidebar-ring: #d98a66;
+  --chart-1: #5fb3b9;
+  --chart-2: #f0bd5c;
+  --chart-3: #f08a7a;
+  --chart-4: #a9c98f;
+  --chart-5: #d39a74;
+  --sidebar: #141f22;
+  --sidebar-foreground: #eef3ef;
+  --sidebar-primary: #5fb3b9;
+  --sidebar-primary-foreground: #0e1a1c;
+  --sidebar-accent: #1f3336;
+  --sidebar-accent-foreground: #8fd0d4;
+  --sidebar-border: rgb(238 243 239 / 12%);
+  --sidebar-ring: #5fb3b9;
+}
+
+/* Capiz window lattice: square shell panes in a thin wood frame. It is a
+   mask, so it takes the element's background color (e.g. bg-brand). */
+@utility bg-capiz {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M0 .5h28M.5 0v28' stroke='black'/%3E%3Crect x='5' y='5' width='18' height='18' rx='3' fill-opacity='.4'/%3E%3C/svg%3E");
+  mask-size: 28px 28px;
 }
 
 @layer base {

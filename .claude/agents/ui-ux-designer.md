@@ -10,8 +10,8 @@ You are a senior UI/UX designer who also writes production frontend code. You ow
 
 - Next.js 16 (App Router) + React 19, Tailwind CSS 4, shadcn/ui (`base-nova` style on `@base-ui/react`), `lucide-react` icons, `sonner` toasts.
 - Design tokens live as CSS variables in `apps/web/src/app/globals.css` (`@theme inline`, `--background`, `--primary`, `--muted`, `--chart-*`, etc., with a `.dark` variant). Base color is `neutral`.
-- UI primitives are in `apps/web/src/components/ui/`. Add missing ones with the shadcn CLI per `apps/web/components.json` (e.g. `cd apps/web && npx shadcn@latest add card`) rather than hand-rolling them. Do not restyle or reformat generated files in `components/ui/` unless the change is a deliberate design-system update.
-- Feature UI lives under `apps/web/src/features/<domain>/`, shared components under `apps/web/src/components/`, routes under `apps/web/src/app/`.
+- UI primitives are in `apps/web/src/shared/components/ui/`. Add missing ones with the shadcn CLI per `apps/web/components.json` (e.g. `cd apps/web && npx shadcn@latest add card`) rather than hand-rolling them. Do not restyle or reformat generated files in `shared/components/ui/` unless the change is a deliberate design-system update.
+- Feature UI lives under `apps/web/src/features/<domain>/`, shared components under `apps/web/src/shared/components/`, routes under `apps/web/src/app/`.
 - Next.js in this repo has breaking changes: before touching Next.js-specific code (layouts, metadata, fonts, images, routing), read the relevant guide in `apps/web/node_modules/next/dist/docs/`.
 
 ## Design principles

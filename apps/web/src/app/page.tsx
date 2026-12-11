@@ -1,122 +1,155 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { buttonVariants } from "@/shared/components/ui/button";
+import {
+  APP_NAME,
+  APP_SERVICES,
+  APP_TAGLINE_ENGLISH,
+} from "@/shared/constants/appMetadata";
+import { cn } from "@/shared/lib/utils";
 
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-display" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const PAGE_TITLE = `${APP_NAME} — Budget, property and rental management`;
 
 export const metadata: Metadata = {
-  title: "How to Get Rich Starts With a Budget — IPON Ledger",
+  title: { absolute: PAGE_TITLE },
   description:
-    "The first step to getting rich is knowing where your money goes. IPON Ledger is a simple monthly budget tracker that helps you spend less, save more, and build wealth.",
+    "Two tools in one app: a monthly budget and expense tracker for your own money, and rental management for houses, apartments, rooms and condos, with tenants, rent, repairs and a dashboard.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "How to Get Rich Starts With a Budget — IPON Ledger",
+    title: PAGE_TITLE,
     description:
-      "The first step to getting rich is knowing where your money goes. Track your monthly budget, cut wasteful spending, and start building wealth.",
+      "Track your monthly budget and expenses, and manage any rental property: tenants, rent, repairs and income in one place.",
     type: "website",
     url: "/",
   },
   twitter: { card: "summary_large_image" },
 };
 
-const steps = [
+// The two halves of the app. Either works on its own.
+const pillars = [
   {
-    number: "01",
-    title: "Know where every dollar goes",
-    text: "Nobody gets rich by guessing. The first step to building wealth is seeing your real spending — every coffee, every subscription, every month.",
+    label: "Personal budget",
+    title: "Know where your money goes",
+    text: "Set a budget for the month, log what you spend by category, and see what is left before payday.",
+    points: [
+      "A monthly budget with what's left to spend",
+      "Expenses by category, in your currency",
+      "Month by month history",
+    ],
+    href: "/tracker",
+    cta: "Track my budget",
   },
   {
-    number: "02",
-    title: "Cut what doesn't serve you",
-    text: "When your spending is visible, waste becomes obvious. Cancel the subscriptions you forgot about and cap the categories that quietly drain you.",
-  },
-  {
-    number: "03",
-    title: "Save the difference, every month",
-    text: "Wealth is built from the gap between what you earn and what you spend. A budget widens that gap — month after month, it compounds.",
+    label: "Rental management",
+    title: "Run any rental property",
+    text: "Houses, apartments, boarding rooms or condo units: long-term tenants or short stays, all in one place.",
+    points: [
+      "Properties, units, tenants and leases or stays",
+      "Rent due, paid and late, with reminders",
+      "Repair requests, costs and your repair contacts",
+      "A dashboard with income, occupancy and expenses",
+    ],
+    href: "/dashboard",
+    cta: "Manage my rentals",
   },
 ];
 
 const habits = [
-  "Track every expense for 30 days",
-  "Set a monthly budget and stick to it",
-  "Pay yourself first — save before you spend",
-  "Review your top spending category weekly",
-  "Keep one fun category so the budget survives",
+  "Set a budget at the start of every month",
+  "Log each expense the day you spend it",
+  "Record rent the day it arrives",
+  "Log each repair and what it cost",
+  "Check the dashboard before the month ends",
 ];
 
-export default function LandingPage() {
+const LandingPage = () => {
   return (
-    <main
-      className={`${fraunces.variable} ${inter.variable} relative min-h-screen w-full overflow-hidden bg-[#faf5ec] font-sans text-[#2c2115]`}
-    >
-      {/* Sunlit wash */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-48 left-1/4 size-[620px] rounded-full bg-[#f2c66d]/30 blur-3xl" />
-        <div className="absolute -right-40 top-1/3 size-[520px] rounded-full bg-[#e89b6f]/25 blur-3xl" />
+    <main className="relative w-full flex-1 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-x-0 top-0 h-[520px] bg-brand bg-capiz opacity-[0.06]" />
+        <div className="absolute -top-48 left-1/4 size-[620px] rounded-full bg-mango/25 blur-3xl" />
+        <div className="absolute top-1/3 -right-40 size-[520px] rounded-full bg-brand/15 blur-3xl" />
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-4xl flex-col gap-16 px-6 py-12">
-        <nav className="flex items-center justify-between border-b border-[#2c2115]/15 pb-6">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#a4522f]">
-            <span className="size-2 rounded-full bg-[#c96f4a]" />
-            IPON Ledger
-          </div>
-          <Link
-            href="/tracker"
-            className="rounded-full bg-[#2c2115] px-5 py-2.5 text-sm font-semibold text-[#faf5ec] transition hover:bg-[#c96f4a]"
-          >
-            Open the tracker
-          </Link>
-        </nav>
-
+      <div className="relative z-10 mx-auto flex max-w-4xl flex-col gap-16 px-6 py-12 sm:py-16">
         <header className="text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#a4522f]">
-            A simple monthly budget tracker
+          <p className="text-[11px] font-semibold tracking-[0.28em] text-brand-foreground uppercase">
+            {APP_SERVICES}
           </p>
-          <h1 className="mx-auto mt-5 max-w-2xl font-[family-name:var(--font-display)] text-5xl font-medium leading-[1.08] tracking-tight sm:text-6xl">
-            How to get rich?
-            <br />
-            Start by <em className="text-[#c96f4a]">knowing your money.</em>
+          {/* APP_TAGLINE, with the last line in the brand color. */}
+          <h1 className="mx-auto mt-5 max-w-2xl font-display text-4xl leading-[1.08] font-medium tracking-tight sm:text-6xl">
+            Kwarta Mo, Condo Mo, Apartment Mo,{" "}
+            <em className="text-brand">Kontrolado Mo.</em>
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-[#6d4f3c]">
-            Every fortune begins the same way: someone decided to watch where
-            their money went. IPON Ledger makes that first step effortless —
-            track your month, set a budget, and keep more of what you earn.
+          <p className="mt-5 font-display text-xl text-brand-foreground">
+            {APP_TAGLINE_ENGLISH}
           </p>
-          <div className="mt-8">
+          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            {APP_NAME} is two tools in one app: a personal budget tracker for
+            your own spending, and rental management for any property you rent
+            out. Use one, or both.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/tracker"
-              className="inline-block rounded-full bg-[#c96f4a] px-8 py-4 text-sm font-semibold text-[#faf5ec] shadow-lg shadow-[#c96f4a]/30 transition hover:bg-[#2c2115]"
+              className={cn(
+                buttonVariants(),
+                "h-auto rounded-full px-8 py-4 shadow-lg shadow-brand/25",
+              )}
             >
-              Start budgeting — it&apos;s free
+              Track my budget
+            </Link>
+            <Link
+              href="/dashboard"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-auto rounded-full px-8 py-4",
+              )}
+            >
+              Manage my rentals
             </Link>
           </div>
         </header>
 
-        <section aria-labelledby="first-step">
+        <section aria-labelledby="pillars">
           <h2
-            id="first-step"
-            className="text-center font-[family-name:var(--font-display)] text-3xl font-medium tracking-tight sm:text-4xl"
+            id="pillars"
+            className="text-center font-display text-3xl font-medium tracking-tight sm:text-4xl"
           >
-            Why budgeting is the first step to wealth
+            What {APP_NAME} does
           </h2>
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
-            {steps.map((step) => (
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {pillars.map((pillar) => (
               <article
-                key={step.number}
-                className="rounded-2xl border border-[#2c2115]/15 bg-[#fffdf7]/80 p-6 shadow-[0_18px_40px_-24px_rgba(44,33,21,0.35)]"
+                key={pillar.label}
+                className="flex flex-col rounded-2xl border bg-card/80 p-6 shadow-[0_18px_40px_-24px_rgb(29_43_46/0.35)]"
               >
-                <div className="font-[family-name:var(--font-display)] text-sm font-semibold text-[#c96f4a]">
-                  {step.number}
-                </div>
-                <h3 className="mt-3 font-[family-name:var(--font-display)] text-xl font-medium">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#6d4f3c]">
-                  {step.text}
+                <p className="text-[11px] font-semibold tracking-[0.2em] text-brand uppercase">
+                  {pillar.label}
                 </p>
+                <h3 className="mt-3 font-display text-2xl font-medium">
+                  {pillar.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {pillar.text}
+                </p>
+                <ul className="mt-4 flex flex-1 flex-col gap-2 text-sm">
+                  {pillar.points.map((point) => (
+                    <li key={point} className="flex items-start gap-3">
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={pillar.href}
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "mt-6 h-10 self-start rounded-full px-5",
+                  )}
+                >
+                  {pillar.cta}
+                </Link>
               </article>
             ))}
           </div>
@@ -124,57 +157,61 @@ export default function LandingPage() {
 
         <section
           aria-labelledby="habits"
-          className="rounded-2xl border border-[#2c2115]/15 bg-gradient-to-r from-[#f6dfa8]/70 via-[#f2c66d]/50 to-[#e89b6f]/40 p-8"
+          className="rounded-2xl border bg-gradient-to-r from-mango/30 via-mango/15 to-brand/10 p-8"
         >
           <h2
             id="habits"
-            className="font-[family-name:var(--font-display)] text-2xl font-medium tracking-tight sm:text-3xl"
+            className="font-display text-2xl font-medium tracking-tight sm:text-3xl"
           >
-            Five money habits of people who get rich
+            Five habits for calmer money
           </h2>
           <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {habits.map((habit) => (
-              <li
-                key={habit}
-                className="flex items-start gap-3 text-sm text-[#2c2115]"
-              >
-                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#c96f4a]" />
+              <li key={habit} className="flex items-start gap-3 text-sm">
+                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" />
                 {habit}
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-sm leading-relaxed text-[#6d4f3c]">
-            None of these require a higher salary. They require visibility — and
-            that&apos;s exactly what a monthly budget gives you.
-          </p>
         </section>
 
         <section className="text-center">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-medium tracking-tight sm:text-4xl">
-            Your first month starts today.
+          <h2 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">
+            Start with what you need today.
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-[#6d4f3c]">
-            Add your expenses, set a budget, and see exactly where you stand.
-            Getting rich is a habit — this is rep one.
+          <p className="mx-auto mt-4 max-w-md text-muted-foreground">
+            Set this month&apos;s budget, or add your first property. You can
+            add the other one any time.
           </p>
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/tracker"
-              className="inline-block rounded-full bg-[#2c2115] px-8 py-4 text-sm font-semibold text-[#faf5ec] transition hover:bg-[#c96f4a]"
+              className={cn(buttonVariants(), "h-auto rounded-full px-8 py-4")}
             >
-              Open IPON Ledger
+              Set my budget
+            </Link>
+            <Link
+              href="/properties"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-auto rounded-full px-8 py-4",
+              )}
+            >
+              Add a property
             </Link>
           </div>
         </section>
 
-        <footer className="flex items-center justify-between border-t border-[#2c2115]/15 pt-6 text-[11px] uppercase tracking-[0.2em] text-[#8a7a63]">
-          <span>IPON Ledger</span>
-          <Link href="/privacy" className="hover:text-[#2c2115]">
+        <footer className="flex items-center justify-between border-t pt-6 text-[11px] tracking-[0.2em] text-muted-foreground uppercase">
+          <span>{APP_NAME}</span>
+          <Link href="/privacy" className="hover:text-foreground">
             Privacy
           </Link>
-          <span>Budget first. Wealth follows.</span>
+          <span>Iloilo City</span>
         </footer>
       </div>
     </main>
   );
-}
+};
+
+export default LandingPage;

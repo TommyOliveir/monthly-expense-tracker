@@ -8,13 +8,13 @@ import {
   Delete,
   Query,
   UseGuards,
-  ParseIntPipe,
 } from '@nestjs/common';
 import { BudgetService } from './budget.service';
 import { CreateBudgetDto } from './dto/create-budget.dto';
 import { UpdateBudgetDto } from './dto/update-budget.dto';
 import { JwtAuthGuard } from '@/auth/guards/jwt-auth.guard';
 import { GetUser } from '@/auth/decorators/get-user.decorator';
+import { YearMonthQueryDto } from '@/common/dto/year-month-query.dto';
 
 @Controller('budget')
 @UseGuards(JwtAuthGuard) // Guarantees req.user exists from validated JWT
@@ -30,12 +30,12 @@ export class BudgetController {
   }
 
   @Get('summary')
-  getSummary(
-    @GetUser('id') userId: string,
-    @Query('month', ParseIntPipe) month: number,
-    @Query('year', ParseIntPipe) year: number,
-  ) {
-    return this.budgetService.getMonthlySummary(userId, month, year);
+  getSummary(@GetUser('id') userId: string, @Query() query: YearMonthQueryDto) {
+    return this.budgetService.getMonthlySummary(
+      userId,
+      query.month,
+      query.year,
+    );
   }
 
   @Get()
@@ -44,12 +44,12 @@ export class BudgetController {
   }
 
   @Get('single')
-  findOne(
-    @GetUser('id') userId: string,
-    @Query('month', ParseIntPipe) month: number,
-    @Query('year', ParseIntPipe) year: number,
-  ) {
-    return this.budgetService.findByMonthAndYear(userId, month, year);
+  findOne(@GetUser('id') userId: string, @Query() query: YearMonthQueryDto) {
+    return this.budgetService.findByMonthAndYear(
+      userId,
+      query.month,
+      query.year,
+    );
   }
 
   @Patch(':id')

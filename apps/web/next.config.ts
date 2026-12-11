@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Memoizes components and hooks at build time, so the code never needs
+  // useMemo/useCallback. "all_errors" fails the build when a component can't
+  // be compiled, instead of silently shipping it without memoization.
+  reactCompiler: { panicThreshold: "all_errors" },
   async headers() {
     return [
       {

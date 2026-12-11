@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompassIcon } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { StatusScreen } from "@/components/StatusScreen";
-import { APP_NAME, APP_START_URL } from "@/features/pwa/appMetadata";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { StatusScreen } from "@/shared/components/StatusScreen";
+import { APP_START_URL } from "@/shared/constants/appMetadata";
 
 export const metadata: Metadata = {
-  title: `Page not found · ${APP_NAME}`,
+  title: "Page not found",
 };
 
-export default function NotFound() {
+const NotFound = () => {
   return (
     <StatusScreen
       icon={<CompassIcon aria-hidden />}
@@ -21,7 +21,7 @@ export default function NotFound() {
             href={APP_START_URL}
             className={buttonVariants({ className: "h-10 px-4" })}
           >
-            Go to your ledger
+            Go to the dashboard
           </Link>
           <Link
             href="/"
@@ -36,4 +36,6 @@ export default function NotFound() {
       }
     />
   );
-}
+};
+
+export default NotFound;

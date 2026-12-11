@@ -1,6 +1,7 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import { Suspense, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation"; // 1. Import Next.js Router
 import {
   Eye,
@@ -17,14 +18,16 @@ import {
   KeyRound,
   Check,
 } from "lucide-react";
-import { useLogin } from "@/features/auth/hooks/useLogin";
-import { useSignup } from "@/features/auth/hooks/useSignup";
-import { useGoogleLogin } from "@/features/auth/hooks/useGoogleLogin";
-import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
-import { GOOGLE_CLIENT_ID } from "@/config";
-import { getErrorMessage } from "@/lib/getErrorMessage";
+import { GOOGLE_CLIENT_ID } from "@/shared/api/config";
+import { getErrorMessage } from "@/shared/lib/getErrorMessage";
+import { runAsyncAction } from "@/shared/lib/runAsyncAction";
+import { APP_NAME, APP_START_URL } from "@/shared/constants/appMetadata";
+import { useLogin } from "@/features/core/auth/hooks/useLogin";
+import { useSignup } from "@/features/core/auth/hooks/useSignup";
+import { useGoogleLogin } from "@/features/core/auth/hooks/useGoogleLogin";
+import { GoogleSignInButton } from "@/features/core/auth/components/GoogleSignInButton";
 
-export function AuthPageContent() {
+export const AuthPageContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
@@ -55,7 +58,7 @@ export function AuthPageContent() {
     {},
   );
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
@@ -130,7 +133,7 @@ export function AuthPageContent() {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (!validateForm()) return;
 
@@ -138,45 +141,53 @@ export function AuthPageContent() {
     setSubmitError(null);
     const email = formData.email.trim();
 
-    try {
-      if (authMode === "register") {
-        await signup({
-          name: formData.name.trim(),
-          email,
-          password: formData.password,
-        });
-        showNotification(
-          `Welcome aboard, ${formData.name.trim()}! Redirecting to tracker...`,
-        );
-      } else {
-        await login({ email, password: formData.password });
-        showNotification(`Welcome back! Authenticated as ${email}.`);
-      }
+    await runAsyncAction(
+      async () => {
+        if (authMode === "register") {
+          await signup({
+            name: formData.name.trim(),
+            email,
+            password: formData.password,
+          });
+          showNotification(
+            `Welcome aboard, ${formData.name.trim()}! Opening your dashboard…`,
+          );
+        } else {
+          await login({ email, password: formData.password });
+          showNotification(`Welcome back! Authenticated as ${email}.`);
+        }
 
-      // Only reached once the API accepted the credentials and tokens are stored.
-      router.push("/tracker");
-    } catch (error) {
-      console.error("Authentication failed:", error);
-      setSubmitError(getErrorMessage(error));
-    } finally {
-      setIsLoading(false);
-    }
+        // Only reached once the API accepted the credentials and tokens are stored.
+        router.push(APP_START_URL);
+      },
+      {
+        onError: (error) => {
+          console.error("Authentication failed:", error);
+          setSubmitError(getErrorMessage(error));
+        },
+        onSettled: () => setIsLoading(false),
+      },
+    );
   };
 
   const handleGoogleCredential = async (credential: string) => {
     setIsLoading(true);
     setSubmitError(null);
 
-    try {
-      const { user } = await loginWithGoogle({ credential });
-      showNotification(`Welcome, ${user.name || user.email}!`);
-      router.push("/tracker");
-    } catch (error) {
-      console.error("Google sign-in failed:", error);
-      setSubmitError(getErrorMessage(error));
-    } finally {
-      setIsLoading(false);
-    }
+    await runAsyncAction(
+      async () => {
+        const { user } = await loginWithGoogle({ credential });
+        showNotification(`Welcome, ${user.name || user.email}!`);
+        router.push(APP_START_URL);
+      },
+      {
+        onError: (error) => {
+          console.error("Google sign-in failed:", error);
+          setSubmitError(getErrorMessage(error));
+        },
+        onSettled: () => setIsLoading(false),
+      },
+    );
   };
 
   return (
@@ -194,15 +205,17 @@ export function AuthPageContent() {
           </div>
           <div>
             <span className="font-serif text-lg font-bold text-[#2c2115] tracking-tight block leading-none">
-              Ipon
+              {APP_NAME}
             </span>
-            <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-[#8a7a63]">
-              Finances
+            {/* APP_SERVICES, shortened to fit beside the badge on phones. */}
+            <span className="text-[10px] tracking-[0.12em] uppercase font-semibold text-[#8a7a63]">
+              Budget • Property • Rental
             </span>
           </div>
         </div>
 
-        <div className="rounded-full border border-[#2c2115]/15 bg-[#fffdf7] px-3.5 py-1.5 text-xs font-semibold text-[#8a7a63] shadow-sm flex items-center gap-1.5">
+        {/* Hidden on phones, where it squeezes the brand onto two lines. */}
+        <div className="hidden rounded-full border border-[#2c2115]/15 bg-[#fffdf7] px-3.5 py-1.5 text-xs font-semibold text-[#8a7a63] shadow-sm sm:flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           Encrypted Auth
         </div>
@@ -578,12 +591,14 @@ export function AuthPageContent() {
       </footer>
     </div>
   );
-}
+};
 
-export default function AuthPage() {
+const AuthPage = () => {
   return (
     <Suspense fallback={<div>Loading login...</div>}>
       <AuthPageContent />
     </Suspense>
   );
-}
+};
+
+export default AuthPage;

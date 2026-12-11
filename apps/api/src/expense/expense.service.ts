@@ -16,6 +16,13 @@ function getYearMonth(date: Date) {
   return { year: date.getFullYear(), month: date.getMonth() + 1 };
 }
 
+// Prisma returns money as Decimal, which JSON-serializes to a string. The
+// API promises numbers (as the budget summary already sends), so every
+// expense leaves the service through this mapper.
+function toExpenseResponse<T extends { amount: Prisma.Decimal }>(expense: T) {
+  return { ...expense, amount: Number(expense.amount) };
+}
+
 @Injectable()
 export class ExpenseService {
   constructor(private readonly prisma: PrismaService) {}
@@ -42,7 +49,7 @@ export class ExpenseService {
 
     const expenseDate = dto.date ? new Date(dto.date) : new Date();
 
-    return this.prisma.expense.create({
+    const expense = await this.prisma.expense.create({
       data: {
         name: dto.name,
         amount: dto.amount,
@@ -58,10 +65,12 @@ export class ExpenseService {
         },
       },
     });
+
+    return toExpenseResponse(expense);
   }
 
   async findAllForUser(userId: string, year?: number, month?: number) {
-    return this.prisma.expense.findMany({
+    const expenses = await this.prisma.expense.findMany({
       where: {
         userId,
         ...(year && { year }),
@@ -74,6 +83,8 @@ export class ExpenseService {
       },
       orderBy: { date: 'desc' },
     });
+
+    return expenses.map(toExpenseResponse);
   }
 
   async update(userId: string, id: string, dto: UpdateExpenseDto) {
@@ -104,7 +115,7 @@ export class ExpenseService {
       Object.assign(data, getYearMonth(expenseDate));
     }
 
-    return this.prisma.expense.update({
+    const updated = await this.prisma.expense.update({
       where: { id: expense.id },
       data,
       include: {
@@ -113,6 +124,8 @@ export class ExpenseService {
         },
       },
     });
+
+    return toExpenseResponse(updated);
   }
 
   async remove(userId: string, id: string) {

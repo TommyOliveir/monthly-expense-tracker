@@ -1,12 +1,12 @@
 import {
   MANIFEST_ICON_SIZES,
   type ManifestIconSize,
-} from "@/features/pwa/appMetadata";
-import { renderAppIcon } from "@/features/pwa/utils/renderAppIcon";
+} from "@/shared/constants/appMetadata";
+import { renderAppIcon } from "@/features/core/pwa/utils/renderAppIcon";
 
-type IconProps = {
+interface IIconProps {
   id: Promise<string | number>;
-};
+}
 
 export function generateImageMetadata() {
   return MANIFEST_ICON_SIZES.map((size) => ({
@@ -21,6 +21,8 @@ function toIconSize(id: string | number): ManifestIconSize {
   return MANIFEST_ICON_SIZES.find((iconSize) => iconSize === size) ?? 512;
 }
 
-export default async function Icon({ id }: IconProps) {
+const Icon = async ({ id }: IIconProps) => {
   return renderAppIcon(toIconSize(await id));
-}
+};
+
+export default Icon;

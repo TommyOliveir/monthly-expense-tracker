@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WifiOffIcon } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/shared/components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -9,15 +9,15 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@/components/ui/empty";
-import { APP_NAME, APP_START_URL } from "@/features/pwa/appMetadata";
+} from "@/shared/components/ui/empty";
+import { APP_START_URL } from "@/shared/constants/appMetadata";
 
 export const metadata: Metadata = {
-  title: `Offline · ${APP_NAME}`,
+  title: "Offline",
 };
 
 /** Served by the service worker when a page isn't cached and there is no connection. */
-export default function OfflinePage() {
+const OfflinePage = () => {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
       <Empty>
@@ -27,8 +27,8 @@ export default function OfflinePage() {
           </EmptyMedia>
           <EmptyTitle>You&apos;re offline</EmptyTitle>
           <EmptyDescription>
-            Your ledger needs a connection to load. Check your Wi-Fi or mobile
-            data and try again.
+            Your budget and rentals need a connection to load. Check your Wi-Fi
+            or mobile data and try again.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
@@ -42,4 +42,6 @@ export default function OfflinePage() {
       </Empty>
     </main>
   );
-}
+};
+
+export default OfflinePage;

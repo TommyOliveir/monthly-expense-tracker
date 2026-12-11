@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import ErrorPage from "@/app/error";
-import NotFound from "@/app/not-found";
+import ErrorPage from "./error";
+import NotFound from "./not-found";
 
 describe("ErrorPage", () => {
   afterEach(() => {
@@ -17,8 +17,8 @@ describe("ErrorPage", () => {
     // Internal details stay in the console, not on screen.
     expect(screen.queryByText("boom")).toBeNull();
     expect(
-      screen.getByRole("link", { name: "Back to your ledger" }),
-    ).toHaveAttribute("href", "/tracker");
+      screen.getByRole("link", { name: "Back to the dashboard" }),
+    ).toHaveAttribute("href", "/dashboard");
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledTimes(1);
@@ -31,7 +31,7 @@ describe("NotFound", () => {
 
     expect(screen.getByText("Page not found")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Go to your ledger" }),
-    ).toHaveAttribute("href", "/tracker");
+      screen.getByRole("link", { name: "Go to the dashboard" }),
+    ).toHaveAttribute("href", "/dashboard");
   });
 });

@@ -1,19 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { APP_NAME } from "@/features/pwa/appMetadata";
+import { APP_NAME, APP_TAGLINE_ENGLISH } from "@/shared/constants/appMetadata";
 
-type Feature = {
+interface IFeature {
   title: string;
   text: string;
-};
+}
 
 export const metadata: Metadata = {
-  title: `About — ${APP_NAME}`,
-  description: `${APP_NAME} is a simple monthly budget and expense tracker. Ipon is Filipino for "savings" — see your month clearly so more of it stays yours.`,
+  title: "About",
+  description: `${APP_NAME} is a budget tracker and rental management in one app. Kwarta is Hiligaynon and Bisaya for "money": ${APP_NAME} means "my money".`,
   alternates: { canonical: "/about" },
 };
 
-const features: Feature[] = [
+const features: IFeature[] = [
   {
     title: "A budget for every month",
     text: "Set a budget and watch what's spent and what's left as you go. Switch between months to see how they compare.",
@@ -25,6 +25,18 @@ const features: Feature[] = [
   {
     title: "Categories that make sense",
     text: "Start with sensible defaults, add your own, and see where the month went category by category.",
+  },
+  {
+    title: "Properties and tenants",
+    text: "Add houses, apartments, rooms or condo units, then the tenants who rent them by the month or for a short stay.",
+  },
+  {
+    title: "Rent and reminders",
+    text: "See what each tenant owes, record what they pay, and know what is late or due this week.",
+  },
+  {
+    title: "Electricity, water and repairs",
+    text: "Bill each unit's sub-meter readings with the rent, and keep track of repairs and what they cost.",
   },
   {
     title: "Your currency",
@@ -40,7 +52,7 @@ const features: Feature[] = [
   },
 ];
 
-export default function AboutPage() {
+const AboutPage = () => {
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-[#faf5ec] font-sans text-[#2c2115]">
       {/* Sunlit wash, matching the landing page */}
@@ -54,14 +66,20 @@ export default function AboutPage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#a4522f]">
             About
           </p>
+          {/* APP_TAGLINE, with the last line in the accent color. */}
           <h1 className="mt-4 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
-            A ledger for the money <em className="text-[#c96f4a]">you keep.</em>
+            Kwarta Mo, Condo Mo, Apartment Mo,{" "}
+            <em className="text-[#c96f4a]">Kontrolado Mo.</em>
           </h1>
+          <p className="mt-4 font-display text-xl text-[#2c2115]">
+            {APP_TAGLINE_ENGLISH}
+          </p>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#6d4f3c]">
-            {APP_NAME} is a simple monthly budget and expense tracker.{" "}
-            <em>Ipon</em> is Filipino for &ldquo;savings&rdquo;: the money you
-            set aside. That&apos;s the whole idea. See your month clearly, so
-            more of it stays yours.
+            <em>Kwarta</em> is Hiligaynon and Bisaya for &ldquo;money&rdquo;, so{" "}
+            {APP_NAME} means &ldquo;my money&rdquo;. It&apos;s two tools in one
+            app: a monthly budget tracker for your own spending, and rental
+            management for the homes, apartments, rooms or condo units you rent
+            out.
           </p>
         </header>
 
@@ -101,7 +119,7 @@ export default function AboutPage() {
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[#6d4f3c]">
             No ads, no tracking, and your data is never sold. It&apos;s only
-            used to show you your own budget.{" "}
+            used to show you your own budget and rentals.{" "}
             <Link
               href="/privacy"
               className="font-semibold text-[#a4522f] underline underline-offset-2 hover:text-[#2c2115]"
@@ -155,4 +173,6 @@ export default function AboutPage() {
       </div>
     </main>
   );
-}
+};
+
+export default AboutPage;

@@ -1,26 +1,26 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { APP_NAME } from "@/shared/constants/appMetadata";
 
 // Shown publicly as the contact for privacy questions and account-deletion requests.
 const CONTACT_EMAIL = "laridatommy@gmail.com";
 
 const LAST_UPDATED = "November 5, 2026";
 
-type PolicySection = {
+interface IPolicySection {
   id: string;
   title: string;
   body: ReactNode;
-};
+}
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — IPON Ledger",
-  description:
-    "What IPON Ledger collects, how it is used, where it is stored, and how to delete your account.",
+  title: "Privacy Policy",
+  description: `What ${APP_NAME} collects, how it is used, where it is stored, and how to delete your account.`,
   alternates: { canonical: "/privacy" },
 };
 
-function ContactEmail() {
+const ContactEmail = () => {
   if (!CONTACT_EMAIL) {
     return (
       <span className="rounded bg-red-100 px-1 font-semibold text-red-700">
@@ -37,9 +37,9 @@ function ContactEmail() {
       {CONTACT_EMAIL}
     </a>
   );
-}
+};
 
-const sections: PolicySection[] = [
+const sections: IPolicySection[] = [
   {
     id: "what-we-collect",
     title: "What we collect",
@@ -149,7 +149,7 @@ const sections: PolicySection[] = [
           expenses and categories.
         </p>
         <p>
-          If you signed in with Google, you can also remove IPON Ledger&apos;s
+          If you signed in with Google, you can also remove {APP_NAME}&apos;s
           access at any time from{" "}
           <a
             href="https://myaccount.google.com/connections"
@@ -183,7 +183,7 @@ const sections: PolicySection[] = [
   },
 ];
 
-export default function PrivacyPage() {
+const PrivacyPage = () => {
   return (
     <main className="relative min-h-screen w-full overflow-hidden bg-[#faf5ec] font-sans text-[#2c2115]">
       {/* Sunlit wash, matching the landing page */}
@@ -201,8 +201,8 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#6d4f3c]">
-            IPON Ledger is a simple monthly budget tracker. This page explains
-            what we collect, why, and how you can delete it.
+            {APP_NAME} is a budget tracker and rental management app. This page
+            explains what we collect, why, and how you can delete it.
           </p>
         </header>
 
@@ -229,7 +229,7 @@ export default function PrivacyPage() {
         </div>
 
         <footer className="flex flex-col gap-2 border-t border-[#2c2115]/15 pt-6 text-[11px] uppercase tracking-[0.2em] text-[#8a7a63] sm:flex-row sm:items-center sm:justify-between">
-          <span>IPON Ledger</span>
+          <span>{APP_NAME}</span>
           <Link href="/" className="hover:text-[#2c2115]">
             Back to home
           </Link>
@@ -237,4 +237,6 @@ export default function PrivacyPage() {
       </div>
     </main>
   );
-}
+};
+
+export default PrivacyPage;
