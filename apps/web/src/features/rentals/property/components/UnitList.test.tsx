@@ -60,8 +60,6 @@ describe("UnitList", () => {
     );
 
     expect(screen.getByText("Occupied")).toHaveClass("text-success");
-    expect(screen.getByText("Monthly lease")).toHaveClass(
-      "text-brand-foreground",
-    );
+    expect(screen.getByText("Monthly lease")).toHaveClass("text-lease");
   });
 });

@@ -19,10 +19,10 @@ interface IProfileLook {
   badgeClass: string;
 }
 
-// Teal for tenants and violet for guests: the colors of leases and stays.
+// Slate for tenants and violet for guests: the colors of leases and stays.
 const PROFILE_LOOKS: Record<TenantType, IProfileLook> = {
   TENANT: {
-    panelClass: "border-brand/25 bg-brand/8",
+    panelClass: "border-lease/25 bg-lease/8",
     badgeClass: BOOKING_KINDS.LEASE.badgeClass,
   },
   GUEST: {

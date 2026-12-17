@@ -16,7 +16,9 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-mango: var(--mango);
+  --color-lease: var(--lease);
   --color-stay: var(--stay);
+  --color-person: var(--person);
   --color-condo: var(--condo);
   --color-apartment: var(--apartment);
   --color-house: var(--house);
@@ -81,10 +83,15 @@
   --input: #d8cdb8;
   --ring: #1f6f78;
   --brand: #1f6f78;
-  --brand-foreground: #17565d;
+  --brand-foreground: #256168;
   --mango: #e8a93b;
-  /* Short stays, so they never look like a monthly lease (brand teal). */
+  /* Monthly leases and short stays (BOOKING_KINDS): slate and violet, apart
+     from each other, the teal of the names and the condo blue. */
+  --lease: #4b5d78;
   --stay: #6b4fa0;
+  /* Tenant and guest names (PersonName): one colour for every person, apart
+     from the lease slate and the stay violet. */
+  --person: #467478;
   /* Property types (PROPERTY_TYPE_STYLES). Only blue and pink were unused, so
      House sits near Vacant (mango) and Room near short stays (--stay); each
      type's icon is what tells them apart. */
@@ -132,7 +139,9 @@
   --brand: #5fb3b9;
   --brand-foreground: #8fd0d4;
   --mango: #f0bd5c;
+  --lease: #b4c0d4;
   --stay: #b9a1e6;
+  --person: #8cc3c6;
   --condo: #8db4ee;
   --apartment: #e99ac6;
   --house: #ff9555;
@@ -170,5 +179,11 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Tailwind 4 no longer gives buttons a pointer cursor; bring it back for
+     every enabled button (shadcn ones included). */
+  button:not(:disabled):not([data-disabled]),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 }

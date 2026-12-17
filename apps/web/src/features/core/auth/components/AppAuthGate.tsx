@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LogInIcon } from "lucide-react";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { APP_NAME } from "@/shared/constants/appMetadata";
@@ -15,6 +16,7 @@ import {
 } from "@/shared/components/ui/empty";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useAuth } from "../AuthProvider";
+import { getLoginHref } from "../utils/returnPath";
 
 interface IAppAuthGateProps {
   children: ReactNode;
@@ -45,6 +47,7 @@ const SessionSkeleton = () => {
  */
 export const AppAuthGate = ({ children }: IAppAuthGateProps) => {
   const { isAuthenticated, isLoading } = useAuth();
+  const pathname = usePathname();
 
   if (isLoading) return <SessionSkeleton />;
 
@@ -63,7 +66,8 @@ export const AppAuthGate = ({ children }: IAppAuthGateProps) => {
           </EmptyHeader>
           <EmptyContent>
             <Link
-              href="/login?mode=login"
+              // Signing in brings the user back to this page.
+              href={getLoginHref(pathname)}
               className={buttonVariants({ className: "h-10 px-4" })}
             >
               Sign in

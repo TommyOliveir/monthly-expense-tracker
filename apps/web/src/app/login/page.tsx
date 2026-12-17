@@ -21,11 +21,12 @@ import {
 import { GOOGLE_CLIENT_ID } from "@/shared/api/config";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { runAsyncAction } from "@/shared/lib/runAsyncAction";
-import { APP_NAME, APP_START_URL } from "@/shared/constants/appMetadata";
+import { APP_NAME } from "@/shared/constants/appMetadata";
 import { useLogin } from "@/features/core/auth/hooks/useLogin";
 import { useSignup } from "@/features/core/auth/hooks/useSignup";
 import { useGoogleLogin } from "@/features/core/auth/hooks/useGoogleLogin";
 import { GoogleSignInButton } from "@/features/core/auth/components/GoogleSignInButton";
+import { getReturnPath } from "@/features/core/auth/utils/returnPath";
 
 export const AuthPageContent = () => {
   const router = useRouter();
@@ -37,6 +38,8 @@ export const AuthPageContent = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const modeFromUrl =
     searchParams.get("mode") === "register" ? "register" : "login";
+  // The page that sent the user here (AppAuthGate), or the start page.
+  const returnPath = getReturnPath(searchParams.get("next"));
 
   const [authMode, setAuthMode] = useState<"login" | "register">(modeFromUrl);
   const [prevModeFromUrl, setPrevModeFromUrl] = useState(modeFromUrl);
@@ -149,16 +152,14 @@ export const AuthPageContent = () => {
             email,
             password: formData.password,
           });
-          showNotification(
-            `Welcome aboard, ${formData.name.trim()}! Opening your dashboard…`,
-          );
+          showNotification(`Welcome aboard, ${formData.name.trim()}!`);
         } else {
           await login({ email, password: formData.password });
           showNotification(`Welcome back! Authenticated as ${email}.`);
         }
 
         // Only reached once the API accepted the credentials and tokens are stored.
-        router.push(APP_START_URL);
+        router.push(returnPath);
       },
       {
         onError: (error) => {
@@ -178,7 +179,7 @@ export const AuthPageContent = () => {
       async () => {
         const { user } = await loginWithGoogle({ credential });
         showNotification(`Welcome, ${user.name || user.email}!`);
-        router.push(APP_START_URL);
+        router.push(returnPath);
       },
       {
         onError: (error) => {

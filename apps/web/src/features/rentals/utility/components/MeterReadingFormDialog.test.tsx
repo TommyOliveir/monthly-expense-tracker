@@ -130,7 +130,10 @@ describe("MeterReadingFormDialog", () => {
     );
 
     expect(screen.getByLabelText("Read on")).toHaveValue("2027-03-15");
-    expect(screen.getByText(/Billed to Maria Santos/)).toBeInTheDocument();
+    // The tenant's name is styled apart, so read the whole dialog.
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Billed to Maria Santos",
+    );
 
     fireEvent.change(screen.getByLabelText("Read on"), {
       target: { value: "2027-03-31" },

@@ -18,6 +18,7 @@ import { APP_NAME } from "@/shared/constants/appMetadata";
 import { cn } from "@/shared/lib/utils";
 import { useAuth } from "@/features/core/auth/AuthProvider";
 import { useLogout } from "@/features/core/auth/hooks/useLogout";
+import { getLoginHref } from "@/features/core/auth/utils/returnPath";
 import { useNavBadges } from "../hooks/useNavBadges";
 import { NAV_GROUPS } from "../navItems";
 import { isNavItemActive } from "../utils/isNavItemActive";
@@ -51,6 +52,12 @@ export const Navbar = () => {
   const hasSidebar = NAV_GROUPS.some((group) =>
     group.items.some((item) => isNavItemActive(pathname, item.href)),
   );
+  // From an app page, signing in comes back to it; from the home or about
+  // page it opens the start page.
+  const loginHref = hasSidebar ? getLoginHref(pathname) : "/login?mode=login";
+  const registerHref = hasSidebar
+    ? getLoginHref(pathname, "register")
+    : "/login?mode=register";
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b bg-background/85 backdrop-blur-md">
@@ -131,7 +138,7 @@ export const Navbar = () => {
             ) : (
               <>
                 <Link
-                  href="/login?mode=login"
+                  href={loginHref}
                   className={cn(
                     buttonVariants({ variant: "ghost" }),
                     "h-10 px-4",
@@ -140,7 +147,7 @@ export const Navbar = () => {
                   Log in
                 </Link>
                 <Link
-                  href="/login?mode=register"
+                  href={registerHref}
                   className={cn(buttonVariants(), "h-10 px-4")}
                 >
                   Register

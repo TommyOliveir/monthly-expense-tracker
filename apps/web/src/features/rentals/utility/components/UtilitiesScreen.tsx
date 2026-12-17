@@ -2,17 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/components/ui/alert-dialog";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { MonthSwitcher } from "@/shared/components/MonthSwitcher";
@@ -32,18 +21,16 @@ import {
   shiftYearMonth,
 } from "@/shared/lib/yearMonth";
 import { RENT_CURRENCY } from "@/features/rentals/shared/constants/rentCurrency";
-import type { IMeterRow } from "../types/utility";
-import { useDeleteMeterReading } from "../hooks/useDeleteMeterReading";
+import type { IInternetRow, IMeterRow } from "../types/utility";
 import { useInternetBills } from "../hooks/useInternetBills";
 import { useMeterReadings } from "../hooks/useMeterReadings";
-import {
-  groupMeterRowsByProperty,
-  summarizeUtilityRows,
-} from "../utils/summarizeMeterRows";
-import { UTILITY_LABELS } from "../utils/utilityLabels";
-import { InternetBillSection } from "./InternetBillSection";
+import { groupUtilityRowsByUnit } from "../utils/groupUtilityRows";
+import { summarizeUtilityRows } from "../utils/summarizeMeterRows";
+import { DeleteInternetBillDialog } from "./DeleteInternetBillDialog";
+import { DeleteMeterReadingDialog } from "./DeleteMeterReadingDialog";
+import { InternetBillFormDialog } from "./InternetBillFormDialog";
 import { MeterReadingFormDialog } from "./MeterReadingFormDialog";
-import { MeterReadingList } from "./MeterReadingList";
+import { UnitUtilitiesCard } from "./UnitUtilitiesCard";
 
 function money(amount: number) {
   return formatCurrency(amount, RENT_CURRENCY);
@@ -59,12 +46,12 @@ function describeToEnter(count: number) {
   return count === 1 ? "1 bill" : `${count} bills`;
 }
 
-const MeterRowsLoading = () => {
+const UtilityRowsLoading = () => {
   const hint = useSlowLoadHint();
 
   return (
     <div role="status" className="flex flex-col gap-3">
-      <span className="sr-only">Loading the meter readings…</span>
+      <span className="sr-only">Loading the utilities…</span>
       {hint && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner aria-hidden className="size-3.5 shrink-0" />
@@ -109,10 +96,12 @@ export const UtilitiesScreen = () => {
     internetBillsError,
     refetchInternetBills,
   } = useInternetBills(selectedMonth);
-  const { deleteMeterReading, isDeletingMeterReading } =
-    useDeleteMeterReading();
   const [editingRow, setEditingRow] = useState<IMeterRow | null>(null);
   const [pendingDelete, setPendingDelete] = useState<IMeterRow | null>(null);
+  const [editingInternetRow, setEditingInternetRow] =
+    useState<IInternetRow | null>(null);
+  const [pendingInternetDelete, setPendingInternetDelete] =
+    useState<IInternetRow | null>(null);
 
   const rows = meterMonth?.rows ?? [];
   const internetRows = internetMonth?.rows ?? [];
@@ -122,67 +111,80 @@ export const UtilitiesScreen = () => {
     rows,
     internetRows,
   );
-  // Only once both lists are in, so it never flashes before internet loads.
-  const hasNothingToBill =
-    rows.length === 0 &&
-    !isInternetBillsLoading &&
-    internetRows.length === 0 &&
-    !internetBillsError;
+  const properties = groupUtilityRowsByUnit(rows, internetRows);
+  // A list that never loaded, versus one whose refresh failed over saved data.
+  const meterLoadError = meterMonth ? null : meterReadingsError;
+  const internetLoadError = internetMonth ? null : internetBillsError;
+  const refreshError =
+    (meterMonth ? meterReadingsError : null) ??
+    (internetMonth ? internetBillsError : null);
 
-  const handleConfirmDelete = () => {
-    const reading = pendingDelete?.reading;
-    if (!reading) return;
-    deleteMeterReading(reading.id, {
-      onSuccess: () => {
-        toast.success("Reading deleted");
-        setPendingDelete(null);
-      },
-      onError: (error) =>
-        toast.error("Couldn't delete the reading.", {
-          description: getErrorMessage(error),
-        }),
-    });
+  const handleRetryRefresh = () => {
+    if (meterReadingsError) void refetchMeterReadings();
+    if (internetBillsError) void refetchInternetBills();
   };
 
   const renderRows = () => {
-    if (isMeterReadingsLoading) return <MeterRowsLoading />;
-    if (meterReadingsError && !meterMonth) {
-      return (
-        <RetryAlert
-          variant="destructive"
-          title={`Couldn't load ${monthLabel}`}
-          description={getErrorMessage(meterReadingsError)}
-          onRetry={() => refetchMeterReadings()}
-        />
-      );
+    // Both lists first, so the cards don't reshuffle when one arrives.
+    if (isMeterReadingsLoading || isInternetBillsLoading) {
+      return <UtilityRowsLoading />;
     }
-    if (hasNothingToBill) return <NothingToBill />;
-    if (rows.length === 0) return null;
+    const hasLoadError = Boolean(meterLoadError ?? internetLoadError);
+    if (!hasLoadError && properties.length === 0) return <NothingToBill />;
     return (
       <div className="flex flex-col gap-6">
-        {/* A failed refresh must not hide the saved data already on screen. */}
-        {meterReadingsError && (
+        {meterLoadError && (
           <RetryAlert
-            variant="default"
-            title="Couldn't refresh. Showing your saved data."
-            description={getErrorMessage(meterReadingsError)}
+            variant="destructive"
+            title="Couldn't load the meter readings"
+            description={getErrorMessage(meterLoadError)}
             onRetry={() => refetchMeterReadings()}
           />
         )}
-        {groupMeterRowsByProperty(rows).map((group) => (
+        {internetLoadError && (
+          <RetryAlert
+            variant="destructive"
+            title="Couldn't load the internet bills"
+            description={getErrorMessage(internetLoadError)}
+            onRetry={() => refetchInternetBills()}
+          />
+        )}
+        {/* A failed refresh must not hide the saved data already on screen. */}
+        {refreshError && (
+          <RetryAlert
+            variant="default"
+            title="Couldn't refresh. Showing your saved data."
+            description={getErrorMessage(refreshError)}
+            onRetry={handleRetryRefresh}
+          />
+        )}
+        {properties.map((group) => (
           <section
             key={group.property.id}
             aria-label={group.property.name}
             className="flex flex-col gap-3"
           >
-            <h2 className="font-display text-xl font-medium">
-              {group.property.name}
-            </h2>
-            <MeterReadingList
-              rows={group.rows}
-              onEnterReading={setEditingRow}
-              onDeleteReading={setPendingDelete}
-            />
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 className="font-display text-xl font-medium">
+                {group.property.name}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {group.enteredCount} of {group.totalCount} entered
+              </p>
+            </div>
+            <ul className="flex flex-col gap-3">
+              {group.units.map((unitUtilities) => (
+                <li key={unitUtilities.unit.id}>
+                  <UnitUtilitiesCard
+                    unitUtilities={unitUtilities}
+                    onEnterReading={setEditingRow}
+                    onDeleteReading={setPendingDelete}
+                    onEnterBill={setEditingInternetRow}
+                    onDeleteBill={setPendingInternetDelete}
+                  />
+                </li>
+              ))}
+            </ul>
           </section>
         ))}
       </div>
@@ -228,14 +230,6 @@ export const UtilitiesScreen = () => {
 
       {renderRows()}
 
-      <InternetBillSection
-        internetMonth={internetMonth}
-        isLoading={isInternetBillsLoading}
-        error={internetBillsError}
-        onRetry={() => refetchInternetBills()}
-        month={selectedMonth}
-      />
-
       <MeterReadingFormDialog
         open={editingRow !== null}
         onClose={() => setEditingRow(null)}
@@ -244,37 +238,25 @@ export const UtilitiesScreen = () => {
         suggestedReadOn={meterMonth?.suggestedReadOn ?? ""}
       />
 
-      <AlertDialog
+      <InternetBillFormDialog
+        open={editingInternetRow !== null}
+        onClose={() => setEditingInternetRow(null)}
+        row={editingInternetRow}
+        month={selectedMonth}
+        suggestedBilledOn={internetMonth?.suggestedBilledOn ?? ""}
+      />
+
+      <DeleteMeterReadingDialog
         open={pendingDelete !== null}
-        onOpenChange={(nextOpen) => !nextOpen && setPendingDelete(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete the{" "}
-              {pendingDelete &&
-                UTILITY_LABELS[pendingDelete.utility].toLowerCase()}{" "}
-              reading for unit {pendingDelete?.unit.label}?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              Its bill is removed from the tenant&apos;s balance too. A bill
-              with payments can&apos;t be removed.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeletingMeterReading}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={handleConfirmDelete}
-              disabled={isDeletingMeterReading}
-            >
-              {isDeletingMeterReading ? "Deleting…" : "Delete"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onClose={() => setPendingDelete(null)}
+        row={pendingDelete}
+      />
+
+      <DeleteInternetBillDialog
+        open={pendingInternetDelete !== null}
+        onClose={() => setPendingInternetDelete(null)}
+        row={pendingInternetDelete}
+      />
     </main>
   );
 };

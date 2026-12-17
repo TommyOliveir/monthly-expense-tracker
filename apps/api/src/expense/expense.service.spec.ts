@@ -1,4 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -26,7 +26,7 @@ describe('ExpenseService', () => {
       deleteMany: jest.fn(),
     },
     category: {
-      findUnique: jest.fn(),
+      findFirst: jest.fn(),
     },
   };
 
@@ -73,7 +73,7 @@ describe('ExpenseService', () => {
           data: { amount: 450 },
         }),
       );
-      expect(prisma.category.findUnique).not.toHaveBeenCalled();
+      expect(prisma.category.findFirst).not.toHaveBeenCalled();
     });
 
     it('should re-derive year and month when the date changes', async () => {
@@ -103,27 +103,37 @@ describe('ExpenseService', () => {
       expect(prisma.expense.update).not.toHaveBeenCalled();
     });
 
-    it("should reject moving the expense to another user's category", async () => {
+    it("should report another user's category as not found", async () => {
       prisma.expense.findFirst.mockResolvedValue(existingExpense);
-      prisma.category.findUnique.mockResolvedValue({
-        id: 'category-2',
-        isDefault: false,
-        userId: 'user-2',
-      });
+      prisma.category.findFirst.mockResolvedValue(null);
 
       await expect(
         service.update(USER_ID, 'expense-1', { categoryId: 'category-2' }),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+      ).rejects.toBeInstanceOf(NotFoundException);
       expect(prisma.expense.update).not.toHaveBeenCalled();
+    });
+
+    it("should only look in the user's own categories and the global defaults", async () => {
+      prisma.expense.findFirst.mockResolvedValue(existingExpense);
+      prisma.category.findFirst.mockResolvedValue({ id: 'category-3' });
+
+      await service.update(USER_ID, 'expense-1', { categoryId: 'category-3' });
+
+      // Another user's default copies have isDefault but their own userId,
+      // so neither branch matches them.
+      expect(prisma.category.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            id: 'category-3',
+            OR: [{ userId: USER_ID }, { userId: null, isDefault: true }],
+          },
+        }),
+      );
     });
 
     it('should allow moving the expense to a default category', async () => {
       prisma.expense.findFirst.mockResolvedValue(existingExpense);
-      prisma.category.findUnique.mockResolvedValue({
-        id: 'category-3',
-        isDefault: true,
-        userId: null,
-      });
+      prisma.category.findFirst.mockResolvedValue({ id: 'category-3' });
 
       await service.update(USER_ID, 'expense-1', { categoryId: 'category-3' });
 

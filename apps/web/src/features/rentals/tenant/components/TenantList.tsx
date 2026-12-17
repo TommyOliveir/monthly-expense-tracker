@@ -3,15 +3,12 @@ import { ChevronRightIcon } from "lucide-react";
 import { BookingKindBadge } from "@/features/rentals/shared/components/BookingKindBadge";
 import { describeBookingDates } from "@/features/rentals/shared/lib/describeBookingDates";
 import { getPersonHref } from "@/features/rentals/shared/lib/personHref";
-import type { ITenantBooking, ITenantListItem } from "../types/tenant";
+import { PersonName } from "@/features/rentals/shared/components/PersonName";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
+import type { ITenantListItem } from "../types/tenant";
 
 interface ITenantListProps {
   tenants: ITenantListItem[];
-}
-
-function describeBooking(booking: ITenantBooking, isCurrent: boolean) {
-  const { unit } = booking;
-  return `Unit ${unit.label} · ${unit.property.name}, ${describeBookingDates(booking, isCurrent)}`;
 }
 
 interface ITenantBookingLineProps {
@@ -34,7 +31,11 @@ const TenantBookingLine = ({ tenant }: ITenantBookingLineProps) => {
       {!isCurrent && <span>Next:</span>}
       <BookingKindBadge kind={booking.kind} />
       <span className="min-w-0 truncate">
-        {describeBooking(booking, isCurrent)}
+        <UnitName
+          label={booking.unit.label}
+          propertyName={booking.unit.property.name}
+        />
+        , {describeBookingDates(booking, isCurrent)}
       </span>
     </>
   );
@@ -50,7 +51,8 @@ export const TenantList = ({ tenants }: ITenantListProps) => {
             className="flex items-center gap-4 px-4 py-3 outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/50"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="font-medium">{tenant.fullName}</span>
+              {/* No link of its own: the whole row links to them. */}
+              <PersonName name={tenant.fullName} />
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                 <span>{tenant.phone} ·</span>
                 <TenantBookingLine tenant={tenant} />

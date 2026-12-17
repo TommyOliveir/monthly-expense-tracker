@@ -66,7 +66,7 @@ export const ExpenseListItem = ({
         aria-label={`Edit ${expense.name}, ${formattedAmount}`}
         // Bleeds into the card padding so the hover/press area spans the row
         // without shifting the content's alignment.
-        className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted"
+        className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted"
       >
         {content}
       </button>

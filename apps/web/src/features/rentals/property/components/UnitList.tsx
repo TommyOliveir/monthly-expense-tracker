@@ -9,6 +9,8 @@ import type { IBookingSummary } from "@/features/rentals/shared/types/booking";
 import type { IUnit } from "../types/property";
 import { UnitStatusBadge } from "./UnitStatusBadge";
 import { getBookerHref } from "@/features/rentals/shared/lib/personHref";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
+import { PersonName } from "@/features/rentals/shared/components/PersonName";
 
 interface IUnitListProps {
   units: IUnit[];
@@ -61,12 +63,10 @@ const BookingLine = ({ label, booking, isCurrent }: IBookingLineProps) => {
       {label}
       <BookingKindBadge kind={booking.kind} />
       <span>
-        <Link
+        <PersonName
+          name={booking.tenantName}
           href={getBookerHref(booking.kind, booking.tenantId)}
-          className="font-medium text-foreground underline-offset-4 hover:underline"
-        >
-          {booking.tenantName}
-        </Link>{" "}
+        />{" "}
         · {describeBookingDates(booking, isCurrent)}
       </span>
     </span>
@@ -86,7 +86,8 @@ export const UnitList = ({ units, onEdit, onDelete }: IUnitListProps) => {
           >
             <div className="flex min-w-0 grow basis-full flex-col sm:basis-0 gap-0.5">
               <div className="flex items-center gap-2">
-                <span className="font-medium">Unit {unit.label}</span>
+                {/* The property is the page this list is on. */}
+                <UnitName label={unit.label} />
                 <UnitStatusBadge status={unit.status} />
               </div>
               {details && (

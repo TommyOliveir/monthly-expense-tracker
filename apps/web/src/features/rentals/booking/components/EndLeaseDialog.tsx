@@ -24,6 +24,7 @@ import {
 import { InputField } from "@/features/rentals/shared/components/InputField";
 import type { ILeaseWithUnit } from "../types/booking";
 import { useEndLease } from "../hooks/useEndLease";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
 
 interface IEndLeaseDialogProps {
   open: boolean;
@@ -102,8 +103,11 @@ const EndLeaseForm = ({ lease, onClose }: IEndLeaseFormProps) => {
       <DialogHeader>
         <DialogTitle className="font-display text-xl">End lease</DialogTitle>
         <DialogDescription>
-          Unit {lease.unit.label} at {lease.unit.property.name}. The unit is
-          free from the day after.
+          <UnitName
+            label={lease.unit.label}
+            propertyName={lease.unit.property.name}
+          />
+          . The unit is free from the day after.
         </DialogDescription>
       </DialogHeader>
 

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   EllipsisVerticalIcon,
   ImageIcon,
@@ -27,6 +26,8 @@ import { PRIORITY_LABELS, TRADE_LABELS } from "../utils/maintenanceLabels";
 import { canBillTenant, getStatusActions } from "../utils/maintenanceRequests";
 import { MaintenanceStatusBadge } from "./MaintenanceStatusBadge";
 import { getPersonHref } from "@/features/rentals/shared/lib/personHref";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
+import { PersonName } from "@/features/rentals/shared/components/PersonName";
 
 export interface IRequestCardActions {
   onStatusChange: (
@@ -150,13 +151,11 @@ export const RequestCard = ({
       </div>
 
       <p className="text-sm text-muted-foreground">
-        <Link
+        <UnitName
+          label={unit.label}
+          propertyName={unit.property.name}
           href={`/properties/${unit.property.id}`}
-          className="font-medium text-foreground underline-offset-4 hover:underline"
-        >
-          Unit {unit.label}
-        </Link>{" "}
-        · {unit.property.name}
+        />
       </p>
       <p className="text-sm text-muted-foreground">{describeDates(request)}</p>
 
@@ -181,12 +180,10 @@ export const RequestCard = ({
       {tenant && (
         <p className="text-sm text-muted-foreground">
           Reported by{" "}
-          <Link
+          <PersonName
+            name={tenant.fullName}
             href={getPersonHref(tenant.type, tenant.id)}
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            {tenant.fullName}
-          </Link>
+          />
         </p>
       )}
       {(cost || request.chargeId) && (

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { CalendarXIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -11,9 +10,10 @@ import { BOOKING_KINDS } from "@/features/rentals/shared/constants/bookingKinds"
 import { RENT_CURRENCY } from "@/features/rentals/shared/constants/rentCurrency";
 import type { ILeaseWithUnit } from "../types/booking";
 import { LEASE_STATE_LABELS, type LeaseState } from "../utils/bookingLabels";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
 
 const STATE_CLASSES: Record<LeaseState, string> = {
-  // Green like "Occupied": the "Monthly lease" tag beside it is teal.
+  // Green like "Occupied": the "Monthly lease" tag beside it is slate.
   CURRENT: "bg-success/15 text-success",
   UPCOMING: "bg-mango/25 text-warning",
   EXPIRED: "bg-destructive/10 text-destructive",
@@ -60,12 +60,11 @@ export const LeaseCard = ({
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <BookingKindBadge kind="LEASE" />
-            <Link
+            <UnitName
+              label={lease.unit.label}
+              propertyName={lease.unit.property.name}
               href={`/properties/${lease.unit.property.id}`}
-              className="font-medium underline-offset-4 hover:underline"
-            >
-              Unit {lease.unit.label} · {lease.unit.property.name}
-            </Link>
+            />
             <Badge variant="secondary" className={cn(STATE_CLASSES[state])}>
               {LEASE_STATE_LABELS[state]}
             </Badge>

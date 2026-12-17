@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { maintenanceKeys } from "@/features/rentals/maintenance/queries/maintenanceKeys";
 import { deleteProperty, fetchProperty } from "../api/property";
 import { propertyKeys } from "../queries/propertyKeys";
 import { makeProperty } from "../test-fixtures/propertyFixtures";
@@ -41,5 +42,23 @@ describe("useDeleteProperty", () => {
         queryKey: propertyKeys.detail("property-1"),
       }),
     ).toBeUndefined();
+  });
+
+  it("should refresh repairs, which are deleted with the property's units", async () => {
+    vi.mocked(deleteProperty).mockResolvedValue({ id: "property-1" });
+    const queryClient = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    queryClient.setQueryData(maintenanceKeys.requests(), []);
+    const { result } = renderHook(() => useDeleteProperty(), { wrapper });
+
+    const onSuccess = vi.fn();
+    act(() => result.current.deleteProperty("property-1", { onSuccess }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+
+    expect(
+      queryClient.getQueryState(maintenanceKeys.requests())?.isInvalidated,
+    ).toBe(true);
   });
 });

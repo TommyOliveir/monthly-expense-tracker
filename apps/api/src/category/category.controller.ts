@@ -43,8 +43,11 @@ export class CategoryController {
     return this.categoryService.update(userId, id, updateCategoryDto);
   }
 
-  // DELETE /category/delete/:id -> Deletes a category owned by the user
-  @Delete('delete/:id')
+  // DELETE /category/:id -> Deletes a category owned by the user.
+  // 'delete/:id' is the old path, kept for installed apps still running the
+  // previous web version (iPhone home-screen apps can resume an old page for
+  // days). Remove it once that version is no longer in use.
+  @Delete([':id', 'delete/:id'])
   remove(@GetUser('id') userId: string, @Param('id') id: string) {
     return this.categoryService.remove(userId, id);
   }

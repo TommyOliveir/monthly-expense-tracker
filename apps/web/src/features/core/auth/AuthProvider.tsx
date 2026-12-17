@@ -33,21 +33,23 @@ interface IAuthState {
 
 const AuthContext = createContext<IAuthState | null>(null);
 
-// Saves a successful login/signup response: tokens go to the token store,
-// the user to localStorage for hydration on the next visit.
+// Saves a successful login/signup response: the user to localStorage for
+// hydration on the next visit, then the tokens to the token store. The user
+// goes first: the token listener (in this tab and others) reads it to tell
+// whether another account signed in.
 function persistSession(response: ILoginResponse) {
+  if (response.user) {
+    try {
+      localStorage.setItem("user", JSON.stringify(response.user));
+    } catch (e) {
+      console.error("Failed to save user to localStorage:", e);
+    }
+  }
+
   setTokens({
     accessToken: response.accessToken,
     refreshToken: response.refreshToken ?? null,
   });
-
-  if (!response.user) return;
-
-  try {
-    localStorage.setItem("user", JSON.stringify(response.user));
-  } catch (e) {
-    console.error("Failed to save user to localStorage:", e);
-  }
 }
 
 // The user saved by the last login, or null. An unreadable entry is dropped.
@@ -99,6 +101,10 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    // Whose data the query cache holds (the restored cache is the stored
+    // user's).
+    let cacheOwnerId = readStoredUser()?.id ?? null;
+
     // 1. Subscribe to token changes
     const unsubscribe = subscribeToTokens((newTokens) => {
       setAccessToken(newTokens?.accessToken ?? null);
@@ -107,6 +113,7 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
         setUser(null);
         // The session ended (logout or rejected refresh): drop this user's
         // cached data, in memory and on disk, before anyone else signs in.
+        cacheOwnerId = null;
         queryClient.clear();
         try {
           localStorage.removeItem("user");
@@ -114,6 +121,23 @@ export const AuthProvider = ({ children }: IAuthProviderProps) => {
         } catch {
           // Ignore storage restrictions
         }
+        return;
+      }
+
+      // Another account signed in, here or in another tab, without logging
+      // out first: the cache still holds the previous account's data. Reset,
+      // not clear: pages already on screen (another tab) must drop it and
+      // refetch as the new account, which a cleared cache doesn't make them do.
+      const storedUser = readStoredUser();
+      if (storedUser && storedUser.id !== cacheOwnerId) {
+        cacheOwnerId = storedUser.id;
+        setUser(storedUser);
+        try {
+          removePersistedQueryCache();
+        } catch {
+          // Ignore storage restrictions
+        }
+        void queryClient.resetQueries();
       }
     });
 

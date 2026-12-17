@@ -39,7 +39,7 @@ export const CurrencyInputAddon = ({
               aria-label={`Currency: ${getCurrencyName(value)}. Change currency`}
               // Fills the group's full height; the pseudo-element extends the
               // hit area over the group border to a 44px touch target.
-              className="relative h-auto min-w-14 cursor-pointer gap-1 rounded-none rounded-l-[calc(var(--radius-lg)-1px)] border-0 border-r border-input bg-muted/50 px-3 transition-colors after:absolute after:inset-y-[-1px] after:left-[-1px] after:right-0 hover:bg-muted aria-expanded:bg-muted dark:bg-muted/30 dark:hover:bg-muted/60 dark:aria-expanded:bg-muted/60"
+              className="relative h-auto min-w-14 gap-1 rounded-none rounded-l-[calc(var(--radius-lg)-1px)] border-0 border-r border-input bg-muted/50 px-3 transition-colors after:absolute after:inset-y-[-1px] after:left-[-1px] after:right-0 hover:bg-muted aria-expanded:bg-muted dark:bg-muted/30 dark:hover:bg-muted/60 dark:aria-expanded:bg-muted/60"
             />
           }
         >

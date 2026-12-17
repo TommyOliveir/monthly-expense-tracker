@@ -1,26 +1,4 @@
-import type { IBookingUnit } from "@/features/rentals/booking/types/booking";
 import type { IInternetRow, IMeterRow } from "../types/utility";
-
-interface IPropertyMeters {
-  property: IBookingUnit["property"];
-  rows: IMeterRow[];
-}
-
-/** Rows grouped by property, in the order the API sorted them. */
-export function groupMeterRowsByProperty(rows: IMeterRow[]) {
-  const groups: IPropertyMeters[] = [];
-  for (const row of rows) {
-    const group = groups.find(
-      (candidate) => candidate.property.id === row.unit.property.id,
-    );
-    if (group) {
-      group.rows.push(row);
-    } else {
-      groups.push({ property: row.unit.property, rows: [row] });
-    }
-  }
-  return groups;
-}
 
 /**
  * The month's totals across meter readings and internet bills, added in

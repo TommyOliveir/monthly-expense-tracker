@@ -17,7 +17,7 @@ export interface IMeterReading {
 }
 
 // The ELECTRICITY, WATER or INTERNET charge a reading or bill put on the lease.
-interface IUtilityBill {
+export interface IUtilityBill {
   id: string;
   dueDate: string;
   amountDue: number;
@@ -99,4 +99,24 @@ export interface IInternetBillPayload extends IYearMonth {
   amount: number;
   // Left out: due with the lease's next rent.
   dueDate?: string;
+}
+
+// One unit's lines on the Utilities page: its meters and its internet.
+export interface IUnitUtilities {
+  unit: IBookingUnit;
+  // The tenant every line bills (null: no lease on the unit). Undefined when
+  // the lines bill different tenants (one moved out, the next moved in), so
+  // each line names its own.
+  lease: IUtilityLease | null | undefined;
+  // Electricity before water.
+  meters: IMeterRow[];
+  internet: IInternetRow | null;
+}
+
+export interface IPropertyUtilities {
+  property: IBookingUnit["property"];
+  units: IUnitUtilities[];
+  // Lines with a reading or bill entered, out of all lines.
+  enteredCount: number;
+  totalCount: number;
 }

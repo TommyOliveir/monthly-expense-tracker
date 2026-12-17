@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -11,6 +10,7 @@ import { BOOKING_KINDS } from "@/features/rentals/shared/constants/bookingKinds"
 import { RENT_CURRENCY } from "@/features/rentals/shared/constants/rentCurrency";
 import type { IStayWithUnit } from "../types/booking";
 import { STAY_SOURCE_LABELS } from "../utils/bookingLabels";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
 
 interface IStayListProps {
   stays: IStayWithUnit[];
@@ -53,12 +53,11 @@ export const StayList = ({
             <div className="flex min-w-0 grow basis-full flex-col sm:basis-0 gap-0.5">
               <div className="flex flex-wrap items-center gap-2">
                 <BookingKindBadge kind="STAY" />
-                <Link
+                <UnitName
+                  label={stay.unit.label}
+                  propertyName={stay.unit.property.name}
                   href={`/properties/${stay.unit.property.id}`}
-                  className="font-medium underline-offset-4 hover:underline"
-                >
-                  Unit {stay.unit.label} · {stay.unit.property.name}
-                </Link>
+                />
                 <Badge variant="outline">{describeWhen(stay, today)}</Badge>
               </div>
               <span className="text-sm text-muted-foreground">

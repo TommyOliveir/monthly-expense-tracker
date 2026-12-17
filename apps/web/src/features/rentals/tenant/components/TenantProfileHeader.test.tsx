@@ -25,7 +25,7 @@ describe("TenantProfileHeader", () => {
       screen.getByRole("link", { name: "maria@example.com" }),
     ).toHaveAttribute("href", "mailto:maria@example.com");
     expect(screen.getByText("Passport ···567A")).toBeInTheDocument();
-    expect(screen.getByRole("banner")).toHaveClass("bg-brand/8");
+    expect(screen.getByRole("banner")).toHaveClass("bg-lease/8");
   });
 
   it("should color a guest's header violet", () => {

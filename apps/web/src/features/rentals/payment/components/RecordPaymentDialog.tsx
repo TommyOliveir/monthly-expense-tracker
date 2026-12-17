@@ -54,6 +54,7 @@ import {
   getPaymentFormValues,
   validatePaymentForm,
 } from "../utils/validatePaymentForm";
+import { PersonName } from "@/features/rentals/shared/components/PersonName";
 
 interface IRecordPaymentDialogProps {
   open: boolean;
@@ -141,7 +142,8 @@ const RecordPaymentForm = ({ charge, onClose }: IRecordPaymentFormProps) => {
           Record a payment
         </DialogTitle>
         <DialogDescription>
-          {describeCharge(charge)} · {charge.booking.tenant.fullName}.{" "}
+          {describeCharge(charge)} ·{" "}
+          <PersonName name={charge.booking.tenant.fullName} />.{" "}
           {formatCurrency(charge.balance, RENT_CURRENCY)} left to pay.
         </DialogDescription>
       </DialogHeader>

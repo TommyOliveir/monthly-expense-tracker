@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { DoorOpenIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -14,6 +14,14 @@ import {
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
 import { Button } from "@/shared/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/shared/components/ui/empty";
 import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import type { IUnit } from "../types/property";
 import { useDeleteUnit } from "../hooks/useDeleteUnit";
@@ -41,6 +49,8 @@ export const PropertyUnitsSection = ({
   });
   const [pendingDelete, setPendingDelete] = useState<IUnit | null>(null);
 
+  const openAddDialog = () => setUnitDialog({ open: true });
+
   const handleConfirmDelete = () => {
     if (!pendingDelete) return;
     deleteUnit(pendingDelete.id, {
@@ -59,20 +69,38 @@ export const PropertyUnitsSection = ({
     <section aria-label="Units" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-xl font-medium">Units</h2>
-        <Button
-          variant="outline"
-          className="h-10 px-4"
-          onClick={() => setUnitDialog({ open: true })}
-        >
-          <PlusIcon aria-hidden />
-          Add unit
-        </Button>
+        {/* With no units, the empty state below holds the button. */}
+        {units.length > 0 && (
+          <Button
+            variant="outline"
+            className="h-10 px-4"
+            onClick={openAddDialog}
+          >
+            <PlusIcon aria-hidden />
+            Add unit
+          </Button>
+        )}
       </div>
 
       {units.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No units yet. Add each unit, room or whole house you rent out.
-        </p>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <DoorOpenIcon aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>Add your first unit</EmptyTitle>
+            <EmptyDescription>
+              Add each room, unit or whole house you rent out. Then you can add
+              tenants and track rent.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button className="h-10 px-4" onClick={openAddDialog}>
+              <PlusIcon aria-hidden />
+              Add unit
+            </Button>
+          </EmptyContent>
+        </Empty>
       ) : (
         <UnitList
           units={units}

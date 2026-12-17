@@ -22,7 +22,7 @@ export function createCategory(payload: ICreateCategoryPayload) {
 }
 
 export function deleteCategory(id: string) {
-  return del<void>(`/category/delete/${id}`);
+  return del<void>(`/category/${id}`);
 }
 
 export function updateCategory(id: string, payload: IUpdateCategoryPayload) {

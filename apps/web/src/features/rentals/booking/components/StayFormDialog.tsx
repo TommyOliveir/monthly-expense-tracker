@@ -46,6 +46,7 @@ import {
 } from "../utils/validateStayForm";
 import { toPriceInput } from "../utils/toPriceInput";
 import { BookingPrice } from "./BookingPrice";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
 
 interface IStayFormDialogProps {
   open: boolean;
@@ -172,7 +173,10 @@ const StayForm = ({ tenantId, stay, onClose }: IStayFormProps) => {
         {isEditing ? (
           <p className="text-sm">
             <span className="text-muted-foreground">Unit: </span>
-            {stay.unit.property.name} · Unit {stay.unit.label}
+            <UnitName
+              label={stay.unit.label}
+              propertyName={stay.unit.property.name}
+            />
           </p>
         ) : (
           <Field data-invalid={errors.unitId ? true : undefined}>

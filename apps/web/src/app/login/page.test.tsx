@@ -172,6 +172,42 @@ describe("AuthPageContent", () => {
     });
   });
 
+  it("should return to the page that asked for sign-in", async () => {
+    searchParams = new URLSearchParams({ mode: "login", next: "/tracker" });
+    login.mockResolvedValue(undefined);
+    render(<AuthPageContent />);
+
+    fillLoginForm("tommy@mail.com", "secret123");
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/tracker"));
+  });
+
+  it("should return to the page that asked for sign-in after Google sign-in", async () => {
+    searchParams = new URLSearchParams({ next: "/tracker" });
+    loginWithGoogle.mockResolvedValue({
+      user: { id: "user-1", email: "tommy@gmail.com", name: "Tommy" },
+      accessToken: "access",
+      refreshToken: "refresh",
+    });
+    render(<AuthPageContent />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /sign in with google/i }),
+    );
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/tracker"));
+  });
+
+  it("should ignore a return page on another site", async () => {
+    searchParams = new URLSearchParams({ next: "//evil.example" });
+    login.mockResolvedValue(undefined);
+    render(<AuthPageContent />);
+
+    fillLoginForm("tommy@mail.com", "secret123");
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
+  });
+
   it("should show the API error when Google sign-in is rejected", async () => {
     loginWithGoogle.mockRejectedValue(
       new ApiError(401, "Google account email is not verified"),

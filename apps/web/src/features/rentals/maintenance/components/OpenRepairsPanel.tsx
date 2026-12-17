@@ -9,6 +9,7 @@ import { getErrorMessage } from "@/shared/lib/getErrorMessage";
 import { useMaintenanceRequests } from "../hooks/useMaintenanceRequests";
 import { getOpenRequests } from "../utils/maintenanceRequests";
 import { MaintenanceStatusBadge } from "./MaintenanceStatusBadge";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
 
 // The rest are a click away on the maintenance page.
 const MAX_SHOWN = 5;
@@ -51,8 +52,11 @@ export const OpenRepairsPanel = () => {
                 )}
               </span>
               <span className="text-sm text-muted-foreground">
-                Unit {request.unit.label} · {request.unit.property.name} ·
-                reported {formatManilaDate(request.reportedOn)}
+                <UnitName
+                  label={request.unit.label}
+                  propertyName={request.unit.property.name}
+                />{" "}
+                · reported {formatManilaDate(request.reportedOn)}
               </span>
             </div>
             <MaintenanceStatusBadge status={request.status} />

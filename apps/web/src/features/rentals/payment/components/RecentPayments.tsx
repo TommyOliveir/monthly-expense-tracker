@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { HandCoinsIcon } from "lucide-react";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { RetryAlert } from "@/shared/components/RetryAlert";
@@ -11,6 +10,8 @@ import { RENT_CURRENCY } from "@/features/rentals/shared/constants/rentCurrency"
 import { getBookerHref } from "@/features/rentals/shared/lib/personHref";
 import { useRecentPayments } from "../hooks/useRecentPayments";
 import { describeCharge, describePayment } from "../utils/paymentLabels";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
+import { PersonName } from "@/features/rentals/shared/components/PersonName";
 
 const TITLE = "Recently received";
 
@@ -55,17 +56,18 @@ export const RecentPayments = () => {
             >
               <div className="flex min-w-0 grow basis-full flex-col gap-0.5 sm:basis-0">
                 <span className="flex flex-wrap items-center gap-2">
-                  <Link
+                  <PersonName
+                    name={tenant.fullName}
                     href={getBookerHref(kind, tenant.id)}
-                    className="font-medium underline-offset-4 hover:underline"
-                  >
-                    {tenant.fullName}
-                  </Link>
+                  />
                   <BookingKindBadge kind={kind} />
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {describeCharge(payment.charge)} · Unit {unit.label} ·{" "}
-                  {unit.property.name}
+                  {describeCharge(payment.charge)} ·{" "}
+                  <UnitName
+                    label={unit.label}
+                    propertyName={unit.property.name}
+                  />
                 </span>
               </div>
               <div className="flex flex-col sm:items-end">

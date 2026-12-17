@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   HandCoinsIcon,
   PencilIcon,
@@ -20,6 +19,8 @@ import {
 } from "../utils/paymentLabels";
 import { ChargeStatusBadge } from "./ChargeStatusBadge";
 import { getBookerHref } from "@/features/rentals/shared/lib/personHref";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
+import { PersonName } from "@/features/rentals/shared/components/PersonName";
 
 interface IChargeListProps {
   charges: ICharge[];
@@ -77,13 +78,15 @@ export const ChargeList = ({
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                     <BookingKindBadge kind={kind} />
                     <span>
-                      <Link
+                      <PersonName
+                        name={tenant.fullName}
                         href={getBookerHref(kind, tenant.id)}
-                        className="font-medium text-foreground underline-offset-4 hover:underline"
-                      >
-                        {tenant.fullName}
-                      </Link>{" "}
-                      · Unit {unit.label} · {unit.property.name}
+                      />{" "}
+                      ·{" "}
+                      <UnitName
+                        label={unit.label}
+                        propertyName={unit.property.name}
+                      />
                     </span>
                   </span>
                 )}

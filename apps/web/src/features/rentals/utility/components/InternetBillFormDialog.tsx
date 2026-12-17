@@ -43,6 +43,8 @@ import {
 } from "../utils/internetBillForm";
 import { getNextRentDate } from "../utils/meterReadingForm";
 import { getLeaseOnDay } from "../utils/utilityLease";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
+import { PersonName } from "@/features/rentals/shared/components/PersonName";
 
 interface IInternetBillFormDialogProps {
   open: boolean;
@@ -192,8 +194,15 @@ const InternetBillForm = ({
           Internet bill
         </DialogTitle>
         <DialogDescription>
-          Unit {row.unit.label} · {row.unit.property.name}
-          {billedLease && `. Billed to ${billedLease.tenant.fullName}.`}
+          <UnitName
+            label={row.unit.label}
+            propertyName={row.unit.property.name}
+          />
+          {billedLease && (
+            <>
+              . Billed to <PersonName name={billedLease.tenant.fullName} />.
+            </>
+          )}
         </DialogDescription>
       </DialogHeader>
 

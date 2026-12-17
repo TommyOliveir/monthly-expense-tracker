@@ -47,9 +47,10 @@ describe("TenantList", () => {
     );
 
     expect(screen.getByText("Monthly lease")).toBeInTheDocument();
+    // The unit and property are styled apart, so read the whole row.
     expect(
-      screen.getByText("Unit 12B · Lafayette Park Square, no end date"),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: /Maria Dela Cruz/ }),
+    ).toHaveTextContent("Unit 12B · Lafayette Park Square, no end date");
     expect(screen.getByText("Next:")).toBeInTheDocument();
     expect(screen.getByText("Short stay")).toBeInTheDocument();
     expect(screen.getByText("No current lease")).toBeInTheDocument();

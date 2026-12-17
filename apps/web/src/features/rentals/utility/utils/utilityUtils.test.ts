@@ -17,10 +17,8 @@ import {
   previewMeterBill,
   validateMeterReadingForm,
 } from "./meterReadingForm";
-import {
-  groupMeterRowsByProperty,
-  summarizeUtilityRows,
-} from "./summarizeMeterRows";
+import { groupUtilityRowsByUnit } from "./groupUtilityRows";
+import { summarizeUtilityRows } from "./summarizeMeterRows";
 import {
   describeLeaseEnded,
   getLeaseOnDay,
@@ -230,24 +228,113 @@ describe("summarizeUtilityRows", () => {
   });
 });
 
-describe("groupMeterRowsByProperty", () => {
-  it("should keep each property's rows together in order", () => {
-    const other = {
-      ...makeMeterRow().unit,
-      id: "unit-9",
-      property: { id: "property-2", name: "La Paz Apartments" },
-    };
-    const groups = groupMeterRowsByProperty([
-      makeMeterRow(),
-      makeMeterRow({ unit: other }),
-      makeMeterRow({ utility: "WATER" }),
+describe("groupUtilityRowsByUnit", () => {
+  const laPaz = { id: "property-2", name: "La Paz Apartments" };
+
+  it("should put a unit's meters and internet on one card, electricity first", () => {
+    const [property] = groupUtilityRowsByUnit(
+      [makeMeterRow({ utility: "WATER" }), makeMeterRow()],
+      [makeInternetRow()],
+    );
+
+    expect(property.units).toHaveLength(1);
+    expect(property.units[0].meters.map((row) => row.utility)).toEqual([
+      "ELECTRICITY",
+      "WATER",
     ]);
+    expect(property.units[0].internet).not.toBeNull();
+  });
+
+  it("should give a unit with internet only its own card", () => {
+    const [property] = groupUtilityRowsByUnit(
+      [makeMeterRow()],
+      [
+        makeInternetRow({
+          unit: { ...makeInternetRow().unit, id: "unit-2", label: "Room 2" },
+        }),
+      ],
+    );
+
+    expect(property.units.map((unit) => unit.unit.label)).toEqual([
+      "Room 1",
+      "Room 2",
+    ]);
+    expect(property.units[1].meters).toEqual([]);
+  });
+
+  it("should sort properties by name and units by label", () => {
+    const groups = groupUtilityRowsByUnit(
+      [
+        makeMeterRow({
+          unit: { id: "unit-9", label: "A1", property: laPaz },
+        }),
+        makeMeterRow({
+          unit: { ...makeMeterRow().unit, id: "unit-3", label: "Room 3" },
+        }),
+        makeMeterRow(),
+      ],
+      [],
+    );
 
     expect(groups.map((group) => group.property.name)).toEqual([
       "Jaro Boarding House",
       "La Paz Apartments",
     ]);
-    expect(groups[0].rows).toHaveLength(2);
+    expect(groups[0].units.map((unit) => unit.unit.label)).toEqual([
+      "Room 1",
+      "Room 3",
+    ]);
+  });
+
+  it("should count the lines entered in each property", () => {
+    const [property] = groupUtilityRowsByUnit(
+      [
+        makeMeterRow({ reading: makeMeterReading() }),
+        makeMeterRow({ utility: "WATER" }),
+      ],
+      [makeInternetRow({ entry: makeInternetEntry() })],
+    );
+
+    expect(property.enteredCount).toBe(2);
+    expect(property.totalCount).toBe(3);
+  });
+
+  it("should name the tenant once when every line bills the same lease", () => {
+    const [property] = groupUtilityRowsByUnit(
+      [makeMeterRow(), makeMeterRow({ utility: "WATER" })],
+      [makeInternetRow()],
+    );
+
+    expect(property.units[0].lease?.tenant.fullName).toBe("Maria Santos");
+  });
+
+  it("should keep a unit without a lease as null", () => {
+    const [property] = groupUtilityRowsByUnit(
+      [makeMeterRow({ lease: null })],
+      [makeInternetRow({ lease: null })],
+    );
+
+    expect(property.units[0].lease).toBeNull();
+  });
+
+  it("should leave the tenant to each line when the lines bill different leases", () => {
+    const [property] = groupUtilityRowsByUnit(
+      [
+        makeMeterRow(),
+        makeMeterRow({
+          utility: "WATER",
+          lease: {
+            id: "lease-2",
+            dueDay: 1,
+            tenant: { id: "tenant-2", fullName: "Juan Cruz" },
+            lastDay: null,
+          },
+        }),
+      ],
+      [],
+    );
+
+    expect(property.units[0].lease).toBeUndefined();
   });
 });
 

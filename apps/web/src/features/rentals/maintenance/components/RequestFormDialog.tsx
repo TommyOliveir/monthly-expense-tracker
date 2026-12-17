@@ -57,6 +57,7 @@ import {
   validateRequestForm,
 } from "../utils/validateRequestForm";
 import type { TenantType } from "@/features/rentals/shared/types/booking";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
 
 // Repairs can be reported by tenants and guests alike.
 const REPORTER_GROUPS: { type: TenantType; label: string }[] = [
@@ -174,7 +175,10 @@ const RequestForm = ({ request, unitId, onClose }: IRequestFormProps) => {
         {isEditing ? (
           <p className="text-sm">
             <span className="text-muted-foreground">Unit: </span>
-            {request.unit.property.name} · Unit {request.unit.label}
+            <UnitName
+              label={request.unit.label}
+              propertyName={request.unit.property.name}
+            />
           </p>
         ) : (
           <Field data-invalid={errors.unitId ? true : undefined}>

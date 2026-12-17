@@ -12,7 +12,7 @@ export function useDeleteCategory() {
     error: deleteCategoryError,
     reset: resetDeleteCategory,
   } = useMutation({
-    mutationFn: (id: string) => categoryApi.deleteCategory(id), // Adjust to match your API method signature
+    mutationFn: (id: string) => categoryApi.deleteCategory(id),
     onSuccess: () => {
       // Invalidate category cache so UI reflects the deletion automatically
       queryClient.invalidateQueries({

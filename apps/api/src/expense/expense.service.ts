@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CreateExpenseDto } from './dto/create-expense.dto';
@@ -27,20 +23,20 @@ function toExpenseResponse<T extends { amount: Prisma.Decimal }>(expense: T) {
 export class ExpenseService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // The user's own categories (their default copies included) and the global
+  // defaults (userId null) are usable. Another user's rows, their default
+  // copies too, are reported as missing.
   private async assertCategoryUsable(userId: string, categoryId: string) {
-    const category = await this.prisma.category.findUnique({
-      where: { id: categoryId },
+    const category = await this.prisma.category.findFirst({
+      where: {
+        id: categoryId,
+        OR: [{ userId }, { userId: null, isDefault: true }],
+      },
+      select: { id: true },
     });
 
     if (!category) {
       throw new NotFoundException('Selected category does not exist.');
-    }
-
-    // Defaults are shared; custom categories only by their owner.
-    if (!category.isDefault && category.userId !== userId) {
-      throw new ForbiddenException(
-        'You do not have permission to use this category.',
-      );
     }
   }
 

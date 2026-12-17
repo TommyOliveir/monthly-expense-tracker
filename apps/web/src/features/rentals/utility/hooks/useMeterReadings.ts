@@ -12,6 +12,10 @@ export function useMeterReadings(month: IYearMonth) {
   } = useQuery({
     queryKey: utilityKeys.meterMonth(month),
     queryFn: () => utilityApi.fetchMeterReadings(month),
+    // Which units are listed depends on leases and unit settings changed on
+    // other pages, so it refreshes on every visit (still showing the saved
+    // list first), like the dashboard.
+    staleTime: 0,
   });
 
   return {

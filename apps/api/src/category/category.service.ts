@@ -4,7 +4,7 @@ import {
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
-import { PrismaService } from '@/prisma/prisma.service'; // Adjust path if needed
+import { PrismaService } from '@/prisma/prisma.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { isUniqueViolation } from '@/common/prisma/is-unique-violation';
@@ -53,23 +53,29 @@ export class CategoryService {
     });
   }
 
-  async update(
-    userId: string,
-    id: string,
-    updateCategoryDto: UpdateCategoryDto,
-  ) {
-    const category = await this.prisma.category.findUnique({
-      where: { id },
+  // Another user's category, or a global default (users only see their own
+  // copies), is reported as missing.
+  private async findOwned(userId: string, id: string) {
+    const category = await this.prisma.category.findFirst({
+      where: { id, userId },
     });
 
     if (!category) {
       throw new NotFoundException('Category not found.');
     }
 
-    if (category.isDefault || category.userId !== userId) {
-      throw new ForbiddenException(
-        'You do not have permission to edit this category.',
-      );
+    return category;
+  }
+
+  async update(
+    userId: string,
+    id: string,
+    updateCategoryDto: UpdateCategoryDto,
+  ) {
+    const category = await this.findOwned(userId, id);
+
+    if (category.isDefault) {
+      throw new ForbiddenException("Default categories can't be edited.");
     }
 
     try {
@@ -98,19 +104,10 @@ export class CategoryService {
   }
 
   async remove(userId: string, id: string) {
-    const category = await this.prisma.category.findUnique({
-      where: { id },
-    });
+    const category = await this.findOwned(userId, id);
 
-    if (!category) {
-      throw new NotFoundException('Category not found.');
-    }
-
-    // Prevent deleting default system categories or categories owned by other users
-    if (category.isDefault || category.userId !== userId) {
-      throw new ForbiddenException(
-        'You do not have permission to delete this category.',
-      );
+    if (category.isDefault) {
+      throw new ForbiddenException("Default categories can't be deleted.");
     }
 
     // 1. Check if any expenses are associated with this category

@@ -14,15 +14,15 @@ interface IBookingKindStyle {
   stripeClass: string;
 }
 
-// Monthly leases are teal and short stays violet, wherever they appear, with
+// Monthly leases are slate and short stays violet, wherever they appear, with
 // the icons of the "Add lease" and "Book stay" buttons.
 export const BOOKING_KINDS: Record<BookingKind, IBookingKindStyle> = {
   LEASE: {
     label: "Monthly lease",
     Icon: FileSignatureIcon,
-    badgeClass: "bg-brand/12 text-brand-foreground",
-    iconClass: "text-brand",
-    stripeClass: "border-l-brand",
+    badgeClass: "bg-lease/12 text-lease",
+    iconClass: "text-lease",
+    stripeClass: "border-l-lease",
   },
   STAY: {
     label: "Short stay",

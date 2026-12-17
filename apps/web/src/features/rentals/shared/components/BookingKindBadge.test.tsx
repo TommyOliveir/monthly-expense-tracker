@@ -11,9 +11,7 @@ describe("BookingKindBadge", () => {
       </>,
     );
 
-    expect(screen.getByText("Monthly lease")).toHaveClass(
-      "text-brand-foreground",
-    );
+    expect(screen.getByText("Monthly lease")).toHaveClass("text-lease");
     expect(screen.getByText("Short stay")).toHaveClass("text-stay");
   });
 });

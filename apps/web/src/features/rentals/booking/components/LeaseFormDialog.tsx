@@ -41,6 +41,7 @@ import {
 } from "../utils/validateLeaseForm";
 import { toPriceInput } from "../utils/toPriceInput";
 import { BookingPrice } from "./BookingPrice";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
 
 interface ILeaseFormDialogProps {
   open: boolean;
@@ -157,7 +158,10 @@ const LeaseForm = ({ tenantId, lease, onClose }: ILeaseFormProps) => {
         {isEditing ? (
           <p className="text-sm">
             <span className="text-muted-foreground">Unit: </span>
-            {lease.unit.property.name} · Unit {lease.unit.label}
+            <UnitName
+              label={lease.unit.label}
+              propertyName={lease.unit.property.name}
+            />
           </p>
         ) : (
           <Field data-invalid={errors.unitId ? true : undefined}>

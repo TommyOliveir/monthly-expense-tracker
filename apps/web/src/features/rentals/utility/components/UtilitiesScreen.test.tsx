@@ -12,6 +12,7 @@ import { UtilitiesScreen } from "./UtilitiesScreen";
 const meterState = vi.hoisted(() => ({
   meterMonth: undefined as IMeterMonth | undefined,
   internetMonth: undefined as IInternetMonth | undefined,
+  meterError: null as Error | null,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -23,7 +24,7 @@ vi.mock("../hooks/useMeterReadings", () => ({
   useMeterReadings: () => ({
     meterMonth: meterState.meterMonth,
     isMeterReadingsLoading: false,
-    meterReadingsError: null,
+    meterReadingsError: meterState.meterError,
     refetchMeterReadings: vi.fn(),
   }),
 }));
@@ -70,6 +71,7 @@ describe("UtilitiesScreen", () => {
   afterEach(() => {
     meterState.meterMonth = undefined;
     meterState.internetMonth = undefined;
+    meterState.meterError = null;
     vi.useRealTimers();
   });
 
@@ -105,6 +107,7 @@ describe("UtilitiesScreen", () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText("₱1,740.00")).toHaveLength(2);
     expect(screen.getByText("1 bill")).toBeInTheDocument();
+    expect(within(property).getByText("1 of 2 entered")).toBeInTheDocument();
   });
 
   it("should list internet bills and count them in the month's totals", () => {
@@ -132,15 +135,61 @@ describe("UtilitiesScreen", () => {
 
     render(<UtilitiesScreen />);
 
-    const internet = screen.getByRole("region", { name: "Internet" });
-    expect(within(internet).getByText("Unpaid")).toBeInTheDocument();
+    // Internet sits under its property, not in a list of its own.
     expect(
-      within(internet).getByRole("button", {
+      screen.queryByRole("region", { name: "Internet" }),
+    ).not.toBeInTheDocument();
+    const property = screen.getByRole("region", {
+      name: "Jaro Boarding House",
+    });
+    expect(within(property).getByText("Unpaid")).toBeInTheDocument();
+    expect(
+      within(property).getByRole("button", {
         name: "Enter bill for internet, unit Room 2",
       }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("₱1,299.00")).toHaveLength(2);
     expect(screen.getByText("1 bill")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Nothing to bill this month/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("should put a unit's meters and internet on one card", () => {
+    meterState.meterMonth = meterMonth([
+      makeMeterRow(),
+      makeMeterRow({ utility: "WATER" }),
+    ]);
+    meterState.internetMonth = internetMonth([makeInternetRow()]);
+
+    render(<UtilitiesScreen />);
+
+    const card = screen.getByRole("article", { name: "Unit Room 1" });
+    for (const name of [
+      "Enter reading for Electricity, unit Room 1",
+      "Enter reading for Water, unit Room 1",
+      "Enter bill for internet, unit Room 1",
+    ]) {
+      expect(within(card).getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(within(card).getAllByText("Maria Santos")).toHaveLength(1);
+    expect(screen.getByText("0 of 3 entered")).toBeInTheDocument();
+  });
+
+  it("should still show the internet bills when the meter readings fail to load", () => {
+    meterState.meterError = new Error("Network down");
+    meterState.internetMonth = internetMonth([makeInternetRow()]);
+
+    render(<UtilitiesScreen />);
+
+    expect(
+      screen.getByText("Couldn't load the meter readings"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Enter bill for internet, unit Room 1",
+      }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByText(/Nothing to bill this month/),
     ).not.toBeInTheDocument();

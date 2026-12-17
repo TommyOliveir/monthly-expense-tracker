@@ -7,6 +7,7 @@ import {
 } from "@/shared/components/ui/dialog";
 import { AttachmentSection } from "@/features/rentals/attachments/components/AttachmentSection";
 import type { IMaintenanceRequest } from "../types/maintenance";
+import { UnitName } from "@/features/rentals/shared/components/UnitName";
 
 interface IPhotosDialogProps {
   open: boolean;
@@ -30,7 +31,10 @@ export const PhotosDialog = ({
                 {request.title}
               </DialogTitle>
               <DialogDescription>
-                Unit {request.unit.label} · {request.unit.property.name}
+                <UnitName
+                  label={request.unit.label}
+                  propertyName={request.unit.property.name}
+                />
               </DialogDescription>
             </DialogHeader>
             <AttachmentSection

@@ -7,7 +7,7 @@ interface IBookingKindBadgeProps {
   kind: BookingKind;
 }
 
-/** "Monthly lease" in teal or "Short stay" in violet. */
+/** "Monthly lease" in slate or "Short stay" in violet. */
 export const BookingKindBadge = ({ kind }: IBookingKindBadgeProps) => {
   const { label, Icon, badgeClass } = BOOKING_KINDS[kind];
 
