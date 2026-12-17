@@ -1,11 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { NAV_GROUPS } from "../navItems";
+import { splitNavGroups } from "../utils/featureUsage";
 import { AppSidebar } from "./AppSidebar";
 
 const pathname = vi.hoisted(() => ({ current: "/properties/0b6c" }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname.current,
+}));
+vi.mock("../hooks/useNavGroups", () => ({
+  useNavGroups: () =>
+    splitNavGroups(NAV_GROUPS, {
+      guests: true,
+      utilities: false,
+      maintenance: false,
+    }),
 }));
 vi.mock("../hooks/useNavBadges", () => ({
   useNavBadges: () => ({ "/payments": { count: 3, isUrgent: true } }),
@@ -21,6 +31,16 @@ describe("AppSidebar", () => {
       "href",
       "/tracker",
     );
+  });
+
+  it("should tuck the pages the owner doesn't use yet under More", () => {
+    render(<AppSidebar />);
+
+    expect(screen.getByRole("link", { name: "Guests" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Utilities/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "More" })).toBeInTheDocument();
   });
 
   it("should end with the app's tagline", () => {

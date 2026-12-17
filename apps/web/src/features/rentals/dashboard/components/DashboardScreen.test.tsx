@@ -1,12 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { IDashboardSummary } from "../types/dashboard";
+import {
+  getGettingStartedSteps,
+  type IGettingStartedStep,
+} from "../utils/gettingStarted";
 import { makeDashboardSummary } from "../test-fixtures/dashboardFixtures";
 import { DashboardScreen } from "./DashboardScreen";
 
 const summaryState = vi.hoisted(() => ({
   summary: undefined as IDashboardSummary | undefined,
   error: null as Error | null,
+  gettingStartedSteps: null as IGettingStartedStep[] | null,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -22,6 +27,11 @@ vi.mock("../hooks/useDashboardSummary", () => ({
     refetchSummary: vi.fn(),
   }),
 }));
+vi.mock("../hooks/useGettingStarted", () => ({
+  useGettingStarted: () => ({
+    gettingStartedSteps: summaryState.gettingStartedSteps,
+  }),
+}));
 vi.mock("@/features/rentals/payment/components/DueChargesPanel", () => ({
   DueChargesPanel: () => <section aria-label="Late or due soon" />,
 }));
@@ -33,6 +43,7 @@ describe("DashboardScreen", () => {
   afterEach(() => {
     summaryState.summary = undefined;
     summaryState.error = null;
+    summaryState.gettingStartedSteps = null;
   });
 
   it("should show the month's numbers", () => {
@@ -52,6 +63,29 @@ describe("DashboardScreen", () => {
     expect(screen.getByText("74%")).toBeInTheDocument();
     expect(screen.getByText("₱2,090.00")).toBeInTheDocument();
     expect(screen.getByText("46 of 62 nights booked")).toBeInTheDocument();
+  });
+
+  it("should show a new owner's first steps above the numbers", () => {
+    summaryState.summary = makeDashboardSummary();
+    summaryState.gettingStartedSteps = getGettingStartedSteps([], 0);
+    render(<DashboardScreen />);
+
+    expect(
+      screen.getByRole("region", { name: "Get started" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add property" })).toHaveAttribute(
+      "href",
+      "/properties",
+    );
+  });
+
+  it("should hide the first steps once they're done", () => {
+    summaryState.summary = makeDashboardSummary();
+    render(<DashboardScreen />);
+
+    expect(
+      screen.queryByRole("region", { name: "Get started" }),
+    ).not.toBeInTheDocument();
   });
 
   it("should offer a retry when the numbers can't load", () => {

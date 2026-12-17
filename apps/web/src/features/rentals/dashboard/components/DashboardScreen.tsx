@@ -18,12 +18,14 @@ import { OpenRepairsPanel } from "@/features/rentals/maintenance/components/Open
 import { DueChargesPanel } from "@/features/rentals/payment/components/DueChargesPanel";
 import type { IDashboardSummary } from "../types/dashboard";
 import { useDashboardSummary } from "../hooks/useDashboardSummary";
+import { useGettingStarted } from "../hooks/useGettingStarted";
 import {
   describeBookedNights,
   describeIncomeChange,
   describeOccupancy,
   money,
 } from "../utils/describeSummary";
+import { GettingStartedCard } from "./GettingStartedCard";
 import { IncomeChart } from "./IncomeChart";
 
 interface ISummaryStatsProps {
@@ -105,6 +107,7 @@ export const DashboardScreen = () => {
     useSelectedMonth(getManilaYearMonth);
   const { summary, isSummaryLoading, summaryError, refetchSummary } =
     useDashboardSummary(selectedMonth);
+  const { gettingStartedSteps } = useGettingStarted();
 
   const monthLabel = formatMonthLabel(selectedMonth);
   const isCurrentMonth = compareYearMonth(selectedMonth, currentMonth) === 0;
@@ -155,6 +158,10 @@ export const DashboardScreen = () => {
           />
         </div>
       </header>
+
+      {gettingStartedSteps && (
+        <GettingStartedCard steps={gettingStartedSteps} />
+      )}
 
       {renderSummary()}
 

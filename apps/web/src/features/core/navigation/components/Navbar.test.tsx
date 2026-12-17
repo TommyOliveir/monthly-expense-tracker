@@ -15,6 +15,7 @@ vi.mock("@/features/core/auth/hooks/useLogout", () => ({
   useLogout: () => ({ logout: vi.fn(), isLoggingOut: false }),
 }));
 vi.mock("../hooks/useNavBadges", () => ({ useNavBadges: () => ({}) }));
+vi.mock("../hooks/useNavGroups", () => ({ useNavGroups: () => [] }));
 
 describe("Navbar", () => {
   beforeEach(() => {
@@ -31,6 +32,16 @@ describe("Navbar", () => {
     expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute(
       "href",
       "/login?mode=register&next=%2Ftracker",
+    );
+  });
+
+  it("should bring a visitor back to a page under More after signing in", () => {
+    pathname = "/maintenance";
+    render(<Navbar />);
+
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute(
+      "href",
+      "/login?mode=login&next=%2Fmaintenance",
     );
   });
 

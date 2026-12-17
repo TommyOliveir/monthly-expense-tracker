@@ -2,7 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { maintenanceKeys } from "../queries/maintenanceKeys";
 import * as maintenanceApi from "../api/maintenance";
 
-export function useMaintenanceRequests() {
+interface IUseMaintenanceRequestsOptions {
+  // The nav menu waits for sign-in.
+  enabled?: boolean;
+}
+
+export function useMaintenanceRequests({
+  enabled = true,
+}: IUseMaintenanceRequestsOptions = {}) {
   const {
     data: requests = [],
     isPending: isRequestsLoading,
@@ -11,6 +18,7 @@ export function useMaintenanceRequests() {
   } = useQuery({
     queryKey: maintenanceKeys.requests(),
     queryFn: () => maintenanceApi.fetchMaintenanceRequests(),
+    enabled,
   });
 
   return { requests, isRequestsLoading, requestsError, refetchRequests };

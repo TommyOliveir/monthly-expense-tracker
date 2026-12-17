@@ -20,6 +20,7 @@ import { useAuth } from "@/features/core/auth/AuthProvider";
 import { useLogout } from "@/features/core/auth/hooks/useLogout";
 import { getLoginHref } from "@/features/core/auth/utils/returnPath";
 import { useNavBadges } from "../hooks/useNavBadges";
+import { useNavGroups } from "../hooks/useNavGroups";
 import { NAV_GROUPS } from "../navItems";
 import { isNavItemActive } from "../utils/isNavItemActive";
 import { MobileNavMenu } from "./MobileNavMenu";
@@ -27,6 +28,7 @@ import { MobileNavMenu } from "./MobileNavMenu";
 export const Navbar = () => {
   const { user, isAuthenticated, isLoading } = useAuth();
   const badges = useNavBadges();
+  const groups = useNavGroups();
   const { logout, isLoggingOut } = useLogout();
   const router = useRouter();
   const pathname = usePathname();
@@ -49,6 +51,7 @@ export const Navbar = () => {
   const displayName = user?.name || user?.email || "Account";
   // App pages show the sidebar on desktop, so the menu button is only needed
   // there on smaller screens. Elsewhere (home, about) it stays visible.
+  // Every page counts, those under "More" included.
   const hasSidebar = NAV_GROUPS.some((group) =>
     group.items.some((item) => isNavItemActive(pathname, item.href)),
   );
@@ -79,7 +82,7 @@ export const Navbar = () => {
             {isAuthenticated ? (
               <>
                 <MobileNavMenu
-                  groups={NAV_GROUPS}
+                  groups={groups}
                   pathname={pathname}
                   badges={badges}
                   triggerClassName={hasSidebar ? "lg:hidden" : undefined}
